@@ -11,7 +11,8 @@ class Profile(models.Model):
     bio = models.TextField(max_length=200)
     creation_date = models.DateField(auto_now_add=True)
 
-    
+
+# user = get_user_model().objects.create_user()
 
 #requirements and fields needed
 #avatar, bio, name

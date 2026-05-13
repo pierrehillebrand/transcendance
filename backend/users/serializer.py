@@ -7,7 +7,7 @@ from .models import Profile
 
 
 #for Django REST framework output which is easier to use
-class ProfileSerializer(serializers.Serialize):
+class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
         fields = ["user", "display_name", "bio", "creation_date"]
