@@ -33,17 +33,21 @@ ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').sp
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'channels',
-    'users',
     'rest_framework',
     'rest_framework_simplejwt',
+    'users',
+    'channels',
+    'chat',
 ]
+
+DEBUG = True
 
 ASGI_APPLICATION = 'config.asgi.application'
 

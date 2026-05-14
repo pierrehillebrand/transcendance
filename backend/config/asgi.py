@@ -10,12 +10,24 @@ https://docs.djangoproject.com/en/5.2/howto/deployment/asgi/
 import os
 
 from django.core.asgi import get_asgi_application
-from channels.routing import ProtocolTypeRouter
+from channels.auth import AuthMiddlewareStack
+from channels.routing import ProtocolTypeRouter, URLRouter
+from channels.security.websocket import AllowedHostsOriginValidator
+from chat.routing import websocket_urlpatterns
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 
+#ASGI initialization used so
+#AppRegistry is populated before importing code that may import ORM models
 django_asgi_app = get_asgi_application()
 
 application = ProtocolTypeRouter({
     'http': django_asgi_app,
+    'websocket': AllowedHostsOriginValidator(AuthMiddlewareStack(URLRouter(websocket_urlpatterns))),
 })
+
+#websocket routing: when connection is made to channels dev server,
+#ProtocolTypeRouter inspect type of connection
+#if websocket co (ws:// wss://), sent to AuthMiddlewareStack
+#AuthMiddleware populate co's scope with ref to authenticated user
+#then gives it to URLRouter that examines HTTP path of co and route it to consumer via urlpatterns
