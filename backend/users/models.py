@@ -1,19 +1,9 @@
 from django.db import models
+from django.contrib.auth.models import AbstractUser
 
-#importing django built in user system
-from django.contrib.auth.models import User
+class User(AbstractUser):
+    email = models.EmailField(unique=True)
+    display_name = models.CharField(max_length=50, blank=True)
+    bio = models.TextField(max_length=200, blank=True)
+    avatar = models.ImageField(upload_to='images_avatar/', null=True, blank=True)
 
-# Create your models here.
-
-class Profile(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
-    display_name = models.CharField(max_length=30)
-    bio = models.TextField(max_length=200)
-    creation_date = models.DateField(auto_now_add=True)
-
-
-# user = get_user_model().objects.create_user()
-
-#requirements and fields needed
-#avatar, bio, name
-#class

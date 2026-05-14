@@ -19,3 +19,7 @@ redis==5.0.8
 
 #gestion des images
 Pillow==11.0.0
+
+django-allauth==65.4.0
+requests==2.32.3
+cryptography==44.0.0

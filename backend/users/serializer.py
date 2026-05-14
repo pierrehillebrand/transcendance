@@ -1,13 +1,20 @@
 from rest_framework import serializers
+from django.contrib.auth import get_user_model
 
-from .models import Profile
+User = get_user_model()
 
-#for django built in output
-    # data = serializers.serialize("json", Profile.objects.all())
-
-
-#for Django REST framework output which is easier to use
-class ProfileSerializer(serializers.ModelSerializer):
+class UserSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Profile
-        fields = ["user", "display_name", "bio", "creation_date"]
+        model = User
+        fields = ['id', 'username', 'email', 'avatar', 'bio', 'date_joined',]
+        read_only_fields = ['id', 'date_joined']
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, min_length=8)
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'password']
+    
+    def create(self, validated_data):
+        user = User.objects.create_user(username=validated_data['username'], email=validated_data['email'], password=validated_data['password'],)
+        return user
