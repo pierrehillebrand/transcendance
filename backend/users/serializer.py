@@ -5,12 +5,12 @@ User = get_user_model()
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
-        Model = User
+        model = User
         fields = ['id', 'username', 'email', 'avatar', 'bio', 'date_joined',]
         read_only_fields = ['id', 'date_joined']
 
 class RegisterSerializer(serializers.ModelSerializer):
-    passsword = serializers.CharField(write_only=True, min_length=8, style={'inoput_type': 'password'},)
+    password = serializers.CharField(write_only=True, min_length=8)
     class Meta:
         model = User
         fields = ['username', 'email', 'password']
