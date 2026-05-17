@@ -1,10 +1,15 @@
 from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.decorators import api_view, renderer_classes, permission_classes
+from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
 from .serializer import UserSerializer, RegisterSerializer
+from .models import Friend_Request
 
 #tuto a suivre
 #https://dev.to/deveshpandey/a-complete-user-authentication-system-using-django-rest-framework-and-reactjs-9ml
@@ -55,3 +60,46 @@ class MeView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated]
     def get_object(self):
         return self.request.user
+
+
+# //PROFILE SYSTEM// #
+
+@api_view(('GET',))
+@permission_classes([AllowAny]) #to remove
+def get_profile(request, username):
+    user = User.objects.get(username=username)
+    serializer = UserSerializer(user)
+    return Response(serializer.data)
+
+@api_view(('GET',))
+@permission_classes([AllowAny]) #to remove
+def get_friendlist(request):
+    friends = request.user.friends.all()
+    serializer = UserSerializer(friends, many=True)
+    return Response(serializer.data)
+
+# //FRIEND SYSTEM// #
+
+@api_view(['POST'])
+def send_friend_request(request, userID):
+    from_user = request.user
+    to_user = User.objects.get(id=userID)
+    friend_request, created = Friend_Request.objects.get_or_create(from_user=from_user, to_user=to_user)
+    if created:
+        return HttpResponse('friend request sent')
+    else:
+        return HttpResponse('friend request was already sent')
+
+@api_view(['POST'])
+def accept_friend_request(request, requestID):
+    friend_request = Friend_Request.objects.get(id=requestID)
+    if friend_request.to_user == request.user:
+        friend_request.to_user.friends.add(friend_request.from_user)
+        friend_request.from_user.friends.add(friend_request.to_user)
+        friend_request.delete()
+        return HttpResponse ('friend request accepted')
+    else:
+        friend_request.delete() #necessary??
+        return HttpResponse('friend request rejected')
+
+#need to add a reject request

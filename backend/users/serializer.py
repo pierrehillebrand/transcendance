@@ -6,7 +6,7 @@ User = get_user_model()
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'avatar', 'bio', 'date_joined',]
+        fields = ['id', 'username', 'email', 'display_name', 'avatar', 'bio', 'date_joined', 'friends',]
         read_only_fields = ['id', 'date_joined']
 
 class RegisterSerializer(serializers.ModelSerializer):
