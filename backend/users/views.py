@@ -36,6 +36,9 @@ class RegisterView(APIView):
             status=status.HTTP_201_CREATED
             )
 
+    def get_object(self):
+        return self.request.user
+
 class LoginView(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
@@ -82,9 +85,8 @@ class LogoutView(APIView):
     serializer_class = UpdateProfileSerializer
     permission_classes = [IsAuthenticated]
     def update_profile(request):
-         """
-    def get_object(self):
-        return self.request.user
+"""
+
 
 
 # //PROFILE SYSTEM// #
