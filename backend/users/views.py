@@ -102,4 +102,13 @@ def accept_friend_request(request, requestID):
         friend_request.delete() #necessary??
         return HttpResponse('friend request rejected')
 
+@api_view(['POST'])
+def delete_friend(request, userID)
+    to_remove = User.objects.get(id=userID)
+    requester = request.user
+    requester.friends.remove(to_remove)
+    to_remove.friends.remove(requester)
+    return HttpResponse('friend removed')
+#verifier si l'utilisateur existe et s'il est dans la liste, pareil pour accept friend request et send
+
 #need to add a reject request

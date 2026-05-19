@@ -17,6 +17,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
   redis:
     image: docker.io/library/redis:7-alpine
     container_name: redis
@@ -58,6 +59,23 @@ services:
     command: >
       sh -c "python manage.py migrate &&
             python manage.py runserver 0.0.0.0:8000"
+
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - .env
+    volumes:
+      - ./frontend:/app
+    depends_on:
+      - backend
+    networks:
+      - transcendence_network
+
 volumes:
   postgres_data:
 networks:
