@@ -57,6 +57,7 @@ class UserSerializer(serializers.ModelSerializer):
         if request:
             return request.build_absolute_uri(url)
         return url
+
 class PublicUserSerializer(serializers.ModelSerializer):
     is_online = serializers.ReadOnlyField()
     avatar_url = serializers.ReadOnlyField()
@@ -68,4 +69,12 @@ class PublicUserSerializer(serializers.ModelSerializer):
             'display_name',
             'bio',
             'is_online',
+        ]
+class UpdateProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = [
+            'avatar',
+            'display_name',
+            'bio',
         ]

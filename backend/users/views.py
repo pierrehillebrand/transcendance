@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import InvalidToken
 from rest_framework_simplejwt.tokens import RefreshToken
-from .serializer import UserSerializer, LoginSerializer, RegisterSerializer
+from .serializer import UserSerializer, LoginSerializer, RegisterSerializer, UpdateProfileSerializer
 from .models import SocialAccount, EmailVerificationToken
 import requests
 from .emails import send_verification_email
@@ -71,3 +71,9 @@ class LogoutView(APIView):
         response = Response({"detail": "Logged out"})
         response.delete_cookie("refresh_token")
         return response
+
+""" class UpdateProfileView(APIView):
+    serializer_class = UpdateProfileSerializer
+    permission_classes = [IsAuthenticated]
+    def update_profile(request):
+         """
