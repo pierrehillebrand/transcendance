@@ -32,6 +32,7 @@ class LoginSerializer(serializers.Serializer):
         attrs['user'] = user
         return attrs
 class UserSerializer(serializers.ModelSerializer):
+    avatar = serializers.SerializerMethodField()
     is_online = serializers.ReadOnlyField()
     class Meta:
         model = User
@@ -42,13 +43,20 @@ class UserSerializer(serializers.ModelSerializer):
             'display_name',
             'bio',
             'avatar',
-            'avatar_url'
             'email_verified',
             'is_online',
             'date_joined',
         ]
     read_only_fields = ['id', 'username', 'email', 'date_joined']
-
+    def get_avatar(self, obj):
+        request = self.context.get("request")
+        if obj.avatar:
+            url = obj.avatar.url
+        else:
+            url = "/static/avatars/default.png"
+        if request:
+            return request.build_absolute_uri(url)
+        return url
 class PublicUserSerializer(serializers.ModelSerializer):
     is_online = serializers.ReadOnlyField()
     avatar_url = serializers.ReadOnlyField()
@@ -59,6 +67,5 @@ class PublicUserSerializer(serializers.ModelSerializer):
             'username',
             'display_name',
             'bio',
-            'avatar_url',
             'is_online',
         ]

@@ -21,12 +21,14 @@ class RegisterView(APIView):
         ser.is_valid(raise_exception=True)
         user = ser.save()
         refresh = RefreshToken.for_user(user)
-        return Response({
-            'user': UserSerializer(user).data,
+        return Response(
+            {
+            'user': UserSerializer(user, context={"request": request}).data,
             'access':str(refresh.access_token),
             'refresh':str(refresh),
-        }), 
-    status=status.HTTP_201_CREATED,
+            },
+            status=status.HTTP_201_CREATED
+            )
 
 class LoginView(APIView):
     permission_classes = [AllowAny]
@@ -38,7 +40,7 @@ class LoginView(APIView):
         return Response({
             'access':str(refresh.access_token),
             'refresh':str(refresh),
-            'user':UserSerializer(user).data
+            'user': UserSerializer(user, context={"request": request}).data,
         })
 
 """ class CookieTokenRefreshView(APIView):
