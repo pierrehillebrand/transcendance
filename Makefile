@@ -1,12 +1,12 @@
 NAME = transcendence
 
-DIR = /home/lusavign/mydir
+# DIR = /home/lusavign/mydir
 DC_YAML = docker-compose.yml
 DC = docker compose -f $(DC_YAML)
 
 all:
-	mkdir -p $(DIR)
-	@echo "Created MyDir directory for volumes"
+# 	mkdir -p $(DIR)
+# 	@echo "Created MyDir directory for volumes"
 	docker compose -f $(DC_YAML) up -d --build
 	@echo "Successfully created container"
 
@@ -18,7 +18,7 @@ clean:
 
 fclean:
 	$(DC) down --rmi all --volumes
-	rm -rf $(DIR)
+# 	rm -rf $(DIR)
 	docker system prune -af 
 	docker volume prune -f 
 

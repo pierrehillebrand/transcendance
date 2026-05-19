@@ -1,0 +1,13 @@
+POST http://localhost:8000/api/auth/register/
+Content-Type: application/json
+
+{
+    "username": "test5",
+    "email": "test5@email.com",
+    "password": "password"
+}
+####
+
+GET http://localhost:8000/api/auth/register/
+Content-Type: application/json
+
