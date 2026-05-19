@@ -4,6 +4,12 @@ from django.contrib.auth.hashers import make_password
 
 User = get_user_model()
 
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'display_name', 'avatar', 'bio', 'date_joined', 'friends',]
+        read_only_fields = ['id', 'date_joined']
+
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
     class Meta:
