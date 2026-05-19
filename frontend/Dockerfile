@@ -1,22 +1,12 @@
 FROM node:25-alpine
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-
-RUN apt-get update && apt-get install -y \
-	gcc \
-	libpq-dev \ 
-	&& rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 
-COPY requirements.txt /app/
-
-RUN pip install --upgrade pip && \
-	pip install --no-cache-dir -r requirements.txt
+COPY package*.json ./
+RUN npm ci
 
 COPY . .
 
-EXPOSE 8000
+EXPOSE 5173
 
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["npm", "run", "dev", "--", "--host"]

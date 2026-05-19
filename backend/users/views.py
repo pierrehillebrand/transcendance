@@ -130,7 +130,7 @@ def accept_friend_request(request, requestID):
         return HttpResponse('friend request rejected')
 
 @api_view(['POST'])
-def delete_friend(request, userID)
+def delete_friend(request, userID):
     to_remove = User.objects.get(id=userID)
     requester = request.user
     requester.friends.remove(to_remove)
