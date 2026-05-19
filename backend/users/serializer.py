@@ -22,13 +22,10 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
 
     def validate(self, attrs):
-        username = attrs.get('username')
-        password = attrs.get('password')
         user = authenticate(
-            username=username,
-            password=password,
+            username= attrs.get('username'),
+            password= attrs.get('password'),
         )
-
         if not user:
             raise serializers.ValidationError('Invalid credentials')
 
@@ -45,7 +42,23 @@ class UserSerializer(serializers.ModelSerializer):
             'display_name',
             'bio',
             'avatar',
+            'avatar_url'
             'email_verified',
             'is_online',
+            'date_joined',
         ]
-    
+    read_only_fields = ['id', 'username', 'email', 'date_joined']
+
+class PublicUserSerializer(serializers.ModelSerializer):
+    is_online = serializers.ReadOnlyField()
+    avatar_url = serializers.ReadOnlyField()
+    class Meta:
+        model = User
+        fields = [
+            'id',
+            'username',
+            'display_name',
+            'bio',
+            'avatar_url',
+            'is_online',
+        ]

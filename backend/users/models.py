@@ -9,7 +9,21 @@ class User(AbstractUser):
     display_name = models.CharField(max_length=50, blank=True)
     bio = models.TextField(max_length=200, blank=True)
     avatar = models.ImageField(upload_to='images_avatar/', null=True, blank=True)
+    #last_activity = models.DateTimeField(null=True, blank=True)
+    friends = models.ManyToManyField("self", blank=True, symmetrical=True)
     REQUIRED_FIELDS = ["email"]
+    @property
+    def avatar_url(self):
+        if self.avatar:
+            return self.avatar.url
+        return '/static/avatars/default.png'
+    def __str__(self):
+        return self.username
+class Friend_Request(models.Model):
+    from_user = models.ForeignKey(
+        User, related_name='from_user', on_delete=models.CASCADE)
+    to_user = models.ForeignKey(
+        User, related_name='to_user', on_delete=models.CASCADE)
 
 class SocialAccount(models.Model):
     PROVIDERS = (
@@ -23,6 +37,7 @@ class SocialAccount(models.Model):
 
     class Meta:
         unique_together = ("provider", "provider_uid")
+
 
 class EmailVerificationToken(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='email_tokens')
