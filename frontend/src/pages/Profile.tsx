@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
+import FriendButton from '../components/Button.tsx'
 
 type User = {
   id: number
@@ -30,14 +31,17 @@ export default function Profile() {
     .then(data => setUser(data))
   }, [username]) //re-exec if username changes (so in case we go from users/luna to users/jack)
 
-  if (!user) return <p>Loading</p> //not good if user does not exist at all
+  if (!user) return <p>Loading</p> 
+  // not good if user does not exist at all
+  // search in database if user exists
 
   return (
     <div>
       <h1>{user.display_name}{"'s profile"}{" (" + user.username + ")"}</h1>
       <h2>{user.bio}</h2>
       {"Contact at "}{user.email}<br/>{"Member since "}{user.date_joined}<br/>
-      {"Friends: "}{user.friends}
+      {"Friends: "}{user.friends}<br/><br/>
+      <FriendButton />
     </div>
   )
 }

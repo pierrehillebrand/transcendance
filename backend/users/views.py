@@ -119,8 +119,8 @@ def send_friend_request(request, userID):
 def accept_friend_request(request, requestID):
     friend_request = Friend_Request.objects.get(id=requestID)
     if friend_request.to_user == request.user:
-        friend_request.to_user.friends.add(friend_request.from_user)
-        friend_request.from_user.friends.add(friend_request.to_user)
+        friend_request.to_user.friends.add(friend_request.from_user.username) # check this
+        friend_request.from_user.friends.add(friend_request.to_user.username) # check this
         friend_request.delete()
         return HttpResponse ('friend request accepted')
     else:
