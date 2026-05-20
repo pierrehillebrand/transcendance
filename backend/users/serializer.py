@@ -72,6 +72,7 @@ class PublicUserSerializer(serializers.ModelSerializer):
             'bio',
             'is_online',
         ]
+        
 class UpdateProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = User

@@ -2,10 +2,13 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 
 type User = {
-  username: string
+  id: number
   email: string
-  displayName: string
-  createdAt: string
+  username: string
+  display_name: string
+  bio: string
+  date_joined: string
+  friends: Array<string>
 }
 
 export default function Profile() {
@@ -27,11 +30,14 @@ export default function Profile() {
     .then(data => setUser(data))
   }, [username]) //re-exec if username changes (so in case we go from users/luna to users/jack)
 
-  if (!user) return <p>Loading</p>
+  if (!user) return <p>Loading</p> //not good if user does not exist at all
 
   return (
     <div>
-      <h1>{user.username}</h1>
+      <h1>{user.display_name}{"'s profile"}{" (" + user.username + ")"}</h1>
+      <h2>{user.bio}</h2>
+      {"Contact at "}{user.email}<br/>{"Member since "}{user.date_joined}<br/>
+      {"Friends: "}{user.friends}
     </div>
   )
 }
