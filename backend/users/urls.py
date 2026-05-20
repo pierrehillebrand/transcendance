@@ -8,7 +8,7 @@ urlpatterns = [
     path('auth/login/', LoginView.as_view()),
     path('auth/refresh/', TokenRefreshView.as_view()),
     
-    path('me/', MeView.as_view()),
+    path('users/me/', MeView.as_view()),
     path('<str:username>/', get_profile, name='profile'),
     path('me/friends/', get_friendlist, name='friendlist'),
     path('send_friend_request/<int:userID>/', send_friend_request, name='send friend request'),

@@ -36,9 +36,6 @@ class RegisterView(APIView):
             status=status.HTTP_201_CREATED
             )
 
-    def get_object(self):
-        return self.request.user
-
 class LoginView(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
@@ -51,29 +48,14 @@ class LoginView(APIView):
             'refresh':str(refresh),
             'user': UserSerializer(user, context={"request": request}).data,
         })
-
-""" class CookieTokenRefreshView(APIView):
-    def post(self, request):
-        refresh_token = request.COOKIES.get("refresh_token")
-        if not refresh_token:
-            return Response(
-                {"detail": "No refresh token"},
-                status=400
-            )
-        try:
-            refresh = RefreshToken(refresh_token)
-            access_token = str(refresh.access_token)
-            return Response({"access": access_token})
-        except Exception:
-            raise InvalidToken("Invalid refresh tooken") """
-        
-class MeView(APIView):
+ 
+#generics:(benef) permet de regrouper voir son profile et le modifer en 1 fct
+class MeView(generics.RetrieveUpdateAPIView):
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
-    def get(self, request):
-        ser = UserSerializer(request.user)
-        return Response(ser.data)
+    def get_object(self):
+        return self.request.user
 
 class LogoutView(APIView):
     def post(self, request):
@@ -81,13 +63,7 @@ class LogoutView(APIView):
         response.delete_cookie("refresh_token")
         return response
 
-""" class UpdateProfileView(APIView):
-    serializer_class = UpdateProfileSerializer
-    permission_classes = [IsAuthenticated]
-    def update_profile(request):
-"""
-
-# //PROFILE SYSTEM// #
+# //PROFILE SYSTEM//#
 
 @api_view(('GET',))
 @permission_classes([AllowAny]) #to remove
