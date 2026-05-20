@@ -87,8 +87,6 @@ class LogoutView(APIView):
     def update_profile(request):
 """
 
-
-
 # //PROFILE SYSTEM// #
 
 @api_view(('GET',))
