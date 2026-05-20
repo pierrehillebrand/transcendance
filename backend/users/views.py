@@ -11,11 +11,11 @@ from rest_framework_simplejwt.exceptions import InvalidToken
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.decorators import api_view, renderer_classes, permission_classes
 from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
+from rest_framework_simplejwt.exceptions import TokenError
 
 from .serializer import UserSerializer, LoginSerializer, RegisterSerializer, UpdateProfileSerializer
-from .models import SocialAccount, EmailVerificationToken,  Friend_Request
+from .models import Friend_Request
 import requests
-from .emails import send_verification_email
 #from .providers import PROVIDERS
 
 User = get_user_model()
@@ -58,10 +58,21 @@ class MeView(generics.RetrieveUpdateAPIView):
         return self.request.user
 
 class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
     def post(self, request):
-        response = Response({"detail": "Logged out"})
-        response.delete_cookie("refresh_token")
-        return response
+        try:
+            refresh_token = request.data["refresh"]
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+            return Response(
+                {"detail": "Logout successful"},
+                status=status.HTTP_205_RESET_CONTENT
+            )
+        except TokenError:
+            return Response(
+                {"error": "Invalid token"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
 # //PROFILE SYSTEM//#
 
