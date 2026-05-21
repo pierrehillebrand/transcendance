@@ -12,7 +12,9 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.decorators import api_view, renderer_classes, permission_classes
 from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
 from rest_framework_simplejwt.exceptions import TokenError
-
+from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
+from allauth.socialaccount.providers.oauth2.client import OAuth2Client
+from dj_rest_auth.registration.views import SocialLoginView
 from .serializer import UserSerializer, LoginSerializer, RegisterSerializer, UpdateProfileSerializer
 from .models import Friend_Request
 import requests
@@ -124,3 +126,9 @@ def delete_friend(request, userID):
 #verifier si l'utilisateur existe et s'il est dans la liste, pareil pour accept friend request et send
 
 #need to add a reject request
+
+
+class GoogleLogin(SocialLoginView):    
+    adapter_class = GoogleOAuth2Adapter
+    callback_url = 'http://localhost:3000/auth/google/callback'
+    client_class = OAuth2Client
