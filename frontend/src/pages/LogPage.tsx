@@ -46,10 +46,12 @@
 // }
 
 import { useEffect, useState } from 'react';
+import { useNavigate } from "react-router";
 
 const GOOGLE_CLIENT_ID = '308531508180-1ag6j6h063qtp7ia767ph686ac241dsf.apps.googleusercontent.com';
 const REDIRECT_URI = 'http://localhost:5173/auth/google/callback';
 const BACKEND_URL = 'http://localhost:8000';
+
 
 function GoogleLoginButton() {
   const handleLogin = () => {
@@ -68,7 +70,13 @@ function GoogleLoginButton() {
 }
 
 function LogForms() {
+	let navigate = useNavigate();
+	let flag = false
+
 	async function handleLogin(){
+		if (localStorage.getItem("access"))
+			navigate("/site");
+
 		const response = await fetch("http://localhost:8000/api/auth/login/", {
 			method: 'POST',
 			headers: {
@@ -80,15 +88,22 @@ function LogForms() {
 				}),
 		});
 
-		const data = await response.json();
+		console.log(response.ok);
 
+		if (response.ok)
+		{
+			const data = await response.json();
 
-		localStorage.setItem("access", data.access);
-		localStorage.setItem("refresh", data.refresh);
-		localStorage.setItem("data", data.user);
-
-		window.location.href = "";
-
+			localStorage.setItem("access", data.access);
+			localStorage.setItem("refresh", data.refresh);
+			localStorage.setItem("data", data.user);
+			navigate("/site");
+		}
+		else
+		{
+			flag = true;
+			navigate("/login");
+		}
 	}	
 
 	const [username, setUsername] = useState('');
@@ -103,7 +118,8 @@ function LogForms() {
 		<label className="flex flex-col gap-2">
 			password : <input type="password" className="input bg-white border outline-black" onChange={e => setPassword(e.target.value)}/>
 		</label>
-	<button className="h-10 w-full bg-amber-400 rounded-full" onClick={handleLogin}> Login </button>
+	<p className={`text-red-800 ${flag ? '': 'hidden'}`}> Mot de passe ou username invalide </p> 
+	<button className="h-10 w-full bg-amber-400 rounded-full active:bg-amber-600" onClick={handleLogin}> Login </button>
 	</div>
 	</>
 	)

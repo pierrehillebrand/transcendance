@@ -1,13 +1,15 @@
 import { useState } from 'react'
+import {useNavigate} from 'react-router'
 import ReactDOM from 'react-dom'
 import logo from '../assets/42-svgrepo-com.svg'
 
 function Profile({state, OnMainClick}){
+	let navigate = useNavigate();
 	if (state == "profile")
 		return (
 			<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
 				<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl" onClick={OnMainClick}> profile </button>
-				<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg"> login </button>
+				<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg" onClick={() => navigate("/login")}> login </button>
 				<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl"> profile2 </button>
 			</ul>
 	)
