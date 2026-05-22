@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import FriendButton from '../components/Button.tsx'
+import FriendRequest from '../components/Button.tsx'
 
 type User = {
   id: number
@@ -39,9 +39,10 @@ export default function Profile() {
     <div>
       <h1>{user.display_name}{"'s profile"}{" (" + user.username + ")"}</h1>
       <h2>{user.bio}</h2>
-      {"Contact at "}{user.email}<br/>{"Member since "}{user.date_joined}<br/>
-      {"Friends: "}{user.friends}<br/><br/>
-      <FriendButton />
+      {"User ID: " + user.id}<br />
+      {"Contact at " + user.email}<br/>{"Member since " + user.date_joined}<br/>
+      {"Friends: " + user.friends}<br/><br/>
+      <FriendRequest receiver_id={user.id} /> 
     </div>
   )
 }

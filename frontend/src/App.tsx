@@ -36,11 +36,13 @@
 
 import { Routes, Route } from 'react-router-dom'
 import Profile from './pages/Profile'
+import LogPage from './pages/LogPage'  // adjust path if needed
 
 export default function App() {
   return (
     <Routes>
       <Route path="/users/:username" element={<Profile />} />
+      <Route path="/login" element={<LogPage />} />
     </Routes>
   )
 }
