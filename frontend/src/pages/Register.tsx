@@ -22,22 +22,36 @@ function Register() {
 			}),
 		});
 
+		const data = await response.json();
+
+		console.log(data);
+		if (response.ok) {
+
+		}
+
 	}
 
 	return (
 	<>
-		<div className="z-50 w-150 h-200 ml-250 mt-50 flex flex-col gap-5 rounded-4xl items-center justify-center bg-purple-200">
-			<label className="flex flex-col gap-2">
-				username : <input className="bg-white border outline-black" onChange={e => setUsername(e.target.value)}/>
-			</label>
-			<label className="flex flex-col gap-2">
-				email : <input className="bg-white border outline-black" onChange={e => setMail(e.target.value)}/>
-			</label>
-			<label className="flex flex-col gap-2">
-				password : <input className="bg-white border outline-black" onChange={e => setPassword(e.target.value)} />
-			</label>
-			<button className="h-10 w-4/10 mt-5 bg-amber-400 rounded-full active:bg-amber-600" onClick={handleReg}> Register </button>
+	<div className="w-screen bg-gray-600 h-screen flex items-center justify-center">
+		<div className="h-5/10 min-w-sm min-h-lg flex flex-col gap-5 rounded-4xl items-center pt-20 bg-purple-200">
+			<div>
+				<label className="flex flex-col gap-2">
+					username : <input className="bg-white border outline-black" onChange={e => setUsername(e.target.value)}/>
+				</label>
+				<label className="flex flex-col gap-2">
+					email : <input className="bg-white border outline-black" onChange={e => setMail(e.target.value)}/>
+				</label>
+				<label className="flex flex-col gap-2">
+					password : <input className="bg-white border outline-black" onChange={e => setPassword(e.target.value)} />
+				</label>
+			</div>
+			<button className="w-4/10 bg-amber-400 rounded-full active:bg-amber-600" onClick={handleReg}> Register </button>
+			<div>
+				<button className="bg-amber-400 w-5/10 rounded-full" onClick={() => navigate("/home")}> Back to main page </button>
+			</div>
 		</div>
+	</div>
 	</>
 	)
 }

@@ -186,11 +186,16 @@ function LogPage() {
   }
   
   return (
-    <div className="z-50 w-150 h-200 ml-250 mt-50 flex flex-col justify-around rounded-4xl items-center bg-purple-200">
+  <div className="w-screen bg-gray-600 h-screen flex items-center justify-center">
+    <div className="h-5/10 min-w-sm  min-h-lg flex flex-col justify-around rounded-4xl items-center bg-purple-200">
 		<LogForms />
-    	<GoogleLoginButton />
+		<div className="flex flex-row justify-around gap-4">
+    		<GoogleLoginButton />
+			<button className="bg-amber-400 w-5/10 rounded-full"> 42 </button>
+		</div>
       {message && <p className="">{message}</p>}
     </div>
+</div>
   );
 }
 

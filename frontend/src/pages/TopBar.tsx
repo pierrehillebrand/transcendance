@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import {useNavigate} from 'react-router'
+import { useNavigate } from 'react-router'
 import ReactDOM from 'react-dom'
 import logo from '../assets/42-svgrepo-com.svg'
 
