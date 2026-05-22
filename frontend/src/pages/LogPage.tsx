@@ -112,12 +112,12 @@ function LogForms() {
 			localStorage.setItem("access", data.access);
 			localStorage.setItem("refresh", data.refresh);
 			localStorage.setItem("data", data.user);
-			navigate("/site");
+			navigate("/home");
 		}
 		else
 		{
 			flag = true;
-			navigate("/home");
+			
 		}
 	}	
 
@@ -142,6 +142,7 @@ function LogForms() {
 
 function LogPage() {
   const [message, setMessage] = useState('');
+  let navigate = useNavigate();
 
   useEffect(() => {
     if (window.location.pathname === '/auth/google/callback') {
@@ -152,7 +153,7 @@ function LogPage() {
   async function handleGoogleCallback() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
-    
+
     if (!code) {
       setMessage('Pas de code reçu');
       return;
@@ -175,6 +176,7 @@ function LogPage() {
         if (data.access) {
           localStorage.setItem('access_token', data.access);
         }
+        navigate("/home");
       } else {
         setMessage(`Erreur : ${JSON.stringify(data)}`);
       }
