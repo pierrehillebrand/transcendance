@@ -3,6 +3,7 @@ import TopBar from './pages/TopBar.tsx'
 import MainBody from './pages/MainBody.tsx'
 import LogPage from './pages/LogPage.tsx'
 import FrontPage from './pages/FrontPage.tsx'
+import Register from './pages/Register.tsx'
 
 import "./index.css"
 
@@ -20,6 +21,7 @@ function App() {
 			<Route path="/" element={<FrontPage />} />
 			<Route path="/login" element={<LogPage />} />
 			<Route path="/home" element={<FrontPage />} />
+			<Route path="/register" element={<Register />} />
 		</Routes>
     </BrowserRouter>
   );

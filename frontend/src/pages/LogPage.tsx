@@ -71,7 +71,7 @@ function GoogleLoginButton() {
 
 function LogForms() {
 	let navigate = useNavigate();
-	let flag = false
+	let flag = false;
 
 	async function handleLogin(){
 		if (localStorage.getItem("access"))
@@ -88,8 +88,6 @@ function LogForms() {
 				}),
 		});
 
-		console.log(response.ok);
-
 		if (response.ok)
 		{
 			const data = await response.json();
@@ -102,7 +100,7 @@ function LogForms() {
 		else
 		{
 			flag = true;
-			navigate("/login");
+			navigate("/home");
 		}
 	}	
 
