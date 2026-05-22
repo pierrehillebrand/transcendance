@@ -1,0 +1,58 @@
+import { useState } from 'react'
+import {useNavigate} from 'react-router'
+import ReactDOM from 'react-dom'
+import logo from '../assets/42-svgrepo-com.svg'
+
+function Profile({state, OnMainClick}){
+	let navigate = useNavigate();
+	if (state == "profile")
+		return (
+			<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
+				<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl" onClick={OnMainClick}> profile </button>
+				<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg" onClick={() => navigate("/login")}> login </button>
+				<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl"> profile2 </button>
+			</ul>
+	)
+	else 
+	return (
+			<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> profile </button>
+	)
+}
+
+function Settings({state, OnMainClick}) {
+
+	if (state == "settings")
+		return (
+			<div className="w-full bg-amber-200 justify-center items-center shadow-lg min-w-9 flex flex-row rounded-t-4xl">
+				<button className="w-full" onClick={OnMainClick}> settings </button>
+			</div>
+	)
+	else
+		return (
+			<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> settings </button>
+	)
+}
+
+function TopBar() {
+	const [state, SetState] = useState("default");
+
+	function changeState(newState: string) {
+		if (state == newState)
+			SetState("default");
+		else
+			SetState(newState)
+	}
+
+	return (
+		<div className="flex flex-row justify-center bg-yellow-300 h-25 w-full box-border border-15 border-purple-300 fixed justify-between rounded-full">
+			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-20" src={logo} /> </div>
+			<h1 className="text-5xl w-3/5 font-bold text-center self-center min-w-30"> Transcendance </h1>
+			<div id="buttons" className="w-1/5 min-w-9 flex flex-row justify-end rounded-full">
+			 	<Profile state={state} OnMainClick={() => changeState("profile")}/>
+				<Settings state={state} OnMainClick={() => changeState("settings")}/>
+			</div>
+		</div>
+	);
+}
+
+export default TopBar
