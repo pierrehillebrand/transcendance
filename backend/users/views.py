@@ -19,6 +19,7 @@ from .serializer import UserSerializer, LoginSerializer, RegisterSerializer, Upd
 from .models import Friend_Request
 import requests
 #from .providers import PROVIDERS
+from .adapters import *
 
 User = get_user_model()
 class RegisterView(APIView):
@@ -131,4 +132,9 @@ def delete_friend(request, userID):
 class GoogleLogin(SocialLoginView):    
     adapter_class = GoogleOAuth2Adapter
     callback_url = 'http://localhost:3000/auth/google/callback'
+    client_class = OAuth2Client
+
+class Login42(SocialLoginView):
+    adapter_class = FortyTwoOAuth2Adapter
+    callback_url = 'http://localhost:5173/auth/42/callback'
     client_class = OAuth2Client
