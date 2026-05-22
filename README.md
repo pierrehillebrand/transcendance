@@ -15,6 +15,8 @@ https://thecopenhagenbook.com/csrf
 https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
 
 pour Oauth 2.0:
+https://www.oauth.com/
+https://api.intra.42.fr/apidoc/guides/specification
 https://dj-rest-auth.readthedocs.io/en/latest/getting-started/installation/#4-run-migrations
 https://github.com/iMerica/dj-rest-auth
 https://www.toptal.com/developers/django/integrate-oauth-2-into-django-drf-back-end
