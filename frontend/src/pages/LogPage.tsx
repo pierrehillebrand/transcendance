@@ -49,15 +49,16 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from "react-router";
 
 const GOOGLE_CLIENT_ID = '308531508180-1ag6j6h063qtp7ia767ph686ac241dsf.apps.googleusercontent.com';
-const REDIRECT_URI = 'http://localhost:5173/auth/google/callback';
+const GOOGLE_REDIRECT_URI = 'http://localhost:5173/auth/google/callback';
 const BACKEND_URL = 'http://localhost:8000';
-
+// const CLIENT_ID_42 = 'u-s4t2ud-fa354f821c088de28a3f3c741fdc31bec17d203d4ca551ed416a30124d2b29c1';
+// const REDIRECT_URI_42 = 'http://localhost:5173/auth/callback'
 
 function GoogleLoginButton() {
   const handleLogin = () => {
     const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     authUrl.searchParams.set('client_id', GOOGLE_CLIENT_ID);
-    authUrl.searchParams.set('redirect_uri', REDIRECT_URI);
+    authUrl.searchParams.set('redirect_uri', GOOGLE_REDIRECT_URI);
     authUrl.searchParams.set('response_type', 'code');
     authUrl.searchParams.set('scope', 'openid email profile');
     authUrl.searchParams.set('access_type', 'offline');
@@ -68,6 +69,22 @@ function GoogleLoginButton() {
   
   return <button className="flex justify-center items-center bg-amber-200 shadow-lg rounded-full" onClick={handleLogin}>Login with Google</button>;
 }
+
+// function Login42Button() {
+//   const handleLogin = () => {
+//     const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+//     authUrl.searchParams.set('client_id', CLIENT_ID_42);
+//     authUrl.searchParams.set('redirect_uri', REDIRECT_URI_42);
+//     authUrl.searchParams.set('response_type', 'code');
+//     authUrl.searchParams.set('scope', 'openid email profile');
+//     authUrl.searchParams.set('access_type', 'offline');
+//     authUrl.searchParams.set('prompt', 'consent');
+    
+//     window.location.href = authUrl.toString();
+//   };
+  
+//   return <button className="flex justify-center items-center bg-amber-200 shadow-lg rounded-full" onClick={handleLogin}>Login with Google</button>;
+// }
 
 function LogForms() {
 	let navigate = useNavigate();
