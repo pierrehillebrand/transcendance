@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import FriendRequest from '../components/Button.tsx'
+import Header from '../components/Header.tsx'
 
 type User = {
   id: number
@@ -37,12 +38,13 @@ export default function Profile() {
 
   return (
     <div>
-      <h1>{user.display_name}{"'s profile"}{" (" + user.username + ")"}</h1>
-      <h2>{user.bio}</h2>
-      {"User ID: " + user.id}<br />
+      <Header username={localStorage.getItem("username") ?? "Guest"}/>
+      <h1 className="p-8 text-center font-bold">{user.display_name}{"'s profile"}{" (" + user.username + ")"}</h1>
+      <h2 className="p-8 bg-blue-100">{user.bio}</h2>
+      <p className="bg-sky-300">{"User ID: " + user.id}<br />
       {"Contact at " + user.email}<br/>{"Member since " + user.date_joined}<br/>
-      {"Friends: " + user.friends}<br/><br/>
-      <FriendRequest receiver_id={user.id} /> 
+      {"Friends: " + user.friends}<br/><br/></p>
+      <FriendRequest receiver_id={user.id}/> 
     </div>
   )
 }

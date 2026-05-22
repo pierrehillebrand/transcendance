@@ -97,6 +97,7 @@ function LogForms() {
 			localStorage.setItem("access", data.access);
 			localStorage.setItem("refresh", data.refresh);
 			localStorage.setItem("data", data.user);
+      localStorage.setItem("username", data.user.username);
 			navigate("/site");
 		}
 		else
