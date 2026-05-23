@@ -121,8 +121,9 @@ def send_friend_request(request, userID):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_friend_requests(request):
-    requests = Friend_Request.objects.filter(to_user=request.user).values()
-    return Response(list(requests))
+    requests = Friend_Request.objects.filter(to_user=request.user).select_related('from_user')
+    data = [{'id': req.id, 'from_username': req.from_user.username} for req in requests]
+    return Response(data)
 
 @api_view(['POST'])
 def accept_friend_request(request, requestID):

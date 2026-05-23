@@ -8,17 +8,17 @@ export default function NotificationIcon() {
     const [fq, setFq] = useState<any[] | null>(null)
 
     useEffect(() => {
-    async function fetchRequests() {
-        const res = await fetch(`http://localhost:8000/api/friend_requests/`, {
-        headers: {
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('access')}`,
-        },
-        });
-        const data = await res.json();
-        setFq(data);
-    }
-    fetchRequests();
+        async function fetchRequests() {
+            const res = await fetch(`http://localhost:8000/api/friend_requests/`, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('access')}`,
+            },
+            });
+            const data = await res.json();
+            setFq(data);
+        }
+        fetchRequests();
     }, []);
     let style = {
         width: 24,
@@ -29,11 +29,12 @@ export default function NotificationIcon() {
     };
     async function notificationState() {
         navigate('/notification')
+        return
     }
 
     return (
         <div className="flex justify-end">
         <button style={style} onClick={notificationState}></button>
         </div>
-  )
+    )
 }
