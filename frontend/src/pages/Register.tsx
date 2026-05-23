@@ -3,11 +3,15 @@ import { useNavigate } from "react-router";
 
 function Register() {
 	let navigate = useNavigate();
-	let flag = false;
 	
+	const [ flag, setFlag ] = useState(false);
 	const [ username, setUsername ] = useState('');
 	const [ mail, setMail ] = useState('');
 	const [ password, setPassword ] = useState('');
+	const [ msgUser, setMsgUser ] = useState('');
+	const [ msgPass, setMsgPass ] = useState('');
+	const [ msgMail, setMsgMail ] = useState('');
+	const [ passFlag, setPassFlag ] = useState(true);
 
 	async function handleReg(){
 		const response = await fetch("http://localhost:8000/api/auth/register/", {
@@ -24,31 +28,52 @@ function Register() {
 
 		const data = await response.json();
 
-		console.log(data);
+		console.log(response);
 		if (response.ok) {
-
+			setFlag(true);
+			setMsgUser("");
+			setMsgMail("");
+			setMsgPass("");
 		}
-
+		else {
+			if (data.username){
+				setMsgUser(data.username[0]);
+			}
+			if (data.email) {
+				setMsgMail(data.email[0]);
+			}
+			if (data.password) {
+				setMsgPass(data.password[0]);
+			}
+		}
 	}
 
 	return (
 	<>
-	<div className="w-screen bg-gray-600 h-screen flex items-center justify-center">
-		<div className="h-5/10 min-w-sm min-h-lg flex flex-col gap-5 rounded-4xl items-center pt-20 bg-purple-200">
-			<div>
-				<label className="flex flex-col gap-2">
-					username : <input className="bg-white border outline-black" onChange={e => setUsername(e.target.value)}/>
+	<div className="w-screen bg-gray-600 h-dvh flex items-center justify-center">
+		<div className="h-120 min-w-sm flex flex-col gap-5 rounded-4xl items-center justify-around p-5 bg-purple-200">
+			<div className="flex flex-col gap-3 items-center">
+				<label className="flex flex-col items-center">
+					username : <input className="bg-white border outline-black w-50" onChange={e => setUsername(e.target.value)}/>
+					<p className="text-red-800"> {msgUser} </p>
 				</label>
-				<label className="flex flex-col gap-2">
-					email : <input className="bg-white border outline-black" onChange={e => setMail(e.target.value)}/>
+				<label className="flex flex-col items-center">
+					email : <input className="bg-white border outline-black w-50" onChange={e => setMail(e.target.value)}/>
+					<p className="text-red-800"> {msgMail} </p>
 				</label>
-				<label className="flex flex-col gap-2">
-					password : <input className="bg-white border outline-black" onChange={e => setPassword(e.target.value)} />
+				<label className="flex flex-col items-center">
+					password : 
+					<div className="flex flex-row items-center w-50 h-full">
+						<input type={passFlag && "password"} className="bg-white border w-17/20 outline-black" onChange={e => setPassword(e.target.value)} />
+						<button className="bg-gray-400 w-3/20 h-full" onClick={() => setPassFlag(!passFlag)}/>
+					</div>
+					<p className="text-red-800"> {msgPass} </p>
 				</label>
 			</div>
-			<button className="w-4/10 bg-amber-400 rounded-full active:bg-amber-600" onClick={handleReg}> Register </button>
-			<div>
-				<button className="bg-amber-400 w-5/10 rounded-full" onClick={() => navigate("/home")}> Back to main page </button>
+			<div className="flex flex-col w-full justify-center items-center gap-5">	
+				<p className={"text-green-600"}> {flag && "You are registered, you can go back to mainpage"} </p>
+				<button className="flex relative w-40 h-10 bg-amber-400 rounded-full active:bg-amber-600 justify-center items-center" onClick={handleReg}> Register </button>
+				<button className="flex relative bg-amber-400 w-40 h-10 rounded-full active:bg-amber-600 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
 			</div>
 		</div>
 	</div>
