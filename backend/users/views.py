@@ -13,7 +13,7 @@ from rest_framework.decorators import api_view, renderer_classes, permission_cla
 from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
 
 from .serializer import UserSerializer, LoginSerializer, RegisterSerializer, UpdateProfileSerializer
-from .models import SocialAccount, EmailVerificationToken,  Friend_Request
+from .models import SocialAccount, EmailVerificationToken, Friend_Request
 import requests
 from .emails import send_verification_email
 #from .providers import PROVIDERS
@@ -117,6 +117,12 @@ def send_friend_request(request, userID):
         return HttpResponse('Friend request sent')
     else:
         return HttpResponse('Friend request was already sent')
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_friend_requests(request):
+    requests = Friend_Request.objects.filter(to_user=request.user).values()
+    return Response(list(requests))
 
 @api_view(['POST'])
 def accept_friend_request(request, requestID):

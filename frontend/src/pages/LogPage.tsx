@@ -98,6 +98,7 @@ function LogForms() {
 			localStorage.setItem("refresh", data.refresh);
 			localStorage.setItem("data", data.user);
       localStorage.setItem("username", data.user.username);
+      // localStorage.setItem("friend_requests", data.user.Friend_Request.objects.all().values())
 			navigate("/site");
 		}
 		else

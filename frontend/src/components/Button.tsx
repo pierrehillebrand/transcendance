@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 
-export default function FriendRequest({receiver_id}: {receiver_id: number}) {  // opens component
+export default function FriendRequest({receiver_id}: {receiver_id: number}) {
 	const navigate = useNavigate();
 
 	async function sendRequest(){
