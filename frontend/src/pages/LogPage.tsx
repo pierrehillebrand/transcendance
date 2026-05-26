@@ -47,6 +47,8 @@
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from "react-router";
+import hide from '../assets/hide-pass.svg';
+import show from '../assets/show-pass.svg';
 
 const GOOGLE_CLIENT_ID = '308531508180-1ag6j6h063qtp7ia767ph686ac241dsf.apps.googleusercontent.com';
 const GOOGLE_REDIRECT_URI = 'http://localhost:5173/auth/google/callback';
@@ -91,9 +93,9 @@ function LogForms() {
 	let flag = false;
 
 	async function handleLogin(){
-		if (localStorage.getItem("access"))
-			navigate("/site");
-
+		setMsg('');
+		setMsgPass('');
+		setMsgUser('');
 		const response = await fetch("http://localhost:8000/api/auth/login/", {
 			method: 'POST',
 			headers: {
@@ -105,35 +107,68 @@ function LogForms() {
 				}),
 		});
 
+		const data = await response.json();
+
 		if (response.ok)
 		{
-			const data = await response.json();
-
 			localStorage.setItem("access", data.access);
 			localStorage.setItem("refresh", data.refresh);
-			localStorage.setItem("data", data.user);
-			navigate("/site");
-		}
-		else
-		{
-			flag = true;
 			navigate("/home");
+		}
+		else {
+			if (data.username)
+				setMsgUser(data.username[0]);
+			if (data.password)
+				setMsgPass(data.password[0]);
+			if (data.non_field_errors)
+				setMsg(data.non_field_errors[0]);
 		}
 	}	
 
 	const [username, setUsername] = useState('');
 	const [password, setPassword] = useState('');
+	const [passFlag, setPassFlag ] = useState(true);
+	const [msgUser, setMsgUser ] = useState('');
+	const [msgPass, setMsgPass ] = useState('');
+	const [msg, setMsg ] = useState('');
+
+	function PassButton() {
+		if (!passFlag) {
+			return (
+				<>
+					<button className="bg-gray-400 w-3/20 h-full" onClick={() => setPassFlag(!passFlag)}>
+						<img src={show}/>
+					</button>
+				</>
+			);
+		}
+		else {
+			return (
+				<>
+					<button className="bg-gray-400 w-3/20 h-full" onClick={() => setPassFlag(!passFlag)}>
+						<img src={hide}/>
+					</button>
+				</>
+			);
+		}
+	}
 
 	return (
 	<>
-	<div className="flex flex-col gap-3">
-		<label className="flex flex-col gap-2">
-			username : <input className="bg-white border outline-black" onChange={e => setUsername(e.target.value)}/>
+	<div className="flex flex-col gap-3 items-center">
+		<label className="flex flex-col items-center">
+			username : <input className="bg-white border outline-black w-50" onChange={e => setUsername(e.target.value)}/>
+			<p className="text-red-800"> {msgUser} </p>
 		</label>
-		<label className="flex flex-col gap-2">
-			password : <input type="password" className="input bg-white border outline-black" onChange={e => setPassword(e.target.value)}/>
+		<label className="flex flex-col items-center">
+			password : 
+			<div className = "flex flex-row items-center w-50 h-full">
+				<input type={passFlag ? "password" : ""} className="bg-white border outline-black w-17/20" onChange={e => setPassword(e.target.value)}/>
+				<PassButton />
+			</div>
+			<p className="text-red-800"> {msgPass} </p>
 		</label>
-	<p className={`text-red-800 ${flag ? '': 'hidden'}`}> Mot de passe ou username invalide </p> 
+		<p className="text-red-800"> {msg} </p>
 	<button className="h-10 w-full bg-amber-400 rounded-full active:bg-amber-600" onClick={handleLogin}> Login </button>
 	</div>
 	</>
@@ -141,6 +176,7 @@ function LogForms() {
 }
 
 function LogPage() {
+	let navigate = useNavigate();
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -175,6 +211,7 @@ function LogPage() {
         if (data.access) {
           localStorage.setItem('access_token', data.access);
         }
+		navigate('/home');
       } else {
         setMessage(`Erreur : ${JSON.stringify(data)}`);
       }
@@ -184,9 +221,10 @@ function LogPage() {
   }
   
   return (
-  <div className="w-screen bg-gray-600 h-screen flex items-center justify-center">
-    <div className="h-5/10 min-w-sm  min-h-lg flex flex-col justify-around rounded-4xl items-center bg-purple-200">
+  <div className="w-dvw bg-gray-600 h-dvh flex items-center justify-center">
+    <div className="h-120 min-w-sm flex flex-col gap-5 justify-around rounded-4xl items-center bg-purple-200">
 		<LogForms />
+		<button className="flex relative bg-amber-400 w-40 h-10 rounded-full active:bg-amber-600 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
 		<div className="flex flex-row justify-around gap-4">
     		<GoogleLoginButton />
 			<button className="bg-amber-400 w-5/10 rounded-full"> 42 </button>

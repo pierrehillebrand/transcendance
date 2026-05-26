@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import hide from '../assets/hide-pass.svg'
+import show from '../assets/show-pass.svg'
 import { useNavigate } from "react-router";
 
 function Register() {
@@ -48,9 +50,53 @@ function Register() {
 		}
 	}
 
+	function Button() {
+		if (!flag)
+		{
+			return (
+			<>
+				<div className="flex flex-col w-full justify-center items-center gap-5">	
+					<button className="flex relative w-40 h-10 bg-amber-400 rounded-full active:bg-amber-600 justify-center items-center" onClick={handleReg}> Register </button>
+					<button className="flex relative bg-amber-400 w-40 h-10 rounded-full active:bg-amber-600 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
+				</div>
+			</> );
+		}
+		else
+		{
+			return (
+			<>
+				<div className="flex flex-col w-full justify-center items-center gap-5">	
+					<p className={"text-green-600"}> "You are registered, you can go back to mainpage" </p>
+					<button className="flex relative bg-amber-400 w-40 h-10 rounded-full active:bg-amber-600 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
+				</div>
+			</> );
+		}
+	}
+
+	function PassButton() {
+			if (!passFlag){
+				return (
+					<>
+						<button className="bg-gray-400 w-3/20 h-full"  onClick={() => setPassFlag(!passFlag)}>
+							<img src={show}/>
+						</button>
+					</>
+				);
+			}
+			else {
+				return (
+					<>
+						<button className="bg-gray-400 w-3/20 h-full"  onClick={() => setPassFlag(!passFlag)}>
+							<img src={hide}/>
+						</button>
+					</>
+				);
+			}
+	}
+
 	return (
 	<>
-	<div className="w-screen bg-gray-600 h-dvh flex items-center justify-center">
+	<div className="w-dvw bg-gray-600 h-dvh flex items-center justify-center">
 		<div className="h-120 min-w-sm flex flex-col gap-5 rounded-4xl items-center justify-around p-5 bg-purple-200">
 			<div className="flex flex-col gap-3 items-center">
 				<label className="flex flex-col items-center">
@@ -64,17 +110,13 @@ function Register() {
 				<label className="flex flex-col items-center">
 					password : 
 					<div className="flex flex-row items-center w-50 h-full">
-						<input type={passFlag && "password"} className="bg-white border w-17/20 outline-black" onChange={e => setPassword(e.target.value)} />
-						<button className="bg-gray-400 w-3/20 h-full" onClick={() => setPassFlag(!passFlag)}/>
+							<input type={passFlag && "password"} className="bg-white border w-17/20 outline-black" onChange={e => setPassword(e.target.value)} />
+							<PassButton />
 					</div>
 					<p className="text-red-800"> {msgPass} </p>
 				</label>
 			</div>
-			<div className="flex flex-col w-full justify-center items-center gap-5">	
-				<p className={"text-green-600"}> {flag && "You are registered, you can go back to mainpage"} </p>
-				<button className="flex relative w-40 h-10 bg-amber-400 rounded-full active:bg-amber-600 justify-center items-center" onClick={handleReg}> Register </button>
-				<button className="flex relative bg-amber-400 w-40 h-10 rounded-full active:bg-amber-600 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
-			</div>
+			<Button />
 		</div>
 	</div>
 	</>
