@@ -7,8 +7,8 @@ import show from '../assets/show-pass.svg';
 const GOOGLE_CLIENT_ID = '308531508180-1ag6j6h063qtp7ia767ph686ac241dsf.apps.googleusercontent.com';
 const GOOGLE_REDIRECT_URI = 'http://localhost:5173/auth/google/callback';
 const BACKEND_URL = 'http://localhost:8000';
-// const CLIENT_ID_42 = 'u-s4t2ud-fa354f821c088de28a3f3c741fdc31bec17d203d4ca551ed416a30124d2b29c1';
-// const REDIRECT_URI_42 = 'http://localhost:5173/auth/callback'
+const CLIENT_ID_42 = 'u-s4t2ud-fa354f821c088de28a3f3c741fdc31bec17d203d4ca551ed416a30124d2b29c1';
+const REDIRECT_URI_42 = 'http://localhost:5173/auth/42/callback'
 
 function GoogleLoginButton() {
   const handleLogin = () => {
@@ -26,21 +26,19 @@ function GoogleLoginButton() {
   return <button className="flex justify-center items-center bg-amber-200 shadow-lg rounded-full" onClick={handleLogin}>Login with Google</button>;
 }
 
-// function Login42Button() {
-//   const handleLogin = () => {
-//     const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-//     authUrl.searchParams.set('client_id', CLIENT_ID_42);
-//     authUrl.searchParams.set('redirect_uri', REDIRECT_URI_42);
-//     authUrl.searchParams.set('response_type', 'code');
-//     authUrl.searchParams.set('scope', 'openid email profile');
-//     authUrl.searchParams.set('access_type', 'offline');
-//     authUrl.searchParams.set('prompt', 'consent');
+function Login42Button() {
+  const handleLogin = () => {
+    const authUrl = new URL('https://api.intra.42.fr/oauth/authorize');
+    authUrl.searchParams.set('client_id', CLIENT_ID_42);
+    authUrl.searchParams.set('redirect_uri', REDIRECT_URI_42);
+    authUrl.searchParams.set('response_type', 'code');
+    authUrl.searchParams.set('scope', 'public');
     
-//     window.location.href = authUrl.toString();
-//   };
+    window.location.href = authUrl.toString();
+  };
   
-//   return <button className="flex justify-center items-center bg-amber-200 shadow-lg rounded-full" onClick={handleLogin}>Login with Google</button>;
-// }
+  return <button className="flex justify-center items-center bg-amber-200 shadow-lg rounded-full" onClick={handleLogin}>Login with 42</button>;
+}
 
 function LogForms() {
 	let navigate = useNavigate();
@@ -135,17 +133,19 @@ function LogPage() {
 
   useEffect(() => {
     if (window.location.pathname === '/auth/google/callback') {
-		console.log('Match callback URL, appel handleGoogleCallback');
-      	handleGoogleCallback();
+      	handleOAuthCallback('google');
     }
+	else if (window.location.pathname === '/auth/42/callback'){
+		handleOAuthCallback('42');
+	}
   }, []);
   
-  async function handleGoogleCallback() {
+  async function handleOAuthCallback(provider: 'google'| '42') {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
 
     try {
-      const response = await fetch(`${BACKEND_URL}/api/auth/google/`, {
+      const response = await fetch(`${BACKEND_URL}/api/auth/${provider}/`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -178,7 +178,7 @@ function LogPage() {
 		<button className="flex relative bg-amber-400 w-40 h-10 rounded-full active:bg-amber-600 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
 		<div className="flex flex-row justify-around gap-4">
     		<GoogleLoginButton />
-			<button className="bg-amber-400 w-5/10 rounded-full"> 42 </button>
+			<Login42Button />
 		</div>
       {message && <p className="">{message}</p>}
     </div>

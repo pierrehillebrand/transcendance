@@ -23,6 +23,7 @@ function App() {
 			<Route path="/home" element={<FrontPage />} />
 			<Route path="/register" element={<Register />} />
 			<Route path="/auth/google/callback" element={<LogPage />} />
+			<Route path="/auth/42/callback" element={<LogPage />} />
 		</Routes>
     </BrowserRouter>
   );

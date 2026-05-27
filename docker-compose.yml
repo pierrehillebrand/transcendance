@@ -49,6 +49,8 @@ services:
       - POSTGRES_PORT=${POSTGRES_PORT}
       - REDIS_HOST=${REDIS_HOST}
       - REDIS_PORT=${REDIS_PORT}
+      - CLIENT_42_ID=${CLIENT_42_ID}
+      - SECRET_CODE_42=${SECRET_CODE_42}
     volumes:
       - ./backend:/app
     depends_on:

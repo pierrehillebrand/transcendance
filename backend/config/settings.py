@@ -28,6 +28,8 @@ SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
 
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+CLIENT_42_ID = os.environ.get('CLIENT_42_ID')
+SECRET_CODE_42 = os.environ.get('SECRET_CODE_42')
 
 
 # Application definition
@@ -165,6 +167,8 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': False,
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
+
+
 
 # CORS_ORIGIN_ALLOW_ALL = True
 
