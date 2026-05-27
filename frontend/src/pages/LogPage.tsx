@@ -1,49 +1,3 @@
-// import { useState } from 'react'
-// import reactLogo from './assets/react.svg'
-// import viteLogo from '/vite.svg'
-// import './App.css'
-
-// function App() {
-//   const [count, setCount] = useState(0)
-
-//   return (
-//     <>
-//       <div>
-//         <a href="https://vitejs.dev" target="_blank">
-//           <img src={viteLogo} className="logo" alt="Vite logo" />
-//         </a>
-//         <a href="https://react.dev" target="_blank">
-//           <img src={reactLogo} className="logo react" alt="React logo" />
-//         </a>
-//       </div>
-//       <h1>Vite + React</h1>
-//       <div className="card">
-//         <button onClick={() => setCount((count) => count + 1)}>
-//           count is {count}
-//         </button>
-//         <p>
-//           Edit <code>src/App.jsx</code> and save to test HMR
-//         </p>
-//       </div>
-//       <p className="read-the-docs">
-//         Click on the Vite and React logos to learn more
-//       </p>
-//     </>
-//   )
-// }
-
-// export default App
-
-// import { Routes, Route } from 'react-router-dom'
-// import Profile from './pages/Profile'
-
-// export default function App() {
-//   return (
-//     <Routes>
-//       <Route path="/users/:username" element={<Profile />} />
-//     </Routes>
-//   )
-// }
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from "react-router";
@@ -181,7 +135,8 @@ function LogPage() {
 
   useEffect(() => {
     if (window.location.pathname === '/auth/google/callback') {
-      handleGoogleCallback();
+		console.log('Match callback URL, appel handleGoogleCallback');
+      	handleGoogleCallback();
     }
   }, []);
   
@@ -189,13 +144,6 @@ function LogPage() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
 
-    if (!code) {
-      setMessage('Pas de code reçu');
-      return;
-    }
-    
-    setMessage('Code reçu, envoi au backend...');
-    
     try {
       const response = await fetch(`${BACKEND_URL}/api/auth/google/`, {
         method: 'POST',
@@ -207,13 +155,16 @@ function LogPage() {
       const data = await response.json();
       
       if (response.ok) {
-        setMessage(`Connexion réussie ! Réponse : ${JSON.stringify(data)}`);
         if (data.access) {
-          localStorage.setItem('access_token', data.access);
+          localStorage.setItem('access', data.access);
+        }
+		if (data.refresh) {
+          localStorage.setItem('refresh', data.refresh);
+        }
+		if (data.user) {
+          localStorage.setItem('data', JSON.stringify(data.user));
         }
 		navigate('/home');
-      } else {
-        setMessage(`Erreur : ${JSON.stringify(data)}`);
       }
     } catch (err) {
       setMessage(`Erreur réseau : ${err}`);
