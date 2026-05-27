@@ -3,20 +3,43 @@ import { useNavigate } from 'react-router'
 import ReactDOM from 'react-dom'
 import logo from '../assets/42-svgrepo-com.svg'
 
-function Profile({state, OnMainClick}){
+function Profile({logged, state, OnMainClick}){
+
+	function logOut(){
+		localStorage.removeItem("access");
+		localStorage.removeItem("refresh");
+		window.location.reload(false);
+	}
+
 	let navigate = useNavigate();
-	if (state == "profile")
-		return (
-			<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
-				<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}> profile </button>
-				<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600" onClick={() => navigate("/login")}> login </button>
-				<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl active:bg-amber-600" onClick={() => navigate("/register")}> register </button>
-			</ul>
-	)
-	else 
-	return (
-			<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> profile </button>
-	)
+	if (!logged) {
+		if (state == "profile") {
+			return (
+				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
+					<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}> profile </button>
+					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600" onClick={() => navigate("/login")}> login </button>
+					<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl active:bg-amber-600" onClick={() => navigate("/register")}> register </button>
+				</ul>
+		)}
+		else {
+			return (
+					<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> profile </button>
+		)}
+	}
+	else {
+		if (state == "profile") {
+			return (
+				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
+					<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}> connected </button>
+					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600"> manage </button>
+					<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl active:bg-amber-600" onClick={() => logOut()}> LogOut </button>
+				</ul>
+		)}
+		else {
+			return (
+					<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> connected </button>
+		)}
+	}
 }
 
 function Settings({state, OnMainClick}) {
@@ -33,7 +56,7 @@ function Settings({state, OnMainClick}) {
 	)
 }
 
-function TopBar() {
+function TopBar( {logged}) {
 	const [state, SetState] = useState("default");
 
 	function changeState(newState: string) {
@@ -48,8 +71,8 @@ function TopBar() {
 			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-20" src={logo} /> </div>
 			<h1 className="text-5xl w-3/5 font-bold text-center self-center min-w-30"> Transcendance </h1>
 			<div id="buttons" className="w-1/5 min-w-9 flex flex-row justify-end rounded-full">
-			 	<Profile state={state} OnMainClick={() => changeState("profile")}/>
 				<Settings state={state} OnMainClick={() => changeState("settings")}/>
+			 	<Profile logged={logged} state={state} OnMainClick={() => changeState("profile")}/>
 			</div>
 		</div>
 	);
