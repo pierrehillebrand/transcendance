@@ -17,6 +17,10 @@ class User(AbstractUser):
         if self.avatar:
             return self.avatar.url
         return '/static/avatars/default.png'
+    def save(self, *args, **kwargs):
+        if not self.display_name:
+            self.display_name = self.username
+        super().save(*args, **kwargs)
     def __str__(self):
         return self.username
 
