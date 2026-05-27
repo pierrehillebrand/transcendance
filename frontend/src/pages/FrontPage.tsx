@@ -1,5 +1,6 @@
 import TopBar from "./TopBar.tsx"
 import MainBody from "./MainBody.tsx"
+import FriendsList from "./FriendsList.tsx"
 
 function FrontPage() {
 	let token = localStorage.getItem("access");
@@ -8,8 +9,13 @@ function FrontPage() {
 		logged = true;
 	return (
 	<>
-		<TopBar logged={logged}/>
-		<MainBody />
+		<div className="flex flex-col h-dvh w-dvw bg-purple-300">
+			<TopBar logged={logged}/>
+			<div className="flex flex-row w-full h-full justify-between">
+				<MainBody />
+				{logged && <FriendsList />}
+			</div>
+		</div>
 	</>
 	)
 }
