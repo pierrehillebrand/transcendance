@@ -178,7 +178,6 @@ function LogForms() {
 function LogPage() {
 	let navigate = useNavigate();
   const [message, setMessage] = useState('');
-  let navigate = useNavigate();
 
   useEffect(() => {
     if (window.location.pathname === '/auth/google/callback') {
