@@ -69,7 +69,9 @@ function GoogleLoginButton() {
     window.location.href = authUrl.toString();
   };
   
-  return <button className="flex justify-center items-center bg-amber-200 shadow-lg rounded-full" onClick={handleLogin}>Login with Google</button>;
+  return (
+  	<button className="flex justify-center items-center bg-amber-200 shadow-lg rounded-full" onClick={handleLogin}>Login with Google</button>
+	);
 }
 
 // function Login42Button() {
@@ -189,6 +191,9 @@ function LogPage() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
 
+	console.log(params);
+	console.log(JSON.stringify({code}));
+
     if (!code) {
       setMessage('Pas de code reçu');
       return;
@@ -199,8 +204,8 @@ function LogPage() {
     try {
       const response = await fetch(`${BACKEND_URL}/api/auth/google/`, {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'omit',
+		headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code }),
       });
       
@@ -209,8 +214,11 @@ function LogPage() {
       if (response.ok) {
         setMessage(`Connexion réussie ! Réponse : ${JSON.stringify(data)}`);
         if (data.access) {
-          localStorage.setItem('access_token', data.access);
+        	localStorage.setItem('access', data.access);
         }
+		if (data.refresh){
+			localStorage.setItem('refresh', data.refresh);
+		}
 		navigate('/home');
       } else {
         setMessage(`Erreur : ${JSON.stringify(data)}`);

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import ReactDOM from 'react-dom'
 import logo from '../assets/42-svgrepo-com.svg'
@@ -11,33 +11,79 @@ function Profile({logged, state, OnMainClick}){
 		window.location.reload(false);
 	}
 
+	function ProfileIcon({state, OnMainClick}) {
+		const [ icon, setIcon ] = useState('');
+		const [ name, setName ] = useState('');
+
+		async function get_me() {
+			let token = localStorage.getItem("access");
+			const response = await fetch("http://localhost:8000/api/users/me", {
+				method: 'GET',
+				credentials: 'omit',
+				headers: {'Authorization': `Bearer ${token}`},
+			});
+			const data = await response.json();
+			setName(data.username);
+			setIcon(data.avatar);
+			console.log(name);
+			console.log(icon);
+		}
+
+		if (!logged) {
+			if ( state == "profile") {
+				return (
+						<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}> profile </button>
+				)}
+			else{
+				return (
+						<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> profile </button>
+			)}
+		}
+		else {
+			get_me();
+			if (state == "profile"){
+				return (
+					<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}> {name}
+						<img src={image} />
+					</button>
+				)}
+			else{
+			return (
+					<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> {name}
+						<img src={image} />
+					</button>
+			)}
+		}
+	}
+
 	let navigate = useNavigate();
 	if (!logged) {
 		if (state == "profile") {
 			return (
-				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
-					<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}> profile </button>
+			<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
+					<ProfileIcon state={state} OnMainClick={OnMainClick}/>
 					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600" onClick={() => navigate("/login")}> login </button>
 					<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl active:bg-amber-600" onClick={() => navigate("/register")}> register </button>
 				</ul>
 		)}
 		else {
 			return (
-					<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> profile </button>
-		)}
+				<ProfileIcon state={state} OnMainClick={OnMainClick}/>
+			)
+		}
 	}
 	else {
 		if (state == "profile") {
 			return (
 				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
-					<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}> connected </button>
+					<ProfileIcon state={state} OnMainClick={OnMainClick}/>
 					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600"> manage </button>
 					<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl active:bg-amber-600" onClick={() => logOut()}> LogOut </button>
 				</ul>
 		)}
 		else {
 			return (
-					<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> connected </button>
+				<ProfileIcon state={state} OnMainClick={OnMainClick}/>
 		)}
 	}
 }
