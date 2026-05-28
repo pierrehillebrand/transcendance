@@ -1,6 +1,6 @@
 function MainBody() {
 	return (
-		<div className="h-full p-60 flex flex-col justify-top gap-10 items-center">
+		<div className="h-full w-full p-60 flex flex-col justify-top gap-10 items-center">
 			<div className="bg-purple-400 px-20 py-10 rounded-full"> Welcome to Transcendance </div>
 			<div className="bg-purple-400 px-20 py-10 rounded-full"> Here you can play Pokemon </div>
 			<div className="bg-purple-400 px-20 py-10 rounded-full"> Here you can chat with others </div>

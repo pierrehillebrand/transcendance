@@ -2,14 +2,9 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import ReactDOM from 'react-dom'
 import logo from '../assets/42-svgrepo-com.svg'
+import { logOut, refresh } from '../utils.tsx'
 
 function Profile({logged, state, OnMainClick}){
-
-	function logOut(){
-		localStorage.removeItem("access");
-		localStorage.removeItem("refresh");
-		window.location.reload(false);
-	}
 
 	function ProfileIcon({state, OnMainClick}) {
 		const [ name, setName ] = useState('');
@@ -31,18 +26,8 @@ function Profile({logged, state, OnMainClick}){
 			}
 			else {
 				if (response.status == 401) {
-					const ref = await fetch ("http://localhost:8000/api/auth/refresh/", {
-						method: 'POST',
-						credentials: 'omit',
-						headers: {'Content-Type' : 'application/json'},
-						body: JSON.stringify({
-							refresh: localStorage.getItem('refresh'),
-						}),
-					});
-					const newdata = await ref.json();
-					console.log(newdata);
-					localStorage.setItem("access", newdata.access);
-					get_me();
+					if (refresh)
+						get_me();
 				}
 			}
 		}
@@ -83,7 +68,7 @@ function Profile({logged, state, OnMainClick}){
 			return (
 				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
 					<ProfileIcon state={state} OnMainClick={OnMainClick}/>
-					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600"> manage </button>
+					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600" onClick={() => navigate("/manage")}> manage </button>
 					<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl active:bg-amber-600" onClick={() => logOut()}> LogOut </button>
 				</ul>
 		)}

@@ -1,10 +1,40 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import addFriend  from '../assets/add-friend-svgrepo-com.svg';
+import { logOut, refresh } from '../utils.tsx';
 
 function FriendsList() {
+
+	const [ hovered, setHovered ] = useState(false);
+
+	async function get_friends() {
+		let token = localStorage.getItem("access");
+		const response = await fetch ("http://localhost:8000/api/users/me/", {
+			method: 'GET',
+			credentials: 'omit',
+			headers: {'Authorization': `Bearer ${token}`},
+		});
+		if (response.ok){
+			const data = await response.json();
+			console.log(data);
+		}
+		else {
+			if (response.status == 401) {
+				if (refresh())
+					get_friends();
+			}
+		}
+	}
+
+	get_friends();
 	return (
 		<>
-			<div className="flex flex-col h-full w-1/20 hover:w-2/10 bg-yellow-200">
+			<div className="flex flex-col h-full bt-10 w-1/20 hover:w-1/10 bg-purple-200 justify-between"
+				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+				<div />
+				<button className="flex h-20 m-5 bg-amber-400 justify-center items-center rounded-full">
+					{hovered ? "add friend" : <img src={addFriend} />}
+				</button>
 			</div>
 		</>
 	);
