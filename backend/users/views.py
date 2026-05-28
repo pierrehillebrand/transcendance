@@ -2,6 +2,7 @@ from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.conf import settings
+from django.core.files.base import ContentFile
 from rest_framework import generics, status
 from rest_framework import status
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
@@ -169,6 +170,7 @@ class Login42(APIView):
         email = user_data.get('email')
         first_name = user_data.get('first_name', '')
         last_name = user_data.get('last_name', '')
+        avatar_url = user_data.get('image', {}).get('link')
 
         user = User.objects.filter(email=email).first()
         if not user:
@@ -183,6 +185,18 @@ class Login42(APIView):
                 first_name=first_name,
                 last_name=last_name,
             )
+            if avatar_url:
+                try:
+                    img_response = requests.get(avatar_url, timeout=5)
+                    if img_response.status_code == 200:
+                        file_name = f"{username}_42.jpg"
+                        user.avatar.save(
+                            file_name,
+                            ContentFile(img_response.content),
+                            save=True,
+                        )
+                except Exception as e:
+                    print(f"Failed to fetch 42 profile picture: {e}")
         refresh = RefreshToken.for_user(user)
         return Response(
             {
