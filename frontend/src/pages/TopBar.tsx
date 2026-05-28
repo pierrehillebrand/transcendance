@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import ReactDOM from 'react-dom'
 import logo from '../assets/42-svgrepo-com.svg'
@@ -11,11 +11,62 @@ function Profile({logged, state, OnMainClick}){
 		window.location.reload(false);
 	}
 
+	function ProfileIcon({state, OnMainClick}) {
+		const [ name, setName ] = useState('');
+		const [ icon, setIcon ] = useState('');
+
+		async function get_me() {
+			let token = localStorage.getItem("access");
+			const response = await fetch("http://localhost:8000/api/users/me", {
+				method: 'GET',
+				credentials: 'omit',
+				headers: {'Authorization': `Bearer ${token}`},
+			});
+
+			if (response.ok)
+			{
+				const data = await response.json();
+				setName(data.username);
+				setIcon(data.avatar);
+			}
+			else {
+				if (response.status == 401) {
+					const ref = await fetch ("http://localhost:8000/api/auth/refresh/", {
+						method: 'POST',
+						credentials: 'omit',
+						headers: {'Content-Type' : 'application/json'},
+						body: JSON.stringify({
+							refresh: localStorage.getItem('refresh'),
+						}),
+					});
+					const newdata = await ref.json();
+					console.log(newdata);
+					localStorage.setItem("access", newdata.access);
+					get_me();
+				}
+			}
+		}
+		get_me();
+		if (state == "profile"){
+			return (
+				<button className="flex w-full h-full justify-start gap-10 px-4 items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}>
+					<img src={icon} className="flex h-full aspect-square rounded-full"/>
+					<p className="flex"> {name} </p>
+				</button>
+			)}
+		else{
+		return (
+				<button className="flex w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full justify-center items-center" onClick={OnMainClick}> 
+					<img src={icon} className="flex h-full aspect-square rounded-full"/>
+				</button>
+		)}
+	}
+
 	let navigate = useNavigate();
 	if (!logged) {
 		if (state == "profile") {
 			return (
-				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
+			<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
 					<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}> profile </button>
 					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600" onClick={() => navigate("/login")}> login </button>
 					<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl active:bg-amber-600" onClick={() => navigate("/register")}> register </button>
@@ -23,21 +74,22 @@ function Profile({logged, state, OnMainClick}){
 		)}
 		else {
 			return (
-					<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> profile </button>
-		)}
+				<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> profile </button>
+			)
+		}
 	}
 	else {
 		if (state == "profile") {
 			return (
 				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
-					<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}> connected </button>
+					<ProfileIcon state={state} OnMainClick={OnMainClick}/>
 					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600"> manage </button>
 					<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl active:bg-amber-600" onClick={() => logOut()}> LogOut </button>
 				</ul>
 		)}
 		else {
 			return (
-					<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> connected </button>
+				<ProfileIcon state={state} OnMainClick={OnMainClick}/>
 		)}
 	}
 }

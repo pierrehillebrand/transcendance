@@ -23,7 +23,9 @@ function GoogleLoginButton() {
     window.location.href = authUrl.toString();
   };
   
-  return <button className="flex justify-center items-center bg-amber-200 shadow-lg rounded-full" onClick={handleLogin}>Login with Google</button>;
+  return (
+  	<button className="flex justify-center items-center bg-amber-200 shadow-lg rounded-full" onClick={handleLogin}>Login with Google</button>
+	);
 }
 
 function Login42Button() {
@@ -147,8 +149,8 @@ function LogPage() {
     try {
       const response = await fetch(`${BACKEND_URL}/api/auth/${provider}/`, {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'omit',
+		headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code }),
       });
       
