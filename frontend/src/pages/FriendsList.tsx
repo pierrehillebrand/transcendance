@@ -26,13 +26,18 @@ function FriendsList() {
 		}
 	}
 
+	function add_friend() {
+		console.log("IDK what to do there");
+	}
+
 	get_friends();
 	return (
 		<>
-			<div className="flex flex-col h-full bt-10 w-1/20 hover:w-1/10 bg-purple-200 justify-between"
+			<div className="flex flex-col h-full border-t-50 w-1/20 hover:w-1/10 border-purple-300 bg-purple-200 justify-between"
 				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
-				<div />
-				<button className="flex h-20 m-5 bg-amber-400 justify-center items-center rounded-full">
+				<div className="flex flex-col h-full">
+				</div>
+				<button className="flex h-20 m-5 bg-amber-400 justify-center items-center rounded-full" onClick={() => add_friend()}>
 					{hovered ? "add friend" : <img src={addFriend} />}
 				</button>
 			</div>

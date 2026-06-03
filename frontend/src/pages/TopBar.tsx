@@ -34,9 +34,9 @@ function Profile({logged, state, OnMainClick}){
 		get_me();
 		if (state == "profile"){
 			return (
-				<button className="flex w-full h-full justify-start gap-10 px-4 items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}>
-					<img src={icon} className="flex h-full aspect-square rounded-full"/>
-					<p className="flex"> {name} </p>
+				<button className="flex w-full h-full gap-10 px-4 justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}>
+					<img src={icon} className="h-full float-right aspect-square rounded-full"/>
+					<p className="flex self-center justify-center items-center"> {name} </p>
 				</button>
 			)}
 		else{

@@ -36,7 +36,7 @@ function ManagePage() {
 						<input className={"bg-amber-500 w-full justify-center text-center items-center px-20 " + (edit ? "rounded-bl-xl" : "rounded-b-xl")} onChange={e => setBuffer(e.target.value)}/> :
 					<p className={"bg-amber-500 w-full justify-center text-center items-center px-20 " + (edit ? "rounded-bl-xl" : "rounded-b-xl")}> {variable} </p> }
 				</div>
-				{edit && <button className="bg-amber-600 rounded-r-xl h-full aspect-square" onClick={handleEdit}> edit</button>}
+				{edit && <button className="bg-amber-600 rounded-r-xl h-full aspect-square" onClick={handleEdit}> {flag ? "save" : "edit"} </button>}
 			</div>
 		</>
 		);
