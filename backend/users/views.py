@@ -133,7 +133,7 @@ def delete_friend(request, userID):
 
 class GoogleLogin(SocialLoginView):    
     adapter_class = GoogleOAuth2Adapter
-    callback_url = 'http://localhost:5173/auth/google/callback'
+    callback_url = 'https://localhost:8443/auth/google/callback'
     client_class = OAuth2Client
 
 class Login42(APIView):

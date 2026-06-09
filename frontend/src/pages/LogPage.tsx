@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from "react-router";
 import hide from '../assets/hide-pass.svg';
 import show from '../assets/show-pass.svg';
-import { BACKEND_URL, GOOGLE_REDIRECT_URI, REDIRECT_URI_42, CLIENT_ID_42 } from '../config';
+import { BACKEND_URL, GOOGLE_REDIRECT_URI, REDIRECT_URI_42, CLIENT_ID_42, GOOGLE_CLIENT_ID } from '../config';
 
 function GoogleLoginButton() {
   const handleLogin = () => {
