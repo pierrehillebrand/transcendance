@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import hide from '../assets/hide-pass.svg'
 import show from '../assets/show-pass.svg'
 import { useNavigate } from "react-router";
+import { BACKEND_URL } from '../config';
 
 function Register() {
 	let navigate = useNavigate();
@@ -16,7 +17,7 @@ function Register() {
 	const [ passFlag, setPassFlag ] = useState(true);
 
 	async function handleReg(){
-		const response = await fetch("http://localhost:8000/api/auth/register/", {
+		const response = await fetch(`${BACKEND_URL}api/auth/register/`, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',

@@ -3,12 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from "react-router";
 import hide from '../assets/hide-pass.svg';
 import show from '../assets/show-pass.svg';
-
-const GOOGLE_CLIENT_ID = '308531508180-1ag6j6h063qtp7ia767ph686ac241dsf.apps.googleusercontent.com';
-const GOOGLE_REDIRECT_URI = 'http://localhost:5173/auth/google/callback';
-const BACKEND_URL = 'http://localhost:8000';
-const CLIENT_ID_42 = 'u-s4t2ud-fa354f821c088de28a3f3c741fdc31bec17d203d4ca551ed416a30124d2b29c1';
-const REDIRECT_URI_42 = 'http://localhost:5173/auth/42/callback'
+import { BACKEND_URL, GOOGLE_REDIRECT_URI, REDIRECT_URI_42, CLIENT_ID_42 } from '../config';
 
 function GoogleLoginButton() {
   const handleLogin = () => {
@@ -50,7 +45,7 @@ function LogForms() {
 		setMsg('');
 		setMsgPass('');
 		setMsgUser('');
-		const response = await fetch("http://localhost:8000/api/auth/login/", {
+		const response = await fetch(`${BACKEND_URL}/api/auth/login/`, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',

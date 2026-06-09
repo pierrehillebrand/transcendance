@@ -150,7 +150,7 @@ class Login42(APIView):
             'client_id': settings.CLIENT_42_ID,
             'client_secret': settings.SECRET_CODE_42,
             'code': code,
-            'redirect_uri': 'http://localhost:5173/auth/42/callback',
+            'redirect_uri': 'https://localhost:8443/auth/42/callback',
         },)
         if token_response.status_code != 200:
             return Response(

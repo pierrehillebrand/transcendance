@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import ReactDOM from 'react-dom'
 import logo from '../assets/42-svgrepo-com.svg'
+import { BACKEND_URL } from '../config';
 
 function Profile({logged, state, OnMainClick}){
 
@@ -17,7 +18,7 @@ function Profile({logged, state, OnMainClick}){
 
 		async function get_me() {
 			let token = localStorage.getItem("access");
-			const response = await fetch("http://localhost:8000/api/users/me", {
+			const response = await fetch(`${BACKEND_URL}/api/users/me/`, {
 				method: 'GET',
 				credentials: 'omit',
 				headers: {'Authorization': `Bearer ${token}`},
@@ -31,7 +32,7 @@ function Profile({logged, state, OnMainClick}){
 			}
 			else {
 				if (response.status == 401) {
-					const ref = await fetch ("http://localhost:8000/api/auth/refresh/", {
+					const ref = await fetch (`${BACKEND_URL}/api/auth/refresh/`, {
 						method: 'POST',
 						credentials: 'omit',
 						headers: {'Content-Type' : 'application/json'},
