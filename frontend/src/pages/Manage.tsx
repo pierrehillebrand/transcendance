@@ -12,7 +12,7 @@ function ManagePage() {
 	const [ email, setEmail ] = useState('');
 	const [ username,  setUsername ] = useState('');
 
-	function Item({name, variable, edit, setter}){
+	function Item({name, variable, edit, fieldname}){
 		const [ flag, setFlag ] = useState(false);
 		const [ buffer, setBuffer ] = useState('');
 
@@ -23,7 +23,9 @@ function ManagePage() {
 			}
 			else {
 				setFlag(false);
-				setBio(buffer);
+				if (fieldname){
+					save_field(fieldname, buffer);
+				}
 			}
 
 		}
@@ -41,6 +43,26 @@ function ManagePage() {
 			</div>
 		</>
 		);
+	}
+
+	async function save_field(field:string, value:string) {
+		let token = localStorage.getItem("access");
+		const response = await fetch (`${BACKEND_URL}/api/users/me/`, {
+			method: 'PATCH',
+			credentials: 'omit',
+			headers: {'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json',},
+			body: JSON.stringify({ [field]: value}),
+		});
+		if (response.ok){
+			if (field === 'bio') setBio(value);
+			if (field === 'display_name') setDisplay(value);
+		}
+		else {
+			if (response.status == 401) {
+				if (refresh())
+					get_me();
+			}
+		}
 	}
 
 	async function get_me() {
@@ -65,15 +87,17 @@ function ManagePage() {
 			}
 		}
 	}
-
+	useEffect(() =>{
 	get_me();
+	}, []);
+
 	return (
 		<>
 			<div className ="w-dvw bg-gray-600 h-dvh flex items-center justify-center">
 				<div className="m-10 h-8/10 w-7/10 flex flex-col py-10 justify-between rounded-4xl items-center bg-purple-200">
 					<img src={avatar} className="h-40 aspect-square rounded-full"/>
-					<Item  name="display name" variable={display} edit={true}/>
-					<Item  name="biography" variable={bio ? bio : "start writing your bio"} edit={true} setter={value => setBio(value)}/>
+					<Item  name="display name" variable={display} edit={true} fieldname="display_name"/>
+					<Item  name="biography" variable={bio ? bio : "start writing your bio"} edit={true} fieldname="bio" />
 					<div className="flex flex-row items-center justify-around w-full">
 						<Item  name="email" variable={email} edit={false}/>
 						<Item  name="username" variable={username} edit={false}/>
