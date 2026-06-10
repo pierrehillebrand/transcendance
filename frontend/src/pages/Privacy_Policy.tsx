@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { BACKEND_URL } from '../config';
 
 function Privacy_pol() {
+    let navigate = useNavigate();
     return (
         <>
             <div className="h-auto min-w-sm flex flex-col gap-5 rounded-4xl items-center justify-begin p-5 bg-purple-200">
@@ -89,7 +90,11 @@ function Privacy_pol() {
                     Email : guillaume@transcendence_mail.com
                 </p>
             </div>
+                <div className="flex flex-col w-full justify-center items-center gap-5">	
+					<button className="flex relative bg-amber-400 w-40 h-10 rounded-full active:bg-amber-600 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
+				</div>
         </>
+
     );
 }
 

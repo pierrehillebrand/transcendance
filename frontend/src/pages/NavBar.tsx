@@ -17,6 +17,9 @@ function NavBar({state, setState}) {
 				<button className="mt-auto flex h-20 w-full hover:bg-amber-200 hover:shadow-lg rounded-full justify-center items-center" onClick ={() => navigate("/Privacy_policy")}>
 					Privacy Policy
 				</button>
+					<button className=" flex h-20 w-full hover:bg-amber-200 hover:shadow-lg rounded-full justify-center items-center" onClick ={() => navigate("/TermsOfService")}>
+					Terms of Service
+				</button>
 			</div>
 		</>
 	)
