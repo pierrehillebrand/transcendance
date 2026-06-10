@@ -1,6 +1,8 @@
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
+from django.conf import settings
+from django.core.files.base import ContentFile
 from rest_framework import generics, status
 from rest_framework import status
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
@@ -11,14 +13,17 @@ from rest_framework_simplejwt.exceptions import InvalidToken
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.decorators import api_view, renderer_classes, permission_classes
 from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
-
+from rest_framework_simplejwt.exceptions import TokenError
+from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
+from allauth.socialaccount.providers.oauth2.client import OAuth2Client
+from dj_rest_auth.registration.views import SocialLoginView
 from .serializer import UserSerializer, LoginSerializer, RegisterSerializer, UpdateProfileSerializer
-from .models import SocialAccount, EmailVerificationToken,  Friend_Request
+from .models import Friend_Request
 import requests
-from .emails import send_verification_email
 #from .providers import PROVIDERS
 
 User = get_user_model()
+
 class RegisterView(APIView):
     permission_classes = [AllowAny]
 
@@ -36,9 +41,6 @@ class RegisterView(APIView):
             status=status.HTTP_201_CREATED
             )
 
-    def get_object(self):
-        return self.request.user
-
 class LoginView(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
@@ -51,45 +53,33 @@ class LoginView(APIView):
             'refresh':str(refresh),
             'user': UserSerializer(user, context={"request": request}).data,
         })
-
-""" class CookieTokenRefreshView(APIView):
-    def post(self, request):
-        refresh_token = request.COOKIES.get("refresh_token")
-        if not refresh_token:
-            return Response(
-                {"detail": "No refresh token"},
-                status=400
-            )
-        try:
-            refresh = RefreshToken(refresh_token)
-            access_token = str(refresh.access_token)
-            return Response({"access": access_token})
-        except Exception:
-            raise InvalidToken("Invalid refresh tooken") """
-        
-class MeView(APIView):
+ 
+#generics:(benef) permet de regrouper voir son profile et le modifer en 1 fct
+class MeView(generics.RetrieveUpdateAPIView):
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
-    def get(self, request):
-        ser = UserSerializer(request.user)
-        return Response(ser.data)
+    def get_object(self):
+        return self.request.user
 
 class LogoutView(APIView):
-    def post(self, request):
-        response = Response({"detail": "Logged out"})
-        response.delete_cookie("refresh_token")
-        return response
-
-""" class UpdateProfileView(APIView):
-    serializer_class = UpdateProfileSerializer
     permission_classes = [IsAuthenticated]
-    def update_profile(request):
-"""
+    def post(self, request):
+        try:
+            refresh_token = request.data["refresh"]
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+            return Response(
+                {"detail": "Logout successful"},
+                status=status.HTTP_205_RESET_CONTENT
+            )
+        except TokenError:
+            return Response(
+                {"error": "Invalid token"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
-
-
-# //PROFILE SYSTEM// #
+# //PROFILE SYSTEM//#
 
 @api_view(('GET',))
 @permission_classes([AllowAny]) #to remove
@@ -129,4 +119,93 @@ def accept_friend_request(request, requestID):
         friend_request.delete() #necessary??
         return HttpResponse('friend request rejected')
 
+@api_view(['POST'])
+def delete_friend(request, userID):
+    to_remove = User.objects.get(id=userID)
+    requester = request.user
+    requester.friends.remove(to_remove)
+    to_remove.friends.remove(requester)
+    return HttpResponse('friend removed')
+#verifier si l'utilisateur existe et s'il est dans la liste, pareil pour accept friend request et send
+
 #need to add a reject request
+
+
+class GoogleLogin(SocialLoginView):    
+    adapter_class = GoogleOAuth2Adapter
+    callback_url = 'https://localhost:8443/auth/google/callback'
+    client_class = OAuth2Client
+
+class Login42(APIView):
+    permission_classes = [AllowAny]
+    def post (self, request):
+        code = request.data.get('code')
+        if not code:
+            return Response(
+                {'error': 'code is required'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        token_response = requests.post('https://api.intra.42.fr/oauth/token', data={
+            'grant_type': 'authorization_code',
+            'client_id': settings.CLIENT_42_ID,
+            'client_secret': settings.SECRET_CODE_42,
+            'code': code,
+            'redirect_uri': 'https://localhost:8443/auth/42/callback',
+        },)
+        if token_response.status_code != 200:
+            return Response(
+                {'error': f'Failed to exchange code: {token_response.text}'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        access_token_42 = token_response.json().get('access_token')
+        user_response = requests.get('https://api.intra.42.fr/v2/me', headers={'Authorization': f'Bearer {access_token_42}'},
+        )
+        if user_response.status_code != 200:
+            return Response(
+                {'error': 'Failed to fetch user info from 42'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user_data = user_response.json()
+        login = user_data.get('login')
+        email = user_data.get('email')
+        first_name = user_data.get('first_name', '')
+        last_name = user_data.get('last_name', '')
+        avatar_url = user_data.get('image', {}).get('link')
+
+        user = User.objects.filter(email=email).first()
+        if not user:
+            username = login
+            counter = 1
+            while User.objects.filter(username=username).exists():
+                username = f"{login}_{counter}"
+                counter += 1
+            user = User.objects.create_user(
+                username=username,
+                email=email,
+                first_name=first_name,
+                last_name=last_name,
+            )
+            if avatar_url:
+                try:
+                    img_response = requests.get(avatar_url, timeout=5)
+                    if img_response.status_code == 200:
+                        file_name = f"{username}_42.jpg"
+                        user.avatar.save(
+                            file_name,
+                            ContentFile(img_response.content),
+                            save=True,
+                        )
+                except Exception as e:
+                    print(f"Failed to fetch 42 profile picture: {e}")
+        refresh = RefreshToken.for_user(user)
+        return Response(
+            {
+                'user':{
+                    'id': user.id,
+                    'username': user.username,
+                    'email': user.email,
+                },
+                'access': str(refresh.access_token),
+                'refresh': str(refresh),
+            }, status=status.HTTP_200_OK
+        )

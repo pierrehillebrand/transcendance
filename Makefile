@@ -22,6 +22,6 @@ fclean:
 	docker system prune -af 
 	docker volume prune -f 
 
-re: fclean all
+re: clean all
 
 .PHONY: all clean fclean re

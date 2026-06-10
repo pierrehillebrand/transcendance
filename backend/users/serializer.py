@@ -4,12 +4,6 @@ from django.contrib.auth.hashers import make_password
 
 User = get_user_model()
 
-class UserSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = ['id', 'username', 'email', 'display_name', 'avatar', 'bio', 'date_joined', 'friends',]
-        read_only_fields = ['id', 'date_joined']
-
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
     class Meta:
@@ -37,6 +31,7 @@ class LoginSerializer(serializers.Serializer):
 
         attrs['user'] = user
         return attrs
+
 class UserSerializer(serializers.ModelSerializer):
     avatar = serializers.SerializerMethodField()
     is_online = serializers.ReadOnlyField()
@@ -52,6 +47,7 @@ class UserSerializer(serializers.ModelSerializer):
             'email_verified',
             'is_online',
             'date_joined',
+            'friends',
         ]
     read_only_fields = ['id', 'username', 'email', 'date_joined']
     def get_avatar(self, obj):
