@@ -51,6 +51,18 @@ function Register() {
 		}
 	}
 
+	useEffect(() => {
+		function handleInput(event) {
+			if (event.code == "Enter"){
+				handleReg();
+			}
+		}
+		window.addEventListener("keydown", handleInput);
+		return () => {
+			window.removeEventListener("keydown", handleInput);
+		};
+	}, [username, mail, password]);
+
 	function Button() {
 		if (!flag)
 		{
