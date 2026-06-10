@@ -4,6 +4,7 @@ import MainBody from './pages/MainBody.tsx'
 import LogPage from './pages/LogPage.tsx'
 import FrontPage from './pages/FrontPage.tsx'
 import Register from './pages/Register.tsx'
+import ManagePage from './pages/Manage.tsx'
 
 import "./index.css"
 
@@ -22,6 +23,7 @@ function App() {
 			<Route path="/login" element={<LogPage />} />
 			<Route path="/home" element={<FrontPage />} />
 			<Route path="/register" element={<Register />} />
+			<Route path="/manage" element={<ManagePage />} />
 			<Route path="/auth/google/callback" element={<LogPage />} />
 			<Route path="/auth/42/callback" element={<LogPage />} />
 		</Routes>

@@ -2,15 +2,10 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import ReactDOM from 'react-dom'
 import logo from '../assets/42-svgrepo-com.svg'
+import { logOut, refresh } from '../utils.tsx'
 import { BACKEND_URL } from '../config';
 
 function Profile({logged, state, OnMainClick}){
-
-	function logOut(){
-		localStorage.removeItem("access");
-		localStorage.removeItem("refresh");
-		window.location.reload(false);
-	}
 
 	function ProfileIcon({state, OnMainClick}) {
 		const [ name, setName ] = useState('');
@@ -50,9 +45,9 @@ function Profile({logged, state, OnMainClick}){
 		get_me();
 		if (state == "profile"){
 			return (
-				<button className="flex w-full h-full justify-start gap-10 px-4 items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}>
-					<img src={icon} className="flex h-full aspect-square rounded-full"/>
-					<p className="flex"> {name} </p>
+				<button className="flex w-full h-full gap-10 px-4 justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}>
+					<img src={icon} className="h-full float-right aspect-square rounded-full"/>
+					<p className="flex self-center justify-center items-center"> {name} </p>
 				</button>
 			)}
 		else{
@@ -84,7 +79,7 @@ function Profile({logged, state, OnMainClick}){
 			return (
 				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
 					<ProfileIcon state={state} OnMainClick={OnMainClick}/>
-					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600"> manage </button>
+					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600" onClick={() => navigate("/manage")}> manage </button>
 					<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl active:bg-amber-600" onClick={() => logOut()}> LogOut </button>
 				</ul>
 		)}

@@ -1,10 +1,8 @@
-function MainBody() {
+
+function MainBody({state}) {
 	return (
-		<div className="h-full p-60 flex flex-col justify-top gap-10 items-center">
-			<div className="bg-purple-400 px-20 py-10 rounded-full"> Welcome to Transcendance </div>
-			<div className="bg-purple-400 px-20 py-10 rounded-full"> Here you can play Pokemon </div>
-			<div className="bg-purple-400 px-20 py-10 rounded-full"> Here you can chat with others </div>
-			<div className="bg-purple-400 px-20 py-10 rounded-full"> Here you can see something cool </div>
+		<div className="h-full w-full justify-center items-center flex flex-col">
+			<p> {state} </p>
 		</div>
 	);
 }
