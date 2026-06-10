@@ -5,8 +5,10 @@ import LogPage from './pages/LogPage.tsx'
 import FrontPage from './pages/FrontPage.tsx'
 import Register from './pages/Register.tsx'
 import ManagePage from './pages/Manage.tsx'
+import Privacy_pol from './pages/Privacy_Policy.tsx'
 
 import "./index.css"
+import Privacy from './pages/Privacy_Policy.tsx'
 
 function App() {
 	function resetApp()
@@ -23,6 +25,7 @@ function App() {
 			<Route path="/login" element={<LogPage />} />
 			<Route path="/home" element={<FrontPage />} />
 			<Route path="/register" element={<Register />} />
+			<Route path="/privacy_policy" element={<Privacy_pol />} />
 			<Route path="/manage" element={<ManagePage />} />
 			<Route path="/auth/google/callback" element={<LogPage />} />
 			<Route path="/auth/42/callback" element={<LogPage />} />
