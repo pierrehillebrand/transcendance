@@ -34,6 +34,7 @@ class LoginSerializer(serializers.Serializer):
 
 class UserSerializer(serializers.ModelSerializer):
     avatar = serializers.SerializerMethodField()
+    avatar_upload = serializers.ImageField(source='avatar', write_only=True, required=False,)
     is_online = serializers.ReadOnlyField()
     class Meta:
         model = User
@@ -44,6 +45,7 @@ class UserSerializer(serializers.ModelSerializer):
             'display_name',
             'bio',
             'avatar',
+            'avatar_upload',
             'email_verified',
             'is_online',
             'date_joined',

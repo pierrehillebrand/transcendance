@@ -135,7 +135,7 @@ function TermsOfService() {
                 </p>
 
                 <p>
-                    Email : guillaume@transcendence_mail.com
+                    Email : group@transcendence_mail.com
                 </p>
             </div>
                 <div className="flex flex-col w-full justify-center items-center gap-5">	
