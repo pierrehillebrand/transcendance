@@ -94,7 +94,7 @@ function ManagePage() {
 		const file = e.target.files?.[0];
 		if (!file)
 			return;
-		if (file.size > 5 * 1024 * 1024)//5MB
+		if (file.size > 4 * 1024 * 1024)//4MB
 			return;
 		const formData = new FormData();
 		formData.append('avatar_upload', file);
