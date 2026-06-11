@@ -6,6 +6,7 @@ import FrontPage from './pages/FrontPage.tsx'
 import Register from './pages/Register.tsx'
 import ManagePage from './pages/Manage.tsx'
 import Notification from './pages/Notification'
+import Profile from './pages/Profile.tsx'
 
 import "./index.css"
 
