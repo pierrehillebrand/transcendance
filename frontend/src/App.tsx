@@ -1,50 +1,37 @@
-// import { useState } from 'react'
-// import reactLogo from './assets/react.svg'
-// import viteLogo from '/vite.svg'
-// import './App.css'
-
-// function App() {
-//   const [count, setCount] = useState(0)
-
-//   return (
-//     <>
-//       <div>
-//         <a href="https://vitejs.dev" target="_blank">
-//           <img src={viteLogo} className="logo" alt="Vite logo" />
-//         </a>
-//         <a href="https://react.dev" target="_blank">
-//           <img src={reactLogo} className="logo react" alt="React logo" />
-//         </a>
-//       </div>
-//       <h1>Vite + React</h1>
-//       <div className="card">
-//         <button onClick={() => setCount((count) => count + 1)}>
-//           count is {count}
-//         </button>
-//         <p>
-//           Edit <code>src/App.jsx</code> and save to test HMR
-//         </p>
-//       </div>
-//       <p className="read-the-docs">
-//         Click on the Vite and React logos to learn more
-//       </p>
-//     </>
-//   )
-// }
-
-// export default App
-
-import { Routes, Route } from 'react-router-dom'
-import Profile from './pages/Profile'
-import LogPage from './pages/LogPage'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import TopBar from './pages/TopBar.tsx'
+import MainBody from './pages/MainBody.tsx'
+import LogPage from './pages/LogPage.tsx'
+import FrontPage from './pages/FrontPage.tsx'
+import Register from './pages/Register.tsx'
+import ManagePage from './pages/Manage.tsx'
 import Notification from './pages/Notification'
 
-export default function App() {
+import "./index.css"
+
+function App() {
+	function resetApp()
+	{
+		localStorage.removeItem("access");
+		localStorage.removeItem("refresh");
+		localStorage.removeItem("data");
+	}
+
   return (
-    <Routes>
-      <Route path="/users/:username" element={<Profile />} />
-      <Route path="/login" element={<LogPage />} />
-      <Route path="/notification" element={<Notification/>} />
-    </Routes>
-  )
+    <BrowserRouter>
+		<Routes>
+			<Route path="/" element={<FrontPage />} />
+			<Route path="/login" element={<LogPage />} />
+			<Route path="/home" element={<FrontPage />} />
+			<Route path="/register" element={<Register />} />
+			<Route path="/manage" element={<ManagePage />} />
+			<Route path="/users/:username" element={<Profile />} />
+			<Route path="/notification" element={<Notification/>} />
+			<Route path="/auth/google/callback" element={<LogPage />} />
+			<Route path="/auth/42/callback" element={<LogPage />} />
+		</Routes>
+    </BrowserRouter>
+  );
 }
+
+export default App

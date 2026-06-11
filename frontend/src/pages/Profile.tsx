@@ -23,7 +23,7 @@ export default function Profile() {
 
   //exec code when loading page
   useEffect(() => {
-    fetch(`http://localhost:8000/users/${username}/`, {
+    fetch(`${BACKEND_URL}/users/${username}/`, {
       headers: {
         'Accept': 'application/json',
       }
