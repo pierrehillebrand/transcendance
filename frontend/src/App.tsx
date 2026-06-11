@@ -7,8 +7,11 @@ import Register from './pages/Register.tsx'
 import ManagePage from './pages/Manage.tsx'
 import Notification from './pages/Notification'
 import Profile from './pages/Profile.tsx'
+import Privacy_pol from './pages/Privacy_Policy.tsx'
+import TermsOfService from './pages/TermsOfService.tsx'
 
 import "./index.css"
+import Privacy from './pages/Privacy_Policy.tsx'
 
 function App() {
 	function resetApp()
@@ -25,6 +28,8 @@ function App() {
 			<Route path="/login" element={<LogPage />} />
 			<Route path="/home" element={<FrontPage />} />
 			<Route path="/register" element={<Register />} />
+			<Route path="/privacy_policy" element={<Privacy_pol />} />
+			<Route path="/TermsOfService" element={<TermsOfService />} />
 			<Route path="/manage" element={<ManagePage />} />
 			<Route path="/users/:username" element={<Profile />} />
 			<Route path="/notification" element={<Notification/>} />

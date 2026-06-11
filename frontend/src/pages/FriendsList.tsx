@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import addFriend  from '../assets/add-friend-svgrepo-com.svg';
 import { logOut, refresh } from '../utils.tsx';
+import { BACKEND_URL} from '../config';
 
 function FriendsList() {
 
@@ -9,7 +10,7 @@ function FriendsList() {
 
 	async function get_friends() {
 		let token = localStorage.getItem("access");
-		const response = await fetch ("http://localhost:8000/api/users/me/", {
+		const response = await fetch (`${BACKEND_URL}/api/users/me/`, {
 			method: 'GET',
 			credentials: 'omit',
 			headers: {'Authorization': `Bearer ${token}`},
