@@ -170,18 +170,19 @@ SIMPLE_JWT = {
 
 
 
-# CORS_ORIGIN_ALLOW_ALL = True
+CORS_ALLOW_ALL_ORIGINS = True
 
-CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_CREDENTIALS = False
 
 CSRF_TRUSTED_ORIGINS = [
     'https://localhost:8443',
 ]
 
-CORS_ALLOWED_ORIGINS = [
-    'https://localhost:8443',
-    'http://localhost',
-]
+# CORS_ALLOWED_ORIGINS = [
+#     'https://localhost:8443',
+#     'https://10.171.61.91:8443',
+#     'http://localhost',
+# ]
 
 USE_X_FORWARDED_HOST = True
 USE_X_FORWARDED_PORT = True
