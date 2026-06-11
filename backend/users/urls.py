@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .views import RegisterView, LoginView, LogoutView, MeView, GoogleLogin, Login42, get_profile, get_friendlist, send_friend_request, accept_friend_request
+from .views import RegisterView, LoginView, LogoutView, MeView, GoogleLogin, Login42, get_profile, get_friendlist, send_friend_request, accept_friend_request, get_friend_requests
 
 urlpatterns = [
     path('auth/register/', RegisterView.as_view()),
