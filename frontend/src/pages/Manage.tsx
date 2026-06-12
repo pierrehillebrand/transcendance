@@ -1,18 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState , useRef} from 'react';
 import { useNavigate } from 'react-router';
 import { logOut, refresh } from '../utils.tsx';
 import { BACKEND_URL} from '../config';
+import upload_avatar  from '../assets/upload_avatar.svg';
 
 function ManagePage() {
 	let navigate = useNavigate();
-	
+	const [ hovered, setHovered ] = useState(false);
 	const [ avatar, setAvatar ] = useState('');
 	const [ bio, setBio ] = useState('');
 	const [ display, setDisplay ] = useState('');
 	const [ email, setEmail ] = useState('');
 	const [ username,  setUsername ] = useState('');
+	const inputFile = useRef<HTMLInputElement>(null);
 
-	function Item({name, variable, edit, setter}){
+	function Item({name, variable, edit, fieldname}){
 		const [ flag, setFlag ] = useState(false);
 		const [ buffer, setBuffer ] = useState('');
 
@@ -23,7 +25,9 @@ function ManagePage() {
 			}
 			else {
 				setFlag(false);
-				setBio(buffer);
+				if (fieldname){
+					save_field(fieldname, buffer);
+				}
 			}
 
 		}
@@ -41,6 +45,26 @@ function ManagePage() {
 			</div>
 		</>
 		);
+	}
+
+	async function save_field(field:string, value:string) {
+		let token = localStorage.getItem("access");
+		const response = await fetch (`${BACKEND_URL}/api/users/me/`, {
+			method: 'PATCH',
+			credentials: 'omit',
+			headers: {'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json',},
+			body: JSON.stringify({ [field]: value}),
+		});
+		if (response.ok){
+			if (field === 'bio') setBio(value);
+			if (field === 'display_name') setDisplay(value);
+		}
+		else {
+			if (response.status == 401) {
+				if (refresh())
+					get_me();
+			}
+		}
 	}
 
 	async function get_me() {
@@ -66,14 +90,60 @@ function ManagePage() {
 		}
 	}
 
+	async function handleFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
+		const file = e.target.files?.[0];
+		if (!file)
+			return;
+		if (file.size > 4 * 1024 * 1024)//4MB
+			return;
+		const formData = new FormData();
+		formData.append('avatar_upload', file);
+		let token = localStorage.getItem('access');
+		const response = await fetch(`${BACKEND_URL}/api/users/me/`, {
+		method: 'PATCH',
+		credentials: 'omit',
+		headers: {
+			'Authorization': `Bearer ${token}`,
+		},
+		body: formData,
+    });
+
+		if (response.ok) {
+		const data = await response.json();
+		setAvatar(data.avatar);
+		}
+	}
+
+	useEffect(() =>{
 	get_me();
+	}, []);
+
+	
+	function change_avatar() {
+		inputFile.current.click();
+	}
+
 	return (
 		<>
 			<div className ="w-dvw bg-gray-600 h-dvh flex items-center justify-center">
 				<div className="m-10 h-8/10 w-7/10 flex flex-col py-10 justify-between rounded-4xl items-center bg-purple-200">
-					<img src={avatar} className="h-40 aspect-square rounded-full"/>
-					<Item  name="display name" variable={display} edit={true}/>
-					<Item  name="biography" variable={bio ? bio : "start writing your bio"} edit={true} setter={value => setBio(value)}/>
+					<div className="relative">
+						<img src={avatar} className="h-40 aspect-square rounded-full"/>
+						<input
+							type="file"
+							accept="image/*"
+							ref={inputFile}
+							onChange={handleFileSelected}
+							style={{ display: 'none' }}
+						/>
+						<button 
+							className="absolute bottom-0 right-0 h-12 w-12 bg-amber-400 rounded-full flex justify-center items-center" 
+							onClick={() => change_avatar()}>
+							<img src={upload_avatar} className="h-6 w-6"/>
+						</button>
+					</div>
+					<Item  name="display name" variable={display} edit={true} fieldname="display_name"/>
+					<Item  name="biography" variable={bio ? bio : "start writing your bio"} edit={true} fieldname="bio" />
 					<div className="flex flex-row items-center justify-around w-full">
 						<Item  name="email" variable={email} edit={false}/>
 						<Item  name="username" variable={username} edit={false}/>
