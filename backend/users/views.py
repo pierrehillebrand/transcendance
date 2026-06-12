@@ -118,6 +118,7 @@ def get_friend_requests(request):
     return Response(data)
 
 @api_view(['POST'])
+@permission_classes([IsAuthenticated])
 def accept_friend_request(request, requestID):
     friend_request = Friend_Request.objects.get(id=requestID)
     if friend_request.to_user == request.user:
