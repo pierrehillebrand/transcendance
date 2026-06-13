@@ -4,6 +4,8 @@ import ReactDOM from 'react-dom'
 import logo from '../assets/42-svgrepo-com.svg'
 import { logOut, refresh } from '../utils.tsx'
 import { BACKEND_URL } from '../config';
+import NotificationIcon from '../components/NotificationIcon.tsx'
+import searchIcon from '../assets/search-svgrepo-com.svg'
 
 function Profile({logged, state, OnMainClick}){
 
@@ -90,6 +92,24 @@ function Profile({logged, state, OnMainClick}){
 	}
 }
 
+function SearchIcon() {
+	const [ clicked, setClicked ] = useState(false);
+
+	function SearchBar() {
+		return (
+			<input className="bg-amber-500 w-full justify-center text-center items-center rounded-xl" />
+		);
+	}
+
+	return (
+		<div className="flex justify-center items-center h-full">
+			<button className="h-full" onClick={() => setClicked(!clicked)}>
+			{ clicked ? <img src={searchIcon} className="h-6 aspect-square" /> : < SearchBar />}
+			</button>
+		</div>
+	);
+}
+
 function Settings({state, OnMainClick}) {
 
 	if (state == "settings")
@@ -104,7 +124,7 @@ function Settings({state, OnMainClick}) {
 	)
 }
 
-function TopBar( {logged}) {
+function TopBar( {logged} ) {
 	const [state, SetState] = useState("default");
 
 	function changeState(newState: string) {
@@ -118,8 +138,9 @@ function TopBar( {logged}) {
 		<div className="flex flex-row justify-center bg-yellow-300 h-25 w-full box-border border-15 border-purple-300 fixed justify-between rounded-full">
 			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-20" src={logo} /> </div>
 			<h1 className="text-5xl w-3/5 font-bold text-center self-center min-w-30"> Transcendance </h1>
-			<div id="buttons" className="w-1/5 min-w-9 flex flex-row justify-end rounded-full">
-				<Settings state={state} OnMainClick={() => changeState("settings")}/>
+			<div id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
+				<SearchIcon />
+				<NotificationIcon />
 			 	<Profile logged={logged} state={state} OnMainClick={() => changeState("profile")}/>
 			</div>
 		</div>

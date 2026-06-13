@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from 'react'
 import BellOff from "../../images/notification_bell_off.png";
 import BellOn from "../../images/notification_bell_on.png";
+import { refresh } from "../utils.tsx";
 
 export default function NotificationIcon() {
     const navigate = useNavigate();
@@ -33,8 +34,8 @@ export default function NotificationIcon() {
     }
 
     return (
-        <div className="flex justify-end">
-        <button style={style} onClick={notificationState}></button>
+        <div className="flex justify-center items-center">
+       	 <button style={style} onClick={notificationState}></button>
         </div>
     )
 }
