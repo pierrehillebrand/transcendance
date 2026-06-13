@@ -9,6 +9,7 @@ import Notification from './pages/Notification'
 import Profile from './pages/Profile.tsx'
 import Privacy_pol from './pages/Privacy_Policy.tsx'
 import TermsOfService from './pages/TermsOfService.tsx'
+import Chatroom from './pages/Chat.tsx'
 
 import "./index.css"
 import Privacy from './pages/Privacy_Policy.tsx'
@@ -30,6 +31,7 @@ function App() {
 			<Route path="/register" element={<Register />} />
 			<Route path="/privacy_policy" element={<Privacy_pol />} />
 			<Route path="/TermsOfService" element={<TermsOfService />} />
+			<Route path="/Chatroom" element={<Chatroom />} />
 			<Route path="/manage" element={<ManagePage />} />
 			<Route path="/users/:username" element={<Profile />} />
 			<Route path="/notification" element={<Notification/>} />

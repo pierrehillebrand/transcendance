@@ -47,14 +47,14 @@ function Profile({logged, state, OnMainClick}){
 		get_me();
 		if (state == "profile"){
 			return (
-				<button className="flex w-full h-full gap-10 px-4 justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}>
+				<button className="flex w-full h-full gap-10 px-4 justify-center items-center bg-slate-400 shadow-lg rounded-t-4xl active:bg-slate-400" onClick={OnMainClick}>
 					<img src={icon} className="h-full float-right aspect-square rounded-full"/>
 					<p className="flex self-center justify-center items-center"> {name} </p>
 				</button>
 			)}
 		else{
 		return (
-				<button className="flex w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full justify-center items-center" onClick={OnMainClick}> 
+				<button className="flex w-1/3 hover:bg-slate-400 hover:shadow-lg rounded-full justify-center items-center" onClick={OnMainClick}> 
 					<img src={icon} className="flex h-full aspect-square rounded-full"/>
 				</button>
 		)}
@@ -65,14 +65,14 @@ function Profile({logged, state, OnMainClick}){
 		if (state == "profile") {
 			return (
 			<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
-					<button className="flex w-full h-full justify-center items-center bg-amber-200 shadow-lg rounded-t-4xl active:bg-amber-600" onClick={OnMainClick}> profile </button>
-					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600" onClick={() => navigate("/login")}> login </button>
-					<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl active:bg-amber-600" onClick={() => navigate("/register")}> register </button>
+					<button className="flex w-full h-full justify-center items-center bg-slate-400 shadow-lg rounded-t-4xl active:bg-slate-400" onClick={OnMainClick}> Profile </button>
+					<button className="flex w-full h-full absolute top-full justify-center items-center bg-slate-400 shadow-lg active:bg-slate-400" onClick={() => navigate("/login")}> Login </button>
+					<button className="flex w-full top-2/1 h-full absolute justify-center bg-slate-400 items-center shadow-lg rounded-b-4xl active:bg-slate-400" onClick={() => navigate("/register")}> Register </button>
 				</ul>
 		)}
 		else {
 			return (
-				<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> profile </button>
+				<button className="w-1/3 hover:bg-slate-400 hover:shadow-lg rounded-full" onClick={OnMainClick}> Profile </button>
 			)
 		}
 	}
@@ -81,8 +81,8 @@ function Profile({logged, state, OnMainClick}){
 			return (
 				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
 					<ProfileIcon state={state} OnMainClick={OnMainClick}/>
-					<button className="flex w-full h-full absolute top-full justify-center items-center bg-amber-200 shadow-lg active:bg-amber-600" onClick={() => navigate("/manage")}> manage </button>
-					<button className="flex w-full top-2/1 h-full absolute justify-center bg-amber-200 items-center shadow-lg rounded-b-4xl active:bg-amber-600" onClick={() => logOut()}> LogOut </button>
+					<button className="flex w-full h-full absolute top-full justify-center items-center bg-slate-400 shadow-lg active:bg-slate-400" onClick={() => navigate("/manage")}> manage </button>
+					<button className="flex w-full top-2/1 h-full absolute justify-center bg-slate-400 items-center shadow-lg rounded-b-4xl active:bg-slate-400" onClick={() => logOut()}> LogOut </button>
 				</ul>
 		)}
 		else {
@@ -114,13 +114,13 @@ function Settings({state, OnMainClick}) {
 
 	if (state == "settings")
 		return (
-			<div className="w-full bg-amber-200 justify-center items-center shadow-lg min-w-9 flex flex-row rounded-t-4xl">
-				<button className="w-full" onClick={OnMainClick}> settings </button>
+			<div className="w-full bg-slate-800 justify-center items-center shadow-lg min-w-9 flex flex-row rounded-t-4xl">
+				<button className="w-full" onClick={OnMainClick}> Settings </button>
 			</div>
 	)
 	else
 		return (
-			<button className="w-1/3 hover:bg-amber-200 hover:shadow-lg rounded-full" onClick={OnMainClick}> settings </button>
+			<button className="w-1/3 hover:bg-slate-400 hover:shadow-lg rounded-full" onClick={OnMainClick}> Settings </button>
 	)
 }
 

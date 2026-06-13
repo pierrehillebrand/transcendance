@@ -17,5 +17,4 @@ urlpatterns = [
     path('send_friend_request/<int:userID>/', send_friend_request, name='send friend request'),
     path('accept_friend_request/<int:requestID>/', accept_friend_request, name='accept friend request'),
     path('friend_requests/', get_friend_requests),
-    path('<str:username>/', get_profile, name='profile'),
 ]
