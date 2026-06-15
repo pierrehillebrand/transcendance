@@ -1,14 +1,27 @@
 import json
-
-from asgiref.sync import async_to_sync
 from channels.generic.websocket import AsyncWebsocketConsumer
+from urllib.parse import parse_qs
+from django.contrib.auth import get_user_model
+from rest_framework_simplejwt.tokens import AccessToken
 
-class ChatConsumer(AsyncWebsocketConsumer):
+User = get_user_model()
+# add protection if username doesnt match name URL
+class ChatConsumer(AsyncWebsocketConsumer): 
     async def connect(self):
-        # doesnt work yet, should reject if not logged in
-        self.user = self.scope["user"]
-        if not self.user.is_authenticated: 
-            self.close()
+        self.room_group_name = None
+        
+        query_string = self.scope["query_string"].decode()
+        params = parse_qs(query_string)
+        token = params.get("token", [None])[0]
+        if not token:
+            await self.close()
+            return
+        try:
+            access_token = AccessToken(token)
+            user_id = access_token["user_id"]
+            self.user = await User.objects.aget(id=user_id)
+        except Exception as e:
+            await self.close()
             return
         self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
         self.room_group_name = f"chat_{self.room_name}"
@@ -16,12 +29,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.accept()
 
     async def disconnect(self, close_code):
-        await self.channel_layer.group_discard(self.room_group_name, self.channel_name)
+        if self.room_group_name:
+            await self.channel_layer.group_discard(self.room_group_name, self.channel_name)
 
     async def receive(self, text_data):
-        username = self.scope["user"].username
+        username = self.user.username
         text_data_json = json.loads(text_data)
         message = text_data_json["message"]
+        if not message.strip():
+            return
         message = (username + ': ' + message)
         await self.channel_layer.group_send(
             self.room_group_name, {"type": "chat.message", "message": message}
