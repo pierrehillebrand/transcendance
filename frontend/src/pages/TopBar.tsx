@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import ReactDOM from 'react-dom'
 import logo from '../assets/42-svgrepo-com.svg'
@@ -94,18 +94,61 @@ function Profile({logged, state, OnMainClick}){
 
 function SearchIcon() {
 	const [ clicked, setClicked ] = useState(false);
+	const buffer = useRef("");
 
-	function SearchBar() {
+	function useOutsideAlerter(ref) {
+		useEffect(() => {
+			function handleClickOutside(event) {
+				if (ref.current && !ref.current.contains(event.target)) {
+					setClicked(false);
+				}
+			}
+			document.addEventListener("mousedown", handleClickOutside);
+			return () => {
+				document.removeEventListener("mousedown", handleClickOutside);
+			};
+		}, [ref]);
+	}
+
+	function OutsideAlerter(props) {
+		const wrapperRef = useRef(null);
+		useOutsideAlerter(wrapperRef);
+
+		return (<div ref={wrapperRef}>{props}</div>);
+	}
+
+	async function handleClick(){
+		setClicked(!clicked);
+
+		if (clicked)
+			console.log(`search for ${buffer.current}`);
+	}
+
+	function SearchBar({handleClick}) {
 		return (
-			<input className="bg-amber-500 w-full justify-center text-center items-center rounded-xl" />
+			OutsideAlerter(
+		<div className="flex flex-row w-full h-8">
+			<input className="flex bg-amber-500 w-full justify-center text-center items-center rounded-l-xl p-1 focus:outline-0" onChange={e => buffer.current = e.target.value}/>
+			<button onClick={handleClick} className="flex h-full">
+				<img src={searchIcon} className="h-full p-1 aspect-square bg-amber-500 rounded-r-xl"/>
+			</button>
+		</div>)
+		);
+	}
+
+	function SearchButton({handleClick}) {
+		return (
+			<>
+				<button className="h-full" onClick={handleClick}>
+					<img src={searchIcon} className="h-6 aspect-square" />
+				</button>
+			</>
 		);
 	}
 
 	return (
 		<div className="flex justify-center items-center h-full">
-			<button className="h-full" onClick={() => setClicked(!clicked)}>
-			{ clicked ? <img src={searchIcon} className="h-6 aspect-square" /> : < SearchBar />}
-			</button>
+		{ clicked ? < SearchBar handleClick={handleClick}/> : <SearchButton handleClick={handleClick}/> }
 		</div>
 	);
 }
@@ -135,7 +178,7 @@ function TopBar( {logged} ) {
 	}
 
 	return (
-		<div className="flex flex-row justify-center bg-yellow-300 h-25 w-full box-border border-15 border-purple-300 fixed justify-between rounded-full">
+		<div className="flex flex-row justify-center bg-yellow-300 h-25 w-full box-border border-15 border-slate-300 fixed justify-between rounded-full">
 			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-20" src={logo} /> </div>
 			<h1 className="text-5xl w-3/5 font-bold text-center self-center min-w-30"> Transcendance </h1>
 			<div id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">

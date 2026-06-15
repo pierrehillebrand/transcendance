@@ -5,7 +5,7 @@ function NavBar({state, setState}) {
 	let navigate = useNavigate();
 	return (
 		<>
-			<div className="flex flex-col h-full border-t-50 w-1/10 border-slate-200 bg-slate-200 pt-20 gap-10 shadow-md">
+			<div className="flex flex-col h-full border-t-50 w-1/10 border-slate-300 bg-slate-200 pt-20 gap-10 shadow-md">
 				<button className="
 					flex h-20 w-full rounded-full justify-center items-center
 					text-slate-700
