@@ -21,8 +21,3 @@
 	transition: width 0.3s;
 }
 
-.pokemon-status {
-	display: flex;
-	justify-content: space-between;
-	margin-bottom: 5vn;
-}
