@@ -7,6 +7,7 @@ import Register from './pages/Register.tsx'
 import ManagePage from './pages/Manage.tsx'
 import Privacy_pol from './pages/Privacy_Policy.tsx'
 import TermsOfService from './pages/TermsOfService.tsx'
+import Game from './pages/Game.tsx'
 
 import "./index.css"
 import Privacy from './pages/Privacy_Policy.tsx'
@@ -31,6 +32,7 @@ function App() {
 			<Route path="/manage" element={<ManagePage />} />
 			<Route path="/auth/google/callback" element={<LogPage />} />
 			<Route path="/auth/42/callback" element={<LogPage />} />
+			<Route path="/game" element={<Game />} />
 		</Routes>
     </BrowserRouter>
   );

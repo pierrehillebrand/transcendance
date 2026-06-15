@@ -7,7 +7,7 @@ function NavBar({state, setState}) {
 		<>
 			<div className="flex flex-col h-full border-t-50 w-1/10 border-purple-300 bg-purple-200 pt-20 gap-10">
 				<button className="flex h-20 w-full hover:bg-amber-200 hover:shadow-lg rounded-full justify-center items-center"
-					onClick={() => setState("game")}>
+					onClick={() => navigate("/Game")}>
 					play game
 				</button>
 				<button className="flex h-20 w-full hover:bg-amber-200 hover:shadow-lg rounded-full justify-center items-center"

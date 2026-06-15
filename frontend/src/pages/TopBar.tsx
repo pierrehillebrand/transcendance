@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import ReactDOM from 'react-dom'
 import logo from '../assets/42-svgrepo-com.svg'
 import { logOut, refresh } from '../utils.tsx'
 import { BACKEND_URL } from '../config';
+
 
 function Profile({logged, state, OnMainClick}){
 
@@ -104,9 +105,9 @@ function Settings({state, OnMainClick}) {
 	)
 }
 
-function TopBar( {logged}) {
+function TopBar({logged}) {
 	const [state, SetState] = useState("default");
-
+	let navigate = useNavigate();
 	function changeState(newState: string) {
 		if (state == newState)
 			SetState("default");
@@ -115,9 +116,9 @@ function TopBar( {logged}) {
 	}
 
 	return (
-		<div className="flex flex-row justify-center bg-yellow-300 h-25 w-full box-border border-15 border-purple-300 fixed justify-between rounded-full">
+		<div className="flex flex-row justify-center bg-yellow-300 h-25 w-full box-border border-15 border-purple-300 justify-between rounded-full">
 			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-20" src={logo} /> </div>
-			<h1 className="text-5xl w-3/5 font-bold text-center self-center min-w-30"> Transcendance </h1>
+			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30" onClick={() => navigate("/home")}> Transcendance </button>
 			<div id="buttons" className="w-1/5 min-w-9 flex flex-row justify-end rounded-full">
 				<Settings state={state} OnMainClick={() => changeState("settings")}/>
 			 	<Profile logged={logged} state={state} OnMainClick={() => changeState("profile")}/>
