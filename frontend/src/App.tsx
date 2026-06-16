@@ -31,7 +31,7 @@ function App() {
 			<Route path="/register" element={<Register />} />
 			<Route path="/privacy_policy" element={<Privacy_pol />} />
 			<Route path="/TermsOfService" element={<TermsOfService />} />
-			<Route path="/Chatroom" element={<Chatroom />} />
+			<Route path="/chatroom/:roomName" element={<Chatroom />} />
 			<Route path="/manage" element={<ManagePage />} />
 			<Route path="/users/:username" element={<Profile />} />
 			<Route path="/notification" element={<Notification/>} />

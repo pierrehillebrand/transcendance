@@ -30,7 +30,7 @@ function NavBar({state, setState}) {
 					active:scale-80" onClick ={() => navigate("/Privacy_policy")}>
 					Privacy Policy
 				</button>
-					<button className="
+				<button className="
 					flex h-20 w-full rounded-full justify-center items-center
 					text-slate-700
 					transition-all duration-300

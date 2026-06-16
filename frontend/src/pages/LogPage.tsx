@@ -57,11 +57,14 @@ function LogForms() {
 		});
 
 		const data = await response.json();
+		console.log(data);
 
 		if (response.ok)
 		{
 			localStorage.setItem("access", data.access);
 			localStorage.setItem("refresh", data.refresh);
+			localStorage.setItem('username', data.user.username);
+			localStorage.setItem('id', String(data.user.id));
 			navigate("/home");
 		}
 		else {
@@ -179,6 +182,8 @@ function LogPage() {
         }
 		if (data.user) {
           localStorage.setItem('data', JSON.stringify(data.user));
+		  localStorage.setItem('username', data.user.username);
+		  localStorage.setItem('id', String(data.user.id));
         }
 		window.history.replaceState({}, '', '/home');
 		navigate('/home');

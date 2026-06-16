@@ -12,7 +12,7 @@ urlpatterns = [
     path('auth/42/', Login42.as_view()),
     
     path('users/me/', MeView.as_view()),
-    path('<str:username>/', get_profile, name='profile'),
+    path('users/<str:username>/', get_profile, name='profile'),
     path('me/friends/', get_friendlist, name='friendlist'),
     path('send_friend_request/<int:userID>/', send_friend_request, name='send friend request'),
     path('accept_friend_request/<int:requestID>/', accept_friend_request, name='accept friend request'),
