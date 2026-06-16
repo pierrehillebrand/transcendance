@@ -103,8 +103,18 @@ function SearchIcon() {
 					setClicked(false);
 				}
 			}
+			function handleEnterInside(event) {
+				if (event.code == "Enter"){
+					if (ref.current && ref.current.contains(event.target)) {
+						console.log(`search for ${buffer.current}`);
+						setClicked(false);
+					}
+				}
+			}
+			document.addEventListener("keydown", handleEnterInside);
 			document.addEventListener("mousedown", handleClickOutside);
 			return () => {
+				document.removeEventListener("keydown", handleEnterInside);
 				document.removeEventListener("mousedown", handleClickOutside);
 			};
 		}, [ref]);
@@ -119,7 +129,6 @@ function SearchIcon() {
 
 	async function handleClick(){
 		setClicked(!clicked);
-
 		if (clicked)
 			console.log(`search for ${buffer.current}`);
 	}
@@ -128,9 +137,9 @@ function SearchIcon() {
 		return (
 			OutsideAlerter(
 		<div className="flex flex-row w-full h-8">
-			<input className="flex bg-amber-500 w-full justify-center text-center items-center rounded-l-xl p-1 focus:outline-0" onChange={e => buffer.current = e.target.value}/>
+			<input className="flex bg-slate-300 text-slate-800 w-full justify-center text-center items-center rounded-l-xl p-1 focus:outline-0" onChange={e => buffer.current = e.target.value}/>
 			<button onClick={handleClick} className="flex h-full">
-				<img src={searchIcon} className="h-full p-1 aspect-square bg-amber-500 rounded-r-xl"/>
+				<img src={searchIcon} className="h-full p-1 aspect-square bg-slate-300  transition-all duration-300 hover:shadow-lg hover:bg-slate-400 rounded-r-xl"/>
 			</button>
 		</div>)
 		);
@@ -139,7 +148,7 @@ function SearchIcon() {
 	function SearchButton({handleClick}) {
 		return (
 			<>
-				<button className="h-full" onClick={handleClick}>
+				<button className="p-3 active:bg-slate-300 rounded-full" onClick={handleClick}>
 					<img src={searchIcon} className="h-6 aspect-square" />
 				</button>
 			</>
@@ -148,7 +157,7 @@ function SearchIcon() {
 
 	return (
 		<div className="flex justify-center items-center h-full">
-		{ clicked ? < SearchBar handleClick={handleClick}/> : <SearchButton handleClick={handleClick}/> }
+		{ clicked ? <SearchBar handleClick={handleClick}/> : <SearchButton handleClick={handleClick}/> }
 		</div>
 	);
 }
@@ -178,7 +187,7 @@ function TopBar( {logged} ) {
 	}
 
 	return (
-		<div className="flex flex-row justify-center bg-yellow-300 h-25 w-full box-border border-15 border-slate-300 fixed justify-between rounded-full">
+		<div className="flex flex-row justify-center bg-slate-200 h-25 w-full box-border border-15 border-slate-300 fixed justify-between rounded-full">
 			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-20" src={logo} /> </div>
 			<h1 className="text-5xl w-3/5 font-bold text-center self-center min-w-30"> Transcendance </h1>
 			<div id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
