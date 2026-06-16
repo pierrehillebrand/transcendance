@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { BACKEND_URL} from '../config';
 
 export default function FriendRequest({receiver_id}: {receiver_id: number}) {
 	const navigate = useNavigate();
@@ -9,7 +10,7 @@ export default function FriendRequest({receiver_id}: {receiver_id: number}) {
 			navigate('/login')
 			return
 		}
-		const response = await fetch(`http://localhost:8000/api/send_friend_request/${receiver_id}/`, {
+		const response = await fetch(`${BACKEND_URL}/api/send_friend_request/${receiver_id}/`, {
 			method: 'POST',
 			headers: { 
 				'Accept': 'application/json',

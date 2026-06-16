@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from "react-router";
+import { BACKEND_URL} from '../config';
 
 export default function Notification() {
 	let navigate = useNavigate();
@@ -8,7 +9,7 @@ export default function Notification() {
 
     useEffect(() => {
         async function fetchRequests() {
-            const res = await fetch(`http://localhost:8000/api/friend_requests/`, {
+            const res = await fetch(`${BACKEND_URL}/api/friend_requests/`, {
             headers: {
                 'Accept': 'application/json',
                 'Authorization': `Bearer ${localStorage.getItem('access')}`,
