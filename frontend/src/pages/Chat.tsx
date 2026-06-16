@@ -2,19 +2,21 @@
 // on frontpage, should redirect to a page with all existing chats
 // on profile pages, there should be a button "send a message" directly leading to chat with user
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router';
 
 function ChatRoom() {
   let navigate = useNavigate();
   const { roomName } = useParams<{ roomName: string }>();
+  const [isTyping, setIsTyping] = useState('');
   const selfusername = localStorage.getItem("username");
   const otherusername = roomName?.split("--").find(x => x != selfusername);
+  const Timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const logRef = useRef<HTMLTextAreaElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const socketRef = useRef<WebSocket | null>(null);
 
-
+  
   useEffect(() => {
     const token = localStorage.getItem('access');
     const allowedusers = roomName?.split("--");
@@ -24,32 +26,54 @@ function ChatRoom() {
     const chatSocket = new WebSocket('wss://' + window.location.host + '/ws/chat/' + roomName + '/?token=' + token);
     socketRef.current = chatSocket;
     chatSocket.onopen = () => console.log('Socket opened');
-    chatSocket.onclose = (e) => console.log('Socket closed:', e.code, e.reason);
     chatSocket.onclose = (e) => {
+      console.log('Socket closed:', e.code, e.reason);
       if (e.code === 4000) {
         navigate("/home");
       }
-    }
+    };
     chatSocket.onerror = (e) => console.log('Socket error:', e);
     chatSocket.onmessage = function(e: MessageEvent) {
       const data = JSON.parse(e.data);
-      if (logRef.current) logRef.current.value += (data.message + '\n');
+      if (data.message) {
+        if (logRef.current) logRef.current.value += (data.message + '\n');
+      } else if ('typing' in data) {
+        setIsTyping(data.typing ? `${data.user} is typing...`: '')
+      }
     };
     return () => chatSocket.close();
   }, [roomName]);
-
+  
   function handleSubmit() {
     if (socketRef.current?.readyState === WebSocket.OPEN && inputRef.current) {
+      socketRef.current.send(JSON.stringify({ typing: false }));
       socketRef.current.send(JSON.stringify({ message: inputRef.current.value }));
       inputRef.current.value = '';
     }
   }
+  
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) 
+      return;
+    const handleTyping = () => {
+      socketRef.current?.send(JSON.stringify({ typing: true }));
+      if (Timeout.current) 
+        clearTimeout(Timeout.current);
+      Timeout.current = setTimeout(() => {
+        socketRef.current?.send(JSON.stringify({ typing: false }));
+      }, 1000);
+    }
+    input.addEventListener('input', handleTyping);
+    return () => input.removeEventListener('input', handleTyping);
+  }, []);
 
   return (
     <div className="flex flex-col items-center justify-center h-screen">
         <div className="flex flex-col gap-2 w-1/2">
         <button className="self-start" onClick ={() => navigate(`/users/${otherusername}`)}>{otherusername}</button>
         <textarea ref={logRef} className="border rounded p-2 h-96 resize-none overflow-y-auto" readOnly/>
+        <p className="text-gray-500 text-sm">{isTyping}</p>
         <input ref={inputRef} type="text" className="border rounded p-2"
           onKeyUp={(e) => { if (e.key === 'Enter') handleSubmit(); }}/>
         <button onClick={handleSubmit} className="border rounded p-2">Send</button>
