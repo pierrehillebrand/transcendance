@@ -5,8 +5,12 @@ import LogPage from './pages/LogPage.tsx'
 import FrontPage from './pages/FrontPage.tsx'
 import Register from './pages/Register.tsx'
 import ManagePage from './pages/Manage.tsx'
+import Notification from './pages/Notification'
+import Profile from './pages/Profile.tsx'
 import Privacy_pol from './pages/Privacy_Policy.tsx'
 import TermsOfService from './pages/TermsOfService.tsx'
+import Chatroom from './pages/Chat.tsx'
+import Game from './pages/Game.tsx'
 
 import "./index.css"
 import Privacy from './pages/Privacy_Policy.tsx'
@@ -28,9 +32,13 @@ function App() {
 			<Route path="/register" element={<Register />} />
 			<Route path="/privacy_policy" element={<Privacy_pol />} />
 			<Route path="/TermsOfService" element={<TermsOfService />} />
+			<Route path="/chatroom/:roomName" element={<Chatroom />} />
 			<Route path="/manage" element={<ManagePage />} />
+			<Route path="/users/:username" element={<Profile />} />
+			<Route path="/notification" element={<Notification/>} />
 			<Route path="/auth/google/callback" element={<LogPage />} />
 			<Route path="/auth/42/callback" element={<LogPage />} />
+			<Route path="/game" element={<Game />} />
 		</Routes>
     </BrowserRouter>
   );

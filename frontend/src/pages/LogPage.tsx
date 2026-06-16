@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from "react-router";
 import hide from '../assets/hide-pass.svg';
 import show from '../assets/show-pass.svg';
@@ -57,11 +57,14 @@ function LogForms() {
 		});
 
 		const data = await response.json();
+		console.log(data);
 
 		if (response.ok)
 		{
 			localStorage.setItem("access", data.access);
 			localStorage.setItem("refresh", data.refresh);
+			localStorage.setItem('username', data.user.username);
+			localStorage.setItem('id', String(data.user.id));
 			navigate("/home");
 		}
 		else {
@@ -74,12 +77,25 @@ function LogForms() {
 		}
 	}	
 
+
 	const [username, setUsername] = useState('');
 	const [password, setPassword] = useState('');
 	const [passFlag, setPassFlag ] = useState(true);
 	const [msgUser, setMsgUser ] = useState('');
 	const [msgPass, setMsgPass ] = useState('');
 	const [msg, setMsg ] = useState('');
+
+	useEffect(() => {
+		function handleInput(event){
+			if (event.code == "Enter"){
+				handleLogin();
+			}
+		}
+		window.addEventListener("keydown", handleInput);
+		return () => {
+			window.removeEventListener("keydown", handleInput);
+		};
+	}, [username, password]);
 
 	function PassButton() {
 		if (!passFlag) {
@@ -124,15 +140,21 @@ function LogForms() {
 	)
 }
 
+//add flag to prevent second call and POST error in console
 function LogPage() {
 	let navigate = useNavigate();
   const [message, setMessage] = useState('');
+  const flag = useRef(false);
 
   useEffect(() => {
+	if (flag.current)
+			return ;
     if (window.location.pathname === '/auth/google/callback') {
+		flag.current = true;
       	handleOAuthCallback('google');
     }
 	else if (window.location.pathname === '/auth/42/callback'){
+		flag.current = true;
 		handleOAuthCallback('42');
 	}
   }, []);
@@ -160,7 +182,10 @@ function LogPage() {
         }
 		if (data.user) {
           localStorage.setItem('data', JSON.stringify(data.user));
+		  localStorage.setItem('username', data.user.username);
+		  localStorage.setItem('id', String(data.user.id));
         }
+		window.history.replaceState({}, '', '/home');
 		navigate('/home');
       }
     } catch (err) {

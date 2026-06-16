@@ -12,7 +12,8 @@ function FrontPage() {
 		logged = true;
 	return (
 	<>
-		<div className="flex flex-col h-dvh w-dvw bg-purple-300">
+	{/* bg color here */}
+		<div className="flex flex-col h-dvh w-dvw bg-slate-300"> 
 			<TopBar logged={logged}/>
 			<div className="flex flex-row w-full h-full justify-between">
 				<NavBar state={window} setState={setWindow}/>
