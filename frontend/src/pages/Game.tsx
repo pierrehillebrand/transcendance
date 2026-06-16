@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import "nes.css/css/nes.min.css";
+//import "nes.css/css/nes.min.css";
 import "../game.css"
 import pokemonData from "./pokemonData";
 import TopBar from './TopBar';
