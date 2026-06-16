@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import FriendRequest from '../components/Button.tsx'
 import Header from '../components/Header.tsx'
+import type { Route } from "./+types/users"
+import { BACKEND_URL } from "../config";
 
 type User = {
   id: number
@@ -23,7 +25,7 @@ export default function Profile() {
 
   //exec code when loading page
   useEffect(() => {
-    fetch(`${BACKEND_URL}/users/${username}/`, {
+    fetch(`${BACKEND_URL}/api/${username}/`, {
       headers: {
         'Accept': 'application/json',
       }
