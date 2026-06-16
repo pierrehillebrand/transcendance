@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from "react-router";
 import hide from '../assets/hide-pass.svg';
 import show from '../assets/show-pass.svg';
@@ -136,15 +137,21 @@ function LogForms() {
 	)
 }
 
+//add flag to prevent second call and POST error in console
 function LogPage() {
 	let navigate = useNavigate();
   const [message, setMessage] = useState('');
+  const flag = useRef(false);
 
   useEffect(() => {
+	if (flag.current)
+			return ;
     if (window.location.pathname === '/auth/google/callback') {
+		flag.current = true;
       	handleOAuthCallback('google');
     }
 	else if (window.location.pathname === '/auth/42/callback'){
+		flag.current = true;
 		handleOAuthCallback('42');
 	}
   }, []);
@@ -173,6 +180,7 @@ function LogPage() {
 		if (data.user) {
           localStorage.setItem('data', JSON.stringify(data.user));
         }
+		window.history.replaceState({}, '', '/home');
 		navigate('/home');
       }
     } catch (err) {
