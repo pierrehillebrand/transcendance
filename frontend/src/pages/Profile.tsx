@@ -5,7 +5,7 @@ import FriendRequest from '../components/Button.tsx'
 import Header from '../components/Header.tsx'
 import type { Route } from "./+types/users"
 import { BACKEND_URL } from "../config";
-import { BACKEND_URL } from '../config';
+
 
 type User = {
   id: number

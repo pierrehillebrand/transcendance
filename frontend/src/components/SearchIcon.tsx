@@ -48,7 +48,7 @@ export function SearchIcon() {
 	async function searchProfile()
 	{
 		console.log(`search for ${buffer.current}`);
-		const response = await fetch (`${BACKEND_URL}/api/${buffer.current}`,{
+		const response = await fetch (`${BACKEND_URL}/api/users/${buffer.current}`,{
 			method: 'GET',
 			credentials: 'omit',
 		});
