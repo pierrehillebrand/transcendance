@@ -12,6 +12,8 @@ export function SearchIcon() {
     const [ clicked, setClicked ] = useState(false);
     const buffer = useRef("");
 
+	let navigate = useNavigate();
+
     function useOutsideAlerter(ref) {
         useEffect(() => {
             function handleClickOutside(event) {
@@ -22,7 +24,7 @@ export function SearchIcon() {
             function handleEnterInside(event) {
                 if (event.code == "Enter"){
                     if (ref.current && ref.current.contains(event.target)) {
-                        console.log(`search for ${buffer.current}`);
+						searchProfile();
                         setClicked(false);
                     }
                 }
@@ -43,10 +45,26 @@ export function SearchIcon() {
         return (<div ref={wrapperRef}>{props}</div>);
     }
 
+	async function searchProfile()
+	{
+		console.log(`search for ${buffer.current}`);
+		const response = await fetch (`${BACKEND_URL}/api/${buffer.current}`,{
+			method: 'GET',
+			credentials: 'omit',
+		});
+		if (response.ok)
+		{
+			navigate(`/users/${buffer.current}`);
+		}
+		else {
+		}
+		console.log(response);
+	}
+
     async function handleClick(){
         setClicked(!clicked);
         if (clicked)
-            console.log(`search for ${buffer.current}`);
+			searchProfile();
     }
 
     function SearchBar({handleClick}) {

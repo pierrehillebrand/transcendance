@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from "react-router";
 
 export default function Notification() {
+	let navigate = useNavigate();
     
     const [fq, setFq] = useState<any[] | null>(null)
 
@@ -19,7 +21,9 @@ export default function Notification() {
     }, []);
 
     return (
-        <div>
+	<>
+	<div className="w-dvw h-dvh bg-gray-600 flex items-center justify-center">
+        <div className="flex flex-col bg-slate-300 h-240 w-200 gap-5 justify-around rounded-4xl items-center">
             {fq && fq.length > 0 ? (fq.map(request => (
                 <div key={request.id}>
                     <p>You have a request from {request.from_username}</p>
@@ -27,6 +31,9 @@ export default function Notification() {
             ))) : (
             <p>No friend requests</p>
             )}
+			<button className="flex relative bg-slate-400 w-40 h-10 rounded-full active:bg-slate-500 justify-center items-center" onClick={() => navigate("/home")}> Back To main page </button>
         </div>
-    )
+	</div>
+	</>
+    );
 }
