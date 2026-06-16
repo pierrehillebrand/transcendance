@@ -6,12 +6,14 @@ import { useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router';
 
 function ChatRoom() {
+  let navigate = useNavigate();
   const { roomName } = useParams<{ roomName: string }>();
   const selfusername = localStorage.getItem("username");
-  let navigate = useNavigate();
+  const otherusername = roomName?.split("--").find(x => x != selfusername);
   const logRef = useRef<HTMLTextAreaElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const socketRef = useRef<WebSocket | null>(null);
+
 
   useEffect(() => {
     const token = localStorage.getItem('access');
@@ -45,7 +47,8 @@ function ChatRoom() {
 
   return (
     <div className="flex flex-col items-center justify-center h-screen">
-      <div className="flex flex-col gap-2 w-1/2">
+        <div className="flex flex-col gap-2 w-1/2">
+        <button className="self-start" onClick ={() => navigate(`/users/${otherusername}`)}>{otherusername}</button>
         <textarea ref={logRef} className="border rounded p-2 h-96 resize-none overflow-y-auto" readOnly/>
         <input ref={inputRef} type="text" className="border rounded p-2"
           onKeyUp={(e) => { if (e.key === 'Enter') handleSubmit(); }}/>
