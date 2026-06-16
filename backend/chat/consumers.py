@@ -5,11 +5,10 @@ from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.tokens import AccessToken
 
 User = get_user_model()
-# add protection if username doesnt match name URL
+
 class ChatConsumer(AsyncWebsocketConsumer): 
     async def connect(self):
-        self.room_group_name = None
-        
+        self.room_group_name = None        
         query_string = self.scope["query_string"].decode()
         params = parse_qs(query_string)
         token = params.get("token", [None])[0]
@@ -25,6 +24,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
             return
         self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
         self.room_group_name = f"chat_{self.room_name}"
+        allowed_users = self.room_name.split("--")
+        if self.user.username not in allowed_users:
+            await self.close(code=4000)
+            return
         await self.channel_layer.group_add(self.room_group_name, self.channel_name)
         await self.accept()
 

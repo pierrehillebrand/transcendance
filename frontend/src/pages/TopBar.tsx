@@ -120,9 +120,10 @@ function TopBar( {logged} ) {
 	}
 
 	return (
-		<div className="flex flex-row justify-center bg-slate-200 h-25 w-full box-border border-15 border-slate-300 fixed justify-between rounded-full">
+		<div className="flex flex-row justify-center bg-slate-200 h-25 w-full box-border border-15 border-slate-200 fixed justify-between rounded-full shadow-lg">
 			<div className="w-1/5 md:pl-10 justify-left"> <img className="w-20 h-18" src={logo} /> </div>
-			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30" style={{ textShadow: '0px 0px 15px rgb(54, 60, 69)' }} onClick={() => navigate("/home")}> Transcendence </button>
+			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30"
+			style={{ textShadow: '0px 0px 15px rgb(54, 60, 69)' }} onClick={() => navigate("/home")}> Transcendence </button>
 			<div id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
 				<SearchIcon />
 				<NotificationIcon />

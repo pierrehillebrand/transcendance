@@ -23,6 +23,11 @@ function ChatRoom() {
     socketRef.current = chatSocket;
     chatSocket.onopen = () => console.log('Socket opened');
     chatSocket.onclose = (e) => console.log('Socket closed:', e.code, e.reason);
+    chatSocket.onclose = (e) => {
+      if (e.code === 4000) {
+        navigate("/home");
+      }
+    }
     chatSocket.onerror = (e) => console.log('Socket error:', e);
     chatSocket.onmessage = function(e: MessageEvent) {
       const data = JSON.parse(e.data);
