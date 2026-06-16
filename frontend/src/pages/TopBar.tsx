@@ -13,6 +13,7 @@ function Profile({logged, state, OnMainClick}){
 	function ProfileIcon({state, OnMainClick}) {
 		const [ name, setName ] = useState('');
 		const [ icon, setIcon ] = useState('');
+		
 
 		async function get_me() {
 			let token = localStorage.getItem("access");
