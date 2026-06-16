@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import addFriend  from '../assets/add-friend-svgrepo-com.svg';
 import { logOut, refresh } from '../utils.tsx';
@@ -7,6 +7,7 @@ import { BACKEND_URL} from '../config';
 function FriendsList() {
 
 	const [ hovered, setHovered ] = useState(false);
+	const first = useRef(true);
 
 	async function get_friends() {
 		let token = localStorage.getItem("access");
@@ -31,7 +32,10 @@ function FriendsList() {
 		console.log("IDK what to do there");
 	}
 
-	get_friends();
+	if (first.current) {
+		get_friends();
+		first.current = false;
+	}
 	return (
 		<>
 			<div className="flex flex-col h-full border-t-50 w-1/20 hover:w-1/10 border-purple-300 bg-purple-200 justify-between"
