@@ -74,12 +74,25 @@ function LogForms() {
 		}
 	}	
 
+
 	const [username, setUsername] = useState('');
 	const [password, setPassword] = useState('');
 	const [passFlag, setPassFlag ] = useState(true);
 	const [msgUser, setMsgUser ] = useState('');
 	const [msgPass, setMsgPass ] = useState('');
 	const [msg, setMsg ] = useState('');
+
+	useEffect(() => {
+		function handleInput(event){
+			if (event.code == "Enter"){
+				handleLogin();
+			}
+		}
+		window.addEventListener("keydown", handleInput);
+		return () => {
+			window.removeEventListener("keydown", handleInput);
+		};
+	}, [username, password]);
 
 	function PassButton() {
 		if (!passFlag) {
