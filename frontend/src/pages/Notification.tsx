@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from "react-router";
 import { BACKEND_URL} from '../config';
+import AcceptRequest from '../components/ButtonAcceptFriend.tsx'
 
 export default function Notification() {
 	let navigate = useNavigate();
@@ -27,7 +28,8 @@ export default function Notification() {
         <div className="flex flex-col bg-slate-300 h-240 w-200 gap-5 justify-around rounded-4xl items-center">
             {fq && fq.length > 0 ? (fq.map(request => (
                 <div key={request.id}>
-                    <p>You have a request from {request.from_username}</p>
+                    <p>You have a friend request from {request.from_username}</p>
+                    <AcceptRequest receiver_id={request.id}/>
                 </div>
             ))) : (
             <p>No friend requests</p>
