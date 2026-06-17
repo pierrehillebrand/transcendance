@@ -16,7 +16,11 @@ function Register() {
 	const [ msgMail, setMsgMail ] = useState('');
 	const [ passFlag, setPassFlag ] = useState(true);
 
+//add the 3 setMsg to reinitialize at the beginning to fix case where user write unvalid username and unvalid password size, gets 2 errors, fixes one and retry and now gets onluy one
 	async function handleReg(){
+		setMsgUser('');
+		setMsgPass('');
+		setMsgMail('');
 		const response = await fetch(`${BACKEND_URL}/api/auth/register/`, {
 			method: 'POST',
 			headers: {
