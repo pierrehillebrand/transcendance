@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model, authenticate
 from django.contrib.auth.hashers import make_password
+import os
+from django.conf import settings
 
 User = get_user_model()
 
@@ -54,7 +56,7 @@ class UserSerializer(serializers.ModelSerializer):
     read_only_fields = ['id', 'username', 'email', 'date_joined']
     def get_avatar(self, obj):
         request = self.context.get("request")
-        if obj.avatar:
+        if obj.avatar and os.path.exists(obj.avatar.path):
             url = obj.avatar.url
         else:
             url = "/static/avatars/default.png"
