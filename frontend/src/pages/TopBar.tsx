@@ -5,7 +5,8 @@ import logo from '../assets/42-svgrepo-com.svg'
 import { logOut, refresh } from '../utils.tsx'
 import { BACKEND_URL } from '../config';
 import NotificationIcon from '../components/NotificationIcon.tsx'
-import { SearchIcon } from '../components/SearchIcon.tsx'
+import SearchIcon  from '../components/SearchIcon.tsx'
+import MsgIcon from '../components/MsgIcon.tsx'
 
 
 function Profile({logged, state, OnMainClick}){
@@ -93,22 +94,6 @@ function Profile({logged, state, OnMainClick}){
 	}
 }
 
-
-
-function Settings({state, OnMainClick}) {
-
-	if (state == "settings")
-		return (
-			<div className="w-full bg-slate-800 justify-center items-center shadow-lg min-w-9 flex flex-row rounded-t-4xl">
-				<button className="w-full" onClick={OnMainClick}> Settings </button>
-			</div>
-	)
-	else
-		return (
-			<button className="w-1/3 hover:bg-slate-400 hover:shadow-lg rounded-full" onClick={OnMainClick}> Settings </button>
-	)
-}
-
 function TopBar( {logged} ) {
 	const [state, SetState] = useState("default");
 	let navigate = useNavigate();
@@ -125,7 +110,8 @@ function TopBar( {logged} ) {
 			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30" onClick={() => navigate("/home")}> Transcendance </button>
 			<div id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
 				<SearchIcon />
-				<NotificationIcon />
+				{logged  && <MsgIcon />}
+				{logged && <NotificationIcon />}
 			 	<Profile logged={logged} state={state} OnMainClick={() => changeState("profile")}/>
 			</div>
 		</div>
