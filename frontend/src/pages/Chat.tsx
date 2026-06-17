@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router';
 
-function ChatRoom() {
+export default function ChatRoom() {
   let navigate = useNavigate();
   const { roomName } = useParams<{ roomName: string }>();
   const [isTyping, setIsTyping] = useState('');
@@ -68,19 +68,20 @@ function ChatRoom() {
     return () => input.removeEventListener('input', handleTyping);
   }, []);
 
-  // const otherusername = roomName?.split("--").find(x => x != selfusername);
+  const typingUser = isTyping?.split(" ")[0]
   return (
     <div className="flex flex-col items-center justify-center h-screen">
         <div className="flex flex-col gap-2 w-1/2">
         <button className="self-start" onClick ={() => navigate(`/users/${otherusername}`)}>{otherusername}</button>
         <textarea ref={logRef} className="border rounded p-2 h-96 resize-none overflow-y-auto" readOnly/>
-        {isTyping?.includes(`${otherusername}`) && <p className="text-gray-500 text-sm">{isTyping}</p>}
-        <input ref={inputRef} type="text" className="border rounded p-2"
-          onKeyUp={(e) => { if (e.key === 'Enter') handleSubmit(); }}/>
-        <button onClick={handleSubmit} className="border rounded p-2">Send</button>
+        <p className="text-gray-500 text-sm h-5">{selfusername != typingUser ? isTyping : ''}</p>
+        <div className="flex flex-row gap-2 mt-5"> 
+          <input ref={inputRef} type="text" 
+            className="flex flex-row border rounded p-2 w-4/4"
+            onKeyUp={(e) => { if (e.key === 'Enter') handleSubmit(); }}/>
+          <button onClick={handleSubmit} className="flex-row self-end border rounded p-2">Send</button>
+        </div>
       </div>
     </div>
   );
 }
-
-export default ChatRoom;
