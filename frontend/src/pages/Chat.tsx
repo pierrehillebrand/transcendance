@@ -68,12 +68,13 @@ function ChatRoom() {
     return () => input.removeEventListener('input', handleTyping);
   }, []);
 
+  // const otherusername = roomName?.split("--").find(x => x != selfusername);
   return (
     <div className="flex flex-col items-center justify-center h-screen">
         <div className="flex flex-col gap-2 w-1/2">
         <button className="self-start" onClick ={() => navigate(`/users/${otherusername}`)}>{otherusername}</button>
         <textarea ref={logRef} className="border rounded p-2 h-96 resize-none overflow-y-auto" readOnly/>
-        <p className="text-gray-500 text-sm">{isTyping}</p>
+        {isTyping?.includes(`${otherusername}`) && <p className="text-gray-500 text-sm">{isTyping}</p>}
         <input ref={inputRef} type="text" className="border rounded p-2"
           onKeyUp={(e) => { if (e.key === 'Enter') handleSubmit(); }}/>
         <button onClick={handleSubmit} className="border rounded p-2">Send</button>
