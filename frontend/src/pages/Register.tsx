@@ -37,6 +37,7 @@ function Register() {
 			setMsgUser("");
 			setMsgMail("");
 			setMsgPass("");
+			navigate("/home");
 		}
 		else {
 			if (data.username){
