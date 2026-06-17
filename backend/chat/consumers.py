@@ -3,6 +3,7 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 from urllib.parse import parse_qs
 from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.tokens import AccessToken
+from .models import ChatHistory
 
 User = get_user_model()
 
@@ -30,6 +31,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             return
         await self.channel_layer.group_add(self.room_group_name, self.channel_name)
         await self.accept()
+        messages = ChatHistory.objects.filter(name=self.room_name).order_by('timestamp')[:50]
 
     async def disconnect(self, close_code):
         if self.room_group_name:
@@ -42,9 +44,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
             message = data["message"]
             if not message.strip():
                 return
+            message_saving = await self.message_to_database(message)
             message = (username + ': ' + message)
             await self.channel_layer.group_send (
-                self.room_group_name, {"type": "chat.message", "message": message}
+                self.room_group_name, {"type": "chat.message", "message": message},
             )
         elif 'typing' in data:
             await self.channel_layer.group_send (
@@ -60,3 +63,13 @@ class ChatConsumer(AsyncWebsocketConsumer):
             "typing": event["typing"],
             "user": event["user"],
         }))
+
+    async def message_to_database(self, content):
+        room = self.room_name
+
+        return await ChatHistory.objects.acreate(
+            name=room,
+            user=self.user,
+            message=content,
+        )
+        
