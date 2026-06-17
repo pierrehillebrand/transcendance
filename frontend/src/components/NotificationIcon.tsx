@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import BellOff from "../../images/notification_bell_off.png";
 import BellOn from "../../images/notification_bell_on.png";
 import { refresh } from "../utils.tsx";
+import { BACKEND_URL} from '../config';
 
 export default function NotificationIcon() {
     const navigate = useNavigate();
@@ -10,7 +11,7 @@ export default function NotificationIcon() {
 
     useEffect(() => {
         async function fetchRequests() {
-            const res = await fetch(`http://localhost:8000/api/friend_requests/`, {
+            const res = await fetch(`${BACKEND_URL}/api/friend_requests/`, {
             headers: {
                 'Accept': 'application/json',
                 'Authorization': `Bearer ${localStorage.getItem('access')}`,

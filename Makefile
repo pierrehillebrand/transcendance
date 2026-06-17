@@ -1,6 +1,5 @@
 NAME = transcendence
 
-# DIR = /home/lusavign/mydir
 DC_YAML = docker-compose.yml
 DC = docker compose -f $(DC_YAML)
 
@@ -18,10 +17,11 @@ clean:
 
 fclean:
 	$(DC) down --rmi all --volumes
-# 	rm -rf $(DIR)
 	docker system prune -af 
 	docker volume prune -f 
 
 re: clean all
+
+fre: fclean all
 
 .PHONY: all clean fclean re

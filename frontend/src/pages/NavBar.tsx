@@ -11,7 +11,7 @@ function NavBar({state, setState}) {
 					text-slate-700
 					transition-all duration-300
 					hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800
-					active:scale-80" onClick={() => setState("game")}>
+					active:scale-80" onClick={() => navigate("/game")}>
 					Play game
 				</button>
 				<button className="
@@ -30,7 +30,7 @@ function NavBar({state, setState}) {
 					active:scale-80" onClick ={() => navigate("/Privacy_policy")}>
 					Privacy Policy
 				</button>
-					<button className="
+				<button className="
 					flex h-20 w-full rounded-full justify-center items-center
 					text-slate-700
 					transition-all duration-300
