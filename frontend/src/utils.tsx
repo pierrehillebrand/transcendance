@@ -4,9 +4,7 @@ import { BACKEND_URL } from './config';
 
 
 export function logOut() {
-	localStorage.removeItem("access");
-	localStorage.removeItem("refresh");
-	localStorage.removeItem("data");
+	localStorage.clear();
 	window.location.reload(false);
 }
 
