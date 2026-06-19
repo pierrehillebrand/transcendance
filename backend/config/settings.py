@@ -30,6 +30,8 @@ DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,backend').split(',')
 CLIENT_42_ID = os.environ.get('CLIENT_42_ID')
 SECRET_CODE_42 = os.environ.get('SECRET_CODE_42')
+CLIENT_GOOGLE_ID = os.environ.get('CLIENT_GOOGLE_ID', '')
+SECRET_CODE_GOOGLE = os.environ.get('SECRET_CODE_GOOGLE', '')
 
 
 # Application definition
@@ -84,7 +86,7 @@ MIDDLEWARE = [
     'allauth.account.middleware.AccountMiddleware',
 ]
 
-SITE_ID = 4
+SITE_ID = 1
 
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
