@@ -5,7 +5,7 @@ import { BACKEND_URL } from './config';
 
 export function logOut() {
 	localStorage.clear();
-	window.location.reload(false);
+	window.location.href = '/home'
 }
 
 export async function refresh() {
