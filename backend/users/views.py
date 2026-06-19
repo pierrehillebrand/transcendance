@@ -119,6 +119,16 @@ def get_friend_requests(request):
     data = [{'id': req.id, 'from_username': req.from_user.username} for req in requests]
     return Response(data)
 
+#permet de savoir l etat a travers la mavigation, et pour qu il  yai persistance( le front demandera les infos d ici avec un fetch
+# et saura si il faut afficher send a friend request ou si elle a deja ete send et ou acceptee)
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_friend_request_status(request, userID):
+    to_user = User.objects.get(id=userID)
+    is_friend = request.user.friends.filter(id=userID).exists()
+    sent = Friend_Request.objects.filter(from_user=request.user, to_user=to_user).exists()
+    return Response({'sent': sent, 'is_friend': is_friend})
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def accept_friend_request(request, requestID):
@@ -154,6 +164,8 @@ def reject_friend_request(request, requestID):
     # else:
     #     friend_request.delete() #necessary??
     #     return HttpResponse('friend request rejected')
+
+
 
 class GoogleLogin(SocialLoginView):    
     adapter_class = GoogleOAuth2Adapter
