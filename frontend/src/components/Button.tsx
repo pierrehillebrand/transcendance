@@ -25,7 +25,6 @@ export default function FriendRequest({receiver_id}: {receiver_id: number}) {
 		}, [receiver_id]);
 
 	async function sendRequest(){
-		console.log('receiver_id =', receiver_id);
 		const token = localStorage.getItem('access');
 		if (!token) {
 			navigate('/login')
