@@ -6,6 +6,8 @@ import { BACKEND_URL } from './config';
 export function logOut() {
 	localStorage.removeItem("access");
 	localStorage.removeItem("refresh");
+	localStorage.removeItem("id");
+	localStorage.removeItem("username");
 	window.location.reload(false);
 }
 
