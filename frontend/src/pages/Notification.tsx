@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from "react-router";
 import { BACKEND_URL} from '../config';
 import AcceptRequest from '../components/ButtonAcceptFriend.tsx'
+import RejectRequest from '../components/ButtonRejectFriend.tsx';
 
 export default function Notification() {
 	let navigate = useNavigate();
@@ -30,6 +31,7 @@ export default function Notification() {
                 <div key={request.id}>
                     <p>You have a friend request from {request.from_username}</p>
                     <AcceptRequest receiver_id={request.id}/>
+                    <RejectRequest receiver_id={request.id}/>
                 </div>
             ))) : (
             <p>No friend requests</p>

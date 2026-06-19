@@ -1,8 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL} from '../config';
+import { useState } from "react";
 
 export default function AcceptRequest({receiver_id}: {receiver_id: number}) {
 	const navigate = useNavigate();
+	const [sent, setSent] = useState(false);
 
 	async function sendacceptRequest(){
 		const token = localStorage.getItem('access');
@@ -22,14 +24,17 @@ export default function AcceptRequest({receiver_id}: {receiver_id: number}) {
 			navigate('/login')
 			return
 		}
+		if (response.ok)
+			setSent(true)
 	}
 
 	return (
 		<button 
 			onClick={sendacceptRequest}
+			disabled={sent}
 			className="align:center p-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg shadow"
 		>
-			Accept friend request
+			{sent ? "Friend request accepted !" : "Accept friend request"}
 		</button>
 	)
 }

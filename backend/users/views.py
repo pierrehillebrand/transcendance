@@ -104,6 +104,8 @@ def send_friend_request(request, userID):
     to_user = User.objects.get(id=userID)
     if from_user == to_user:
         return HttpResponse('Cannot add yourself')
+    if from_user.friends.filter(id=to_user.id).exists():
+        return HttpResponse('Already friends')
     friend_request, created = Friend_Request.objects.get_or_create(from_user=from_user, to_user=to_user)
     if created:
         return HttpResponse('Friend request sent')
@@ -123,7 +125,7 @@ def accept_friend_request(request, requestID):
     friend_request = Friend_Request.objects.get(id=requestID)
     if friend_request.to_user == request.user:
         friend_request.to_user.friends.add(friend_request.from_user) # check this
-        friend_request.from_user.friends.add(friend_request.to_user.username) # check this
+        # friend_request.from_user.friends.add(friend_request.to_user.username) # check this
         friend_request.delete()
         return HttpResponse ('friend request accepted')
     else:
@@ -131,16 +133,27 @@ def accept_friend_request(request, requestID):
         return HttpResponse('friend request rejected')
 
 @api_view(['POST'])
+@permission_classes([IsAuthenticated])
 def delete_friend(request, userID):
     to_remove = User.objects.get(id=userID)
     requester = request.user
     requester.friends.remove(to_remove)
-    to_remove.friends.remove(requester)
+    # to_remove.friends.remove(requester)
     return HttpResponse('friend removed')
 #verifier si l'utilisateur existe et s'il est dans la liste, pareil pour accept friend request et send
 
-#need to add a reject request
-
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def reject_friend_request(request, requestID):
+    friend_request = Friend_Request.objects.get(id=requestID)
+    if friend_request.to_user == request.user:
+        # friend_request.to_user.friends.add(friend_request.from_user) # check this
+        # friend_request.from_user.friends.add(friend_request.to_user.username) # check this
+        friend_request.delete()
+        return HttpResponse ('friend request rejected')
+    # else:
+    #     friend_request.delete() #necessary??
+    #     return HttpResponse('friend request rejected')
 
 class GoogleLogin(SocialLoginView):    
     adapter_class = GoogleOAuth2Adapter
