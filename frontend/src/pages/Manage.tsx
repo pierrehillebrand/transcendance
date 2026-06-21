@@ -18,6 +18,7 @@ function ManagePage() {
 		const [ flag, setFlag ] = useState(false);
 		const [ buffer, setBuffer ] = useState('');
 
+	//added save only if buffer is not empty
 		function handleEdit()
 		{
 			if (!flag){
@@ -25,7 +26,7 @@ function ManagePage() {
 			}
 			else {
 				setFlag(false);
-				if (fieldname){
+				if (fieldname && buffer.trim() != ''){
 					save_field(fieldname, buffer);
 				}
 			}

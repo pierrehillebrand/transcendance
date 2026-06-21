@@ -4,13 +4,12 @@ import { BACKEND_URL } from './config';
 
 
 export function logOut() {
-	localStorage.removeItem("access");
-	localStorage.removeItem("refresh");
-	window.location.reload(false);
+	localStorage.clear();
+	window.location.href = '/home'
 }
 
 export async function refresh() {
-	const response = await fetch (`{${BACKEND_URL}/api/auth/refresh/`, {
+	const response = await fetch (`${BACKEND_URL}/api/auth/refresh/`, {
 		method: 'POST',
 		credentials: 'omit',
 		headers: {'Content-Type': 'application/json'},
@@ -26,5 +25,6 @@ export async function refresh() {
 	else
 		{
 			logOut();
+			return (false);
 	}
 }

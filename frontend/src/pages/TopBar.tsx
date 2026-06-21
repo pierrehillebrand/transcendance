@@ -111,6 +111,7 @@ function Settings({state, OnMainClick}) {
 
 function TopBar( {logged} ) {
 	const [state, SetState] = useState("default");
+	const buffer = useRef("");
 	let navigate = useNavigate();
 	function changeState(newState: string) {
 		if (state == newState)
@@ -118,12 +119,23 @@ function TopBar( {logged} ) {
 		else
 			SetState(newState)
 	}
-
+	useEffect(() => {
+            function handleClickOutside(event) {
+                if (buffer.current && !buffer.current.contains(event.target)) {
+                    SetState("default");
+                }
+            }
+            // document.addEventListener("keydown", handleEnterInside);
+            document.addEventListener("mousedown", handleClickOutside);
+            return () =>
+                // document.removeEventListener("keydown", handleEnterInside);
+                document.removeEventListener("mousedown", handleClickOutside);
+        }, []);
 	return (
 		<div className="flex flex-row justify-center bg-slate-200 h-25 w-full box-border border-15 border-slate-300 fixed justify-between rounded-full">
 			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-20" src={logo} /> </div>
 			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30" onClick={() => navigate("/home")}> Transcendance </button>
-			<div id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
+			<div ref={buffer} id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
 				<SearchIcon />
 				<NotificationIcon />
 			 	<Profile logged={logged} state={state} OnMainClick={() => changeState("profile")}/>
