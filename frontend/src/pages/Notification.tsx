@@ -8,6 +8,7 @@ export default function Notification() {
 	let navigate = useNavigate();
     
     const [fq, setFq] = useState<any[] | null>(null)
+    const [actions, setActions] = useState<{[key: number]: string}>({});
 
     useEffect(() => {
         async function fetchRequests() {
@@ -23,6 +24,20 @@ export default function Notification() {
         fetchRequests();
     }, []);
 
+    async function handleAction(requestID: number, action: 'accept' | 'reject') {
+    const token = localStorage.getItem('access');
+    const res = await fetch(`${BACKEND_URL}/api/${action}_friend_request/${requestID}/`, {
+        method: 'POST',
+        headers: {
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        },
+    });
+    if (res.ok) {
+        setActions(prev => ({ ...prev, [requestID]: action }));
+    }
+    }
+
     return (
 	<>
 	<div className="w-dvw h-dvh bg-gray-600 flex items-center justify-center">
@@ -30,8 +45,26 @@ export default function Notification() {
             {fq && fq.length > 0 ? (fq.map(request => (
                 <div key={request.id}>
                     <p>You have a friend request from {request.from_username}</p>
-                    <AcceptRequest receiver_id={request.id}/>
-                    <RejectRequest receiver_id={request.id}/>
+                    {actions[request.id] === 'accept' ? (
+                        <p className="text-green-600 font-bold">Accepted ✓</p>
+                    ) : actions[request.id] === 'reject' ? (
+                        <p className="text-red-600 font-bold">Rejected ✗</p>
+                    ) : (
+                        <>
+                        <button
+                            onClick={() => handleAction(request.id, 'accept')}
+                            className="p-4 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg shadow"
+                        >
+                            Accept
+                        </button>
+                        <button
+                            onClick={() => handleAction(request.id, 'reject')}
+                            className="p-4 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg shadow"
+                        >
+                            Reject
+                        </button>
+                        </>
+                    )}
                 </div>
             ))) : (
             <p>No friend requests</p>
