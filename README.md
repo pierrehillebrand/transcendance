@@ -25,7 +25,6 @@ The goal of the project is to design and build a complete single-page web applic
 Before running the project, make sure you have the following installed:
 
 - **Docker** and **Docker Compose** (or **Podman** with `podman-compose`, used rootless on Fedora)
-- A POSIX shell (Linux / macOS)
 - Available ports: `8443` (HTTPS) and `8080` (HTTP redirect) on the host machine
 
 ### Environment configuration
