@@ -39,7 +39,7 @@ Same thing for the `frontend/.env`
 ### Get the Project running
 
 ```bash
-git clone link_of_the_repo name_of_the_repo
+git clone git@github.com:Gosushi3/Ft_transcendence.git name_of_the_repo
 ```
 
 ```bash
@@ -204,7 +204,7 @@ Each developer worked on their own branch, created a Pull Request and merged int
 
 - Implemented the authentication system: classic login/register, JWT handling, and OAuth flows for both 42 and Google.
 - Built the user profile management (display name, bio, avatar upload via FormData with backend `ImageField` validation).
-- Adjusting the friend system after lusavign's work (/accept/reject requests, friend list) on both backend and frontend.
+- Finished the friend system after lusavign's work (/accept/reject requests, friend list) on both backend and frontend.
 - Set up the HTTPS infrastructure with the Nginx reverse proxy and self-signed certificates on rootless Podman.
 - Configured CORS, CSRF, and `ALLOWED_HOSTS` for cross-machine access.
 
