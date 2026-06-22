@@ -15,38 +15,31 @@ function Profile({logged, state, OnMainClick}){
 		const [ name, setName ] = useState('');
 		const [ icon, setIcon ] = useState('');
 
-		async function get_me() {
-			let token = localStorage.getItem("access");
-			const response = await fetch(`${BACKEND_URL}/api/users/me/`, {
-				method: 'GET',
-				credentials: 'omit',
-				headers: {'Authorization': `Bearer ${token}`},
-			});
+		useEffect(() => {
+			async function get_me() {
+				let token = localStorage.getItem("access");
+				const response = await fetch(`${BACKEND_URL}/api/users/me/`, {
+					method: 'GET',
+					credentials: 'omit',
+					headers: {'Authorization': `Bearer ${token}`},
+				});
 
-			if (response.ok)
-			{
-				const data = await response.json();
-				setName(data.username);
-				setIcon(data.avatar);
-			}
-			else {
-				if (response.status == 401) {
-					const ref = await fetch (`${BACKEND_URL}/api/auth/refresh/`, {
-						method: 'POST',
-						credentials: 'omit',
-						headers: {'Content-Type' : 'application/json'},
-						body: JSON.stringify({
-							refresh: localStorage.getItem('refresh'),
-						}),
-					});
-					const newdata = await ref.json();
-					console.log(newdata);
-					localStorage.setItem("access", newdata.access);
-					get_me();
+				if (response.ok)
+				{
+					const data = await response.json();
+					setName(data.username);
+					setIcon(data.avatar);
+				}
+				else {
+					if (response.status == 401) {
+						if (refresh())
+							get_me();
+					}
 				}
 			}
-		}
-		get_me();
+			get_me();
+			return () =>{};
+		}, []);
 		if (state == "profile"){
 			return (
 				<button className="flex w-full h-full gap-10 px-4 justify-center items-center bg-slate-400 shadow-lg rounded-t-4xl active:bg-slate-400" onClick={OnMainClick}>
@@ -96,6 +89,7 @@ function Profile({logged, state, OnMainClick}){
 
 function TopBar( {logged} ) {
 	const [state, SetState] = useState("default");
+	const buffer = useRef("");
 	let navigate = useNavigate();
 	function changeState(newState: string) {
 		if (state == newState)
@@ -103,12 +97,23 @@ function TopBar( {logged} ) {
 		else
 			SetState(newState)
 	}
-
+	useEffect(() => {
+            function handleClickOutside(event) {
+                if (buffer.current && !buffer.current.contains(event.target)) {
+                    SetState("default");
+                }
+            }
+            // document.addEventListener("keydown", handleEnterInside);
+            document.addEventListener("mousedown", handleClickOutside);
+            return () =>
+                // document.removeEventListener("keydown", handleEnterInside);
+                document.removeEventListener("mousedown", handleClickOutside);
+        }, []);
 	return (
 		<div className="flex flex-row justify-center bg-slate-200 h-25 min-w-xl w-dvw box-border border-15 border-slate-300 fixed justify-between rounded-full">
 			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-20" src={logo} /> </div>
 			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30" onClick={() => navigate("/home")}> Transcendance </button>
-			<div id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
+			<div ref={buffer} id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
 				<SearchIcon />
 				{logged  && <MsgIcon />}
 				{logged && <NotificationIcon />}

@@ -5,8 +5,24 @@ import { logOut, refresh } from '../utils.tsx';
 import { BACKEND_URL} from '../config';
 
 function FriendsList() {
-
 	const [ hovered, setHovered ] = useState(false);
+
+	function List({hovered}) {
+		return (
+			<div className="flex flex-col h-full">
+			</div>
+		);
+	}
+
+	function ButtonAdd(){
+		return (
+			<>
+				<button className="flex h-20 m-5 bg-slate-400 justify-center items-center rounded-full" onClick={() => add_friend()}>
+					{hovered ? "add friend" : <img src={addFriend} />}
+				</button>
+			</>
+		);
+	}
 
 	useEffect(() => {
 		async function get_friends() {
@@ -38,11 +54,8 @@ function FriendsList() {
 		<>
 			<div className="flex flex-col h-full border-t-50 w-1/20 hover:w-1/10 border-slate-300 bg-slate-200 justify-between"
 				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
-				<div className="flex flex-col h-full">
-				</div>
-				<button className="flex h-20 m-5 bg-slate-400 justify-center items-center rounded-full" onClick={() => add_friend()}>
-					{hovered ? "add friend" : <img src={addFriend} />}
-				</button>
+				<FriendsList />
+				<ButtonAdd />
 			</div>
 		</>
 	);
