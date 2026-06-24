@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
-import ReactDOM from 'react-dom'
 import { logOut, refresh } from '../utils.tsx'
 import { BACKEND_URL } from '../config';
 import searchIcon from '../assets/search-svgrepo-com.svg'
