@@ -112,7 +112,6 @@ function TopBar( {logged} ) {
 			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-20" src={logo} /> </div>
 			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30" onClick={() => navigate("/home")}> Transcendance </button>
 			<div ref={buffer} id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
-				<SearchIcon />
 				{logged  && <MsgIcon />}
 				{logged && <NotificationIcon />}
 			 	<Profile logged={logged} state={state} OnMainClick={() => changeState("profile")}/>
