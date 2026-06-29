@@ -1,13 +1,10 @@
-// should only be accessible when logged, if not logged, redirect to register/login page
-// on frontpage, should redirect to a page with all existing chats
-// on profile pages, there should be a button "send a message" directly leading to chat with user
-
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router';
 
 export default function ChatRoom() {
   let navigate = useNavigate();
   type message = {user: string; text: string};
+  const [readBy, setReadBy] = useState<string | null>(null);
   const [messages, setMessages] = useState<message[]>([]);
   const { roomName } = useParams<{ roomName: string }>();
   const [isTyping, setIsTyping] = useState('');
@@ -38,13 +35,39 @@ export default function ChatRoom() {
     chatSocket.onmessage = function(e: MessageEvent) {
       const data = JSON.parse(e.data);
       if (data.message) {
-        setMessages((prev) => [...prev, {username: data.username, text: data.message}]);
+        setMessages((prev) => [...prev, { user: data.user, text: data.message }]);
       } else if ('typing' in data) {
         setIsTyping(data.typing ? `${data.user} is typing...`: '')
+      } else if ('read' in data) {
+        setReadBy(data.user);
       }
     };
     return () => chatSocket.close();
   }, [roomName]);
+
+  useEffect(() => {
+    const last = messages[messages.length - 1];
+    if (!last || last.user === selfusername) return;
+    if (socketRef.current?.readyState !== WebSocket.OPEN) return;
+    const sendRead = () => {
+      socketRef.current?.send(JSON.stringify({ read: true }));
+    };
+    if (document.visibilityState === 'visible' && document.hasFocus()) {
+      sendRead();
+    } else {
+      const handleVisible = () => {
+        if (document.visibilityState === 'visible' && document.hasFocus()) {
+          sendRead();
+        }
+      };
+      document.addEventListener('visibilitychange', handleVisible);
+      window.addEventListener('focus', handleVisible);
+      return () => {
+        document.removeEventListener('visibilitychange', handleVisible);
+        window.removeEventListener('focus', handleVisible);
+      };
+    }
+  }, [messages]);
 
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
@@ -54,6 +77,7 @@ export default function ChatRoom() {
     if (socketRef.current?.readyState === WebSocket.OPEN && inputRef.current) {
       socketRef.current.send(JSON.stringify({ typing: false }));
       socketRef.current.send(JSON.stringify({ message: inputRef.current.value }));
+      setReadBy(null);
       inputRef.current.value = '';
     }
   }
@@ -79,17 +103,22 @@ export default function ChatRoom() {
     <div className="flex flex-col items-center justify-center h-screen">
         <div className="flex flex-col gap-2 w-1/2">
         <button className="self-start" onClick ={() => navigate(`/users/${otherusername}`)}>{otherusername}</button>
-        {/* <textarea ref={logRef} className="border rounded p-2 h-96 resize-none overflow-y-auto" readOnly/> */}
         <div ref={logRef} className="border rounded p-2 h-96 overflow-y-auto flex flex-col gap-1">
-          {messages.map((m, i) => (
-            <div key={i}
-              className={`flex ${m.user === selfusername ? 'justify-end' : 'justify-start'}`}>
+        {messages.map((m, i) => {
+          const isLast = i === messages.length - 1;
+          const isSelf = m.user === selfusername;
+          return (
+            <div key={i} className={`flex flex-col ${isSelf ? 'items-end' : 'items-start'}`}>
               <span className={`px-3 py-1 rounded-lg max-w-[70%] break-words ${
-                  m.user === selfusername ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'}`}>
+                isSelf ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'}`}>
                 {m.text}
               </span>
+              {isSelf && isLast && (
+                <span className="text-xs text-gray-400 mt-0.5">{readBy === otherusername ? 'Seen' : 'Delivered'}</span>
+              )}
             </div>
-          ))}
+          );
+        })}
         </div>
         <p className="text-gray-500 text-sm h-5">{selfusername != typingUser ? isTyping : ''}</p>
         <div className="flex flex-row gap-2 mt-5"> 

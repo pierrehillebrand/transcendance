@@ -37,7 +37,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
         logs_retrieval = []
         async for logs in past_messages:
             logs_retrieval.append({
-                "message": f"{logs.user.username}: {logs.message}"
+                "message": logs.message,
+                "user": logs.user.username,
             })
         for data in reversed(logs_retrieval):
             await self.send(text_data=json.dumps(data))
@@ -53,19 +54,27 @@ class ChatConsumer(AsyncWebsocketConsumer):
             message = data["message"]
             if not message.strip():
                 return
-            message_saving = await self.message_to_database(message)
-            message = (username + ': ' + message)
-            await self.channel_layer.group_send (
-                self.room_group_name, {"type": "chat.message", "message": message, "user": username,},
+            await self.message_to_database(message)
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {"type": "chat.message", "message": message, "user": username},
             )
         elif 'typing' in data:
-            await self.channel_layer.group_send (
-                self.room_group_name, {"type": "user.typing", "typing": data['typing'], "user": username}
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {"type": "user.typing", "typing": data['typing'], "user": username}
+            )
+        elif 'read' in data:
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {"type": "read_receipt", "user": username}
             )
 
     async def chat_message(self, event):
-        message = event["message"]
-        await self.send(text_data=json.dumps({"message": event["message"], "user": event["user"],}))
+        await self.send(text_data=json.dumps({
+            "message": event["message"],
+            "user": event["user"],
+        }))
 
     async def user_typing(self, event):
         await self.send(text_data=json.dumps({
@@ -81,4 +90,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
             user=self.user,
             message=content,
         )
+
+    async def read_receipt(self, event):
+        await self.send(text_data=json.dumps({
+            "read": True,
+            "user": event["user"],
+        }))
         
