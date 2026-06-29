@@ -34,12 +34,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
         past_messages = ChatHistory.objects.filter(
             name=self.room_name
         ).select_related('user').order_by('-timestamp')[:50]
-        history_to_send = []
-        async for msg in past_messages:
-            history_to_send.append({
-                "message": f"{msg.user.username}: {msg.message}"
+        logs_retrieval = []
+        async for logs in past_messages:
+            logs_retrieval.append({
+                "message": f"{logs.user.username}: {logs.message}"
             })
-        for data in reversed(history_to_send):
+        for data in reversed(logs_retrieval):
             await self.send(text_data=json.dumps(data))
 
     async def disconnect(self, close_code):
@@ -56,7 +56,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             message_saving = await self.message_to_database(message)
             message = (username + ': ' + message)
             await self.channel_layer.group_send (
-                self.room_group_name, {"type": "chat.message", "message": message},
+                self.room_group_name, {"type": "chat.message", "message": message, "user": username,},
             )
         elif 'typing' in data:
             await self.channel_layer.group_send (
@@ -65,7 +65,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def chat_message(self, event):
         message = event["message"]
-        await self.send(text_data=json.dumps({"message": message}))
+        await self.send(text_data=json.dumps({"message": event["message"], "user": event["user"],}))
 
     async def user_typing(self, event):
         await self.send(text_data=json.dumps({

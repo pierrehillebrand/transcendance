@@ -7,16 +7,18 @@ import { useParams, useNavigate } from 'react-router';
 
 export default function ChatRoom() {
   let navigate = useNavigate();
+  type message = {user: string; text: string};
+  const [messages, setMessages] = useState<message[]>([]);
   const { roomName } = useParams<{ roomName: string }>();
   const [isTyping, setIsTyping] = useState('');
   const selfusername = localStorage.getItem("username");
   const otherusername = roomName?.split("--").find(x => x != selfusername);
   const Timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const logRef = useRef<HTMLTextAreaElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const socketRef = useRef<WebSocket | null>(null);
 
-  
+
   useEffect(() => {
     const token = localStorage.getItem('access');
     const allowedusers = roomName?.split("--");
@@ -36,13 +38,17 @@ export default function ChatRoom() {
     chatSocket.onmessage = function(e: MessageEvent) {
       const data = JSON.parse(e.data);
       if (data.message) {
-        if (logRef.current) logRef.current.value += (data.message + '\n');
+        setMessages((prev) => [...prev, {username: data.username, text: data.message}]);
       } else if ('typing' in data) {
         setIsTyping(data.typing ? `${data.user} is typing...`: '')
       }
     };
     return () => chatSocket.close();
   }, [roomName]);
+
+  useEffect(() => {
+    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
+  }, [messages]);
   
   function handleSubmit() {
     if (socketRef.current?.readyState === WebSocket.OPEN && inputRef.current) {
@@ -73,7 +79,18 @@ export default function ChatRoom() {
     <div className="flex flex-col items-center justify-center h-screen">
         <div className="flex flex-col gap-2 w-1/2">
         <button className="self-start" onClick ={() => navigate(`/users/${otherusername}`)}>{otherusername}</button>
-        <textarea ref={logRef} className="border rounded p-2 h-96 resize-none overflow-y-auto" readOnly/>
+        {/* <textarea ref={logRef} className="border rounded p-2 h-96 resize-none overflow-y-auto" readOnly/> */}
+        <div ref={logRef} className="border rounded p-2 h-96 overflow-y-auto flex flex-col gap-1">
+          {messages.map((m, i) => (
+            <div key={i}
+              className={`flex ${m.user === selfusername ? 'justify-end' : 'justify-start'}`}>
+              <span className={`px-3 py-1 rounded-lg max-w-[70%] break-words ${
+                  m.user === selfusername ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'}`}>
+                {m.text}
+              </span>
+            </div>
+          ))}
+        </div>
         <p className="text-gray-500 text-sm h-5">{selfusername != typingUser ? isTyping : ''}</p>
         <div className="flex flex-row gap-2 mt-5"> 
           <input ref={inputRef} type="text" 
