@@ -17,6 +17,10 @@ function Profile({logged, state, OnMainClick}){
 
 		async function get_me() {
 			let token = localStorage.getItem("access");
+			if (!token) {
+				if (refresh())
+					get_me();
+			}
 			const response = await fetch(`${BACKEND_URL}/api/users/me/`, {
 				method: 'GET',
 				credentials: 'omit',
