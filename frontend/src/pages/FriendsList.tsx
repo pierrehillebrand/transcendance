@@ -4,36 +4,6 @@ import addFriend  from '../assets/add-friend-svgrepo-com.svg';
 import { logOut, refresh } from '../utils.tsx';
 import { BACKEND_URL} from '../config';
 
-class User {
-	id: number;
-	display_name: string;
-	avatar: string;
-
-	constructor(id: number, display: string, avatar: string) {
-		this.id = id;
-		this.display_name = display;
-		this.avatar = avatar;
-	}
-}
-
-class Friends {
-	length: number;
-	array: User[];
-
-	constructor() {
-		this.length = 0;
-		this.array = new Array();
-	}
-
-	append(id: number, display: string, avatar: string) {
-		this.length = this.length + 1;
-		let newUser = new User(id, display, avatar);
-		this.array.push(newUser)
-	}
-
-}
-
-
 function FriendsList() {
 	const navigate = useNavigate();
 	const [ hovered, setHovered ] = useState(false);
@@ -103,6 +73,7 @@ function FriendsList() {
 		const [ clicked, setClicked ] = useState(false);
 		const [ msg, setMsg ] = useState("");
 		const buffer = useRef("");
+		const id = useRef(-1);
 
 		function useOutsideAlerter(ref) {
 			useEffect(() => {
@@ -137,15 +108,57 @@ function FriendsList() {
 
 
 		async function searchFriend() {
+			async function sendRequest() {
+				if (id.current < 0)
+					return ;
+				const token = localStorage.getItem('access');
+				if (!token) {
+					logOut();
+					return ;
+				}
+				const response = await fetch (`${BACKEND_URL}/api/send_friend_request/${id.current}/`, {
+					method: 'POST',
+					headers: {
+						'Accept': 'application/json',
+						'Authorization': `Bearer ${token}`,
+					},
+				});
+				if (response.status == 401) {
+					if (refresh())
+						sendRequest(id);
+					else 
+						logOut();
+				}
+				else if (response.ok) {
+					setMsg("request sent");
+				}
+			}
+
 			if (buffer.current == "")
 				return;
-			console.log("searching for", buffer.current);
+			const response = await fetch (`${BACKEND_URL}/api/users/${buffer.current}`,{
+				method: 'GET',
+				credentials: 'omit',
+			});
+			if (response.ok){
+				const resp_json = await response.json();
+				id.current = resp_json.id;
+				sendRequest();
+				console.log(id.current);
+			}
+			else {
+				setMsg("user does not exist");
+			}
+			//TODO : send friend request;
+			//${BACKEND_URL}/api/send_friend_request/${id}
 		}
-
+	
 		function handleClick(){
 			setClicked(!clicked);
-			if (!clicked)
+			if (!clicked) {
 				buffer.current = "";
+				id.current = -1;
+			}
 			else
 				searchFriend()
 		}
@@ -169,6 +182,7 @@ function FriendsList() {
 					<button className="flex h-20 m-5 bg-slate-400 justify-center items-center rounded-full" onClick={handleClick}>
 					{hovered ? "add friend" : <img src={addFriend} />}
 				</button> }
+				<p> {msg} </p>
 			</>
 		);
 	}
