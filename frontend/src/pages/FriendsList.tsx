@@ -7,6 +7,8 @@ import { BACKEND_URL} from '../config';
 function FriendsList() {
 	const navigate = useNavigate();
 	const [ hovered, setHovered ] = useState(false);
+	const [ size, setSize ] = useState(0);
+	const ids = useRef(new Array<number>());
 
 	const data = useRef(null);
 	
@@ -21,6 +23,9 @@ function FriendsList() {
 				if (response.ok){
 					const resp = await response.json();
 					data.current = resp;
+					setSize(resp.length);
+					for (let i = 0; i < resp.length; i++)
+						ids.current.push(i)
 				}
 				else {
 					if (response.status == 401) {
@@ -46,7 +51,7 @@ function FriendsList() {
 			}, [data]);
 			return (
 				<>
-				<button className="flex h-12 bg-slate-300 justify-center items-center" onClick={() => navigate(`/users/${username}`)}>
+				<button className="flex h-12 my-2 bg-slate-300 justify-center items-center rounded-full" onClick={() => navigate(`/users/${username}`)}>
 					{hovered ? 
 						<div className="flex flex-row justify-center gap-5 items-center">
 							<p> {display} </p>
@@ -58,11 +63,12 @@ function FriendsList() {
 			</>
 			);
 		}
+		const list = ids.current.map(id => <Friend index={id} />);
 				
 		return (
 			<>
 			<div className="flex flex-col h-full pt-13">	
-				<Friend index={0} />
+				{list}
 			</div>
 			</>
 		);
@@ -166,10 +172,10 @@ function FriendsList() {
 		function SearchBar() {
 			return (
 				OutsideAlerter(
-					<div className="flex flex-row bg-slate-400 justify-center text-center items-center rounded-full">
+					<div className="flex flex-row h-15 m-5 bg-slate-400 justify-center text-center items-center rounded-full">
 						<input className="flex text-slate-800 w-full justify-center text-center rounded-l-xl p-1 focus:outline-0" onChange={e => buffer.current = e.target.value} />
-						<button onClick={handleClick} className="flex w-3/10 aspect-square">
-							<img src={addFriend} className="p-1 aspect-square transition-all duration-300 hover:shadow-lg hover:bg-slate-400 rounded-r-xl" />
+						<button onClick={handleClick} className="flex w-3/10 h-full">
+							<img src={addFriend} className="aspect-square transition-all duration-300 hover:shadow-lg hover:bg-slate-400 rounded-r-xl" />
 						</button>
 					</div>
 				)
