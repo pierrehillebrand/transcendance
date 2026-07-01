@@ -63,11 +63,12 @@ function FriendsList() {
 			</>
 			);
 		}
-		const list = ids.current.map(id => <Friend index={id} />);
+		console.log(ids.current);
+		const list  = ids.current.map(id => <Friend key={id} index={id} />);
 				
 		return (
 			<>
-			<div className="flex flex-col h-full pt-13">	
+			<div className="flex flex-col h-full pt-13">
 				{list}
 			</div>
 			</>
@@ -122,7 +123,7 @@ function FriendsList() {
 					logOut();
 					return ;
 				}
-				const res = await fetch (`${BACKEND_URL}/api/friend_request_status/${receiver.id}`, {
+				const res = await fetch (`${BACKEND_URL}/api/friend_request_status/${id.current}`, {
 					headers: {
 						'Accept': 'application/json',
 						'Authorization': `Bearer ${token}`,
