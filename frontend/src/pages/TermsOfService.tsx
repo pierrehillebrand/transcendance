@@ -3,12 +3,18 @@ import hide from '../assets/hide-pass.svg'
 import show from '../assets/show-pass.svg'
 import { useNavigate } from "react-router";
 import { BACKEND_URL } from '../config';
+import TopBar from './TopBar';
 
 function TermsOfService() {
     let navigate = useNavigate();
+	let token = localStorage.getItem("access");
+	let logged = false;
+	if (token != null)
+		logged = true;
     return (
-        <>
-            <div className="h-auto min-w-sm flex flex-col gap-5 rounded-4xl items-center justify-begin p-5 bg-purple-200">
+        <div className='flex flex-col w-dvw bg-slate-300'>
+			<TopBar logged />
+            <div className="h-auto min-w-sm flex flex-col gap-5 rounded-4xl items-center justify-begin p-25">
                 <h1>Conditions Générales d'Utilisation</h1>
 
                 <p><strong>Dernière mise à jour :</strong> 10 juin 2026</p>
@@ -138,10 +144,7 @@ function TermsOfService() {
                     Email : group@transcendence_mail.com
                 </p>
             </div>
-                <div className="flex flex-col w-full justify-center items-center gap-5">	
-					<button className="flex relative bg-amber-400 w-40 h-10 rounded-full active:bg-amber-600 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
-			</div>
-        </>
+        </div>
     );
 }
 
