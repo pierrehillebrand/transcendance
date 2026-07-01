@@ -194,7 +194,7 @@ function FriendsList() {
 			<>
 				{clicked ? <SearchBar /> :
 					<button className="flex h-20 m-5 bg-slate-400 justify-center items-center rounded-full" onClick={handleClick}>
-					{hovered ? "add friend" : <img src={addFriend} />}
+					{hovered ? "Add friend" : <img src={addFriend} />}
 				</button> }
 				<p> {msg} </p>
 			</>
@@ -204,7 +204,7 @@ function FriendsList() {
 
 	return (
 		<>
-			<div className="flex flex-col h-full border-t-50 w-1/20 hover:w-1/10 border-slate-300 bg-slate-200 justify-between"
+			<div className="flex flex-col h-full border-t-50 w-1/20 hover:w-1/10 border-slate-300 bg-slate-200 justify-between shadow-lg"
 				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
 				<List />
 				<ButtonAdd />
