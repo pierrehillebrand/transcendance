@@ -4,18 +4,22 @@ import { BACKEND_URL } from './config';
 
 
 export function logOut() {
-	localStorage.removeItem("access");
-	localStorage.removeItem("refresh");
-	window.location.reload(false);
+	localStorage.clear();
+	window.location.href = '/home'
 }
 
 export async function refresh() {
-	const response = await fetch (`{${BACKEND_URL}/api/auth/refresh/`, {
+	const token = localStorage.getItem('refresh');
+	if (!token){
+		logOut();
+		return (false);
+	}
+	const response = await fetch (`${BACKEND_URL}/api/auth/refresh/`, {
 		method: 'POST',
 		credentials: 'omit',
 		headers: {'Content-Type': 'application/json'},
 		body: JSON.stringify({
-			refresh: localStorage.getItem('refresh'),
+			refresh: token
 		}),
 	});
 	if (response.ok){
@@ -26,5 +30,6 @@ export async function refresh() {
 	else
 		{
 			logOut();
+			return (false);
 	}
 }

@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .views import RegisterView, LoginView, LogoutView, MeView, GoogleLogin, Login42, get_profile, get_friendlist, send_friend_request, accept_friend_request, get_friend_requests
+from .views import RegisterView, LoginView, LogoutView, MeView, GoogleLogin, Login42, get_profile, get_friendlist, send_friend_request, accept_friend_request, reject_friend_request, get_friend_requests, get_friend_request_status
 
 urlpatterns = [
     path('auth/register/', RegisterView.as_view()),
@@ -16,5 +16,7 @@ urlpatterns = [
     path('me/friends/', get_friendlist, name='friendlist'),
     path('send_friend_request/<int:userID>/', send_friend_request, name='send friend request'),
     path('accept_friend_request/<int:requestID>/', accept_friend_request, name='accept friend request'),
+    path('reject_friend_request/<int:requestID>/', reject_friend_request, name='reject friend request'),
     path('friend_requests/', get_friend_requests),
+    path('friend_request_status/<int:userID>/', get_friend_request_status),
 ]

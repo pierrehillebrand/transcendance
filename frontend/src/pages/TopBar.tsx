@@ -5,7 +5,8 @@ import logo from '../assets/42-svgrepo-com.svg'
 import { logOut, refresh } from '../utils.tsx'
 import { BACKEND_URL } from '../config';
 import NotificationIcon from '../components/NotificationIcon.tsx'
-import { SearchIcon } from '../components/SearchIcon.tsx'
+import SearchIcon  from '../components/SearchIcon.tsx'
+import MsgIcon from '../components/MsgIcon.tsx'
 
 
 function Profile({logged, state, OnMainClick}){
@@ -16,12 +17,15 @@ function Profile({logged, state, OnMainClick}){
 
 		async function get_me() {
 			let token = localStorage.getItem("access");
+			if (!token) {
+				if (refresh())
+					get_me();
+			}
 			const response = await fetch(`${BACKEND_URL}/api/users/me/`, {
 				method: 'GET',
 				credentials: 'omit',
 				headers: {'Authorization': `Bearer ${token}`},
 			});
-
 			if (response.ok)
 			{
 				const data = await response.json();
@@ -30,32 +34,24 @@ function Profile({logged, state, OnMainClick}){
 			}
 			else {
 				if (response.status == 401) {
-					const ref = await fetch (`${BACKEND_URL}/api/auth/refresh/`, {
-						method: 'POST',
-						credentials: 'omit',
-						headers: {'Content-Type' : 'application/json'},
-						body: JSON.stringify({
-							refresh: localStorage.getItem('refresh'),
-						}),
-					});
-					const newdata = await ref.json();
-					console.log(newdata);
-					localStorage.setItem("access", newdata.access);
-					get_me();
+					localStorage.clear();
 				}
 			}
 		}
 		get_me();
+
 		if (state == "profile"){
 			return (
+				<>
 				<button className="flex w-full h-full gap-10 px-4 justify-center items-center bg-slate-400 shadow-lg rounded-t-4xl active:bg-slate-400" onClick={OnMainClick}>
 					<img src={icon} className="h-full float-right aspect-square rounded-full"/>
 					<p className="flex self-center justify-center items-center"> {name} </p>
 				</button>
+				</>
 			)}
 		else{
 		return (
-				<button className="flex w-1/3 hover:bg-slate-400 hover:shadow-lg rounded-full justify-center items-center" onClick={OnMainClick}> 
+				<button className="flex w-1/3 min-w-1/3 hover:bg-slate-400 hover:shadow-lg rounded-full justify-center items-center" onClick={OnMainClick}> 
 					<img src={icon} className="flex h-full aspect-square rounded-full"/>
 				</button>
 		)}
@@ -93,24 +89,9 @@ function Profile({logged, state, OnMainClick}){
 	}
 }
 
-
-
-function Settings({state, OnMainClick}) {
-
-	if (state == "settings")
-		return (
-			<div className="w-full bg-slate-800 justify-center items-center shadow-lg min-w-9 flex flex-row rounded-t-4xl">
-				<button className="w-full" onClick={OnMainClick}> Settings </button>
-			</div>
-	)
-	else
-		return (
-			<button className="w-1/3 hover:bg-slate-400 hover:shadow-lg rounded-full" onClick={OnMainClick}> Settings </button>
-	)
-}
-
 function TopBar( {logged} ) {
 	const [state, SetState] = useState("default");
+	const buffer = useRef("");
 	let navigate = useNavigate();
 	function changeState(newState: string) {
 		if (state == newState)
@@ -118,14 +99,26 @@ function TopBar( {logged} ) {
 		else
 			SetState(newState)
 	}
-
+	useEffect(() => {
+            function handleClickOutside(event) {
+                if (buffer.current && !buffer.current.contains(event.target)) {
+                    SetState("default");
+                }
+            }
+            // document.addEventListener("keydown", handleEnterInside);
+            document.addEventListener("mousedown", handleClickOutside);
+            return () =>
+                // document.removeEventListener("keydown", handleEnterInside);
+                document.removeEventListener("mousedown", handleClickOutside);
+        }, []);
 	return (
-		<div className="flex flex-row justify-center bg-slate-200 h-25 w-full box-border border-15 border-slate-300 fixed justify-between rounded-full">
+		<div className="flex flex-row justify-center bg-slate-200 h-25 min-w-xl w-dvw box-border border-15 border-slate-300 fixed justify-between rounded-full">
 			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-20" src={logo} /> </div>
 			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30" onClick={() => navigate("/home")}> Transcendance </button>
-			<div id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
+			<div ref={buffer} id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
 				<SearchIcon />
-				<NotificationIcon />
+				{logged  && <MsgIcon />}
+				{logged && <NotificationIcon />}
 			 	<Profile logged={logged} state={state} OnMainClick={() => changeState("profile")}/>
 			</div>
 		</div>
