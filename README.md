@@ -1,27 +1,258 @@
-# Ft_transcendence
+*This project has been created as part of the 42 curriculum by lusavign, gougier, rribette, phillebr.*
 
-## Doc
-Pour django :
-https://www.django-rest-framework.org/tutorial/quickstart/
-https://docs.djangoproject.com/en/6.0/intro/tutorial01/
-https://learndjango.com/tutorials/django-docker-and-postgresql-tutorial#docker-composeyml
-https://learndjango.com/tutorials/django-custom-user-model
+# Transcendence
 
-Pour la BDD:
-https://neon.com/postgresql/getting-started
+## Description
 
-Pour l authentification:
-https://thecopenhagenbook.com/csrf
-https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+**Transcendence** is a full-stack web application built around a real-time multiplayer Pokemon game, featuring user authentication, live chat, and much more(Detailed below)... The project is fully containerized and served over HTTPS.
 
-pour Oauth 2.0:
-https://www.oauth.com/
-https://api.intra.42.fr/apidoc/guides/specification
-https://api.intra.42.fr/apidoc/2.0/users/me.html
-https://dj-rest-auth.readthedocs.io/en/latest/getting-started/installation/#4-run-migrations
-https://github.com/iMerica/dj-rest-auth
-https://www.toptal.com/developers/django/integrate-oauth-2-into-django-drf-back-end
+The goal of the project is to design and build a complete single-page web application with a secure backend API, a modern reactive frontend, real-time features over WebSockets, and a robust infrastructure — all running in isolated containers.
 
-pour 2fa:
-https://www.youtube.com/watch?v=PCxNNRm4kOU
-https://docs.allauth.org/en/latest/mfa/index.html
+### Key features
+
+- **User authentication**: classic registration/login (username + password) and OAuth login via **42** and **Google**.
+- **JWT-based session management** with access and refresh tokens.
+- **User profile management**: editable display name, biography, and avatar upload.
+- **Friend system**: send, accept, and reject friend requests; manage a friend list.
+- **Real-time game**: a turn-based battle game with Pokemon assets.
+- **Real-time chat** between users over WebSockets.
+- **Fully served over HTTPS** through an Nginx reverse proxy.
+
+## Instructions
+
+### Prerequisites
+
+Before running the project, make sure you have the following installed:
+
+- **Docker** and **Docker Compose** (or **Podman** with `podman-compose`, used rootless on Fedora)
+- Available ports: `8443` (HTTPS) and `8080` (HTTP redirect) on the host machine
+
+### Environment configuration
+
+The project relies on a `.env` file at the root of the repository. Create it (or copy the provided example and modify it).
+
+Same thing for the `frontend/.env`
+
+
+> **Note on OAuth redirect URIs:** the redirect URIs configured on the 42 intra and Google Cloud Console must match the URL used to access the app. By default this is `https://localhost:8443/auth/42/callback` and `https://localhost:8443/auth/google/callback`. Google does not accept private IP addresses as redirect URIs, so Google OAuth only works from `localhost`.
+
+### Get the Project running
+
+```bash
+git clone git@github.com:Gosushi3/Ft_transcendence.git name_of_the_repo
+```
+
+```bash
+cd name_of_the_repo
+```
+
+From the root of the repository:
+
+```bash
+make
+```
+
+This will:
+1. Build the backend, frontend, and Nginx images.
+2. Start PostgreSQL and Redis.
+3. Apply database migrations automatically.
+4. Set up the OAuth social application configuration.
+5. Launch the development servers behind the Nginx reverse proxy.
+
+Once running, open your browser at:
+
+```
+https://localhost:8443
+```
+
+> The project uses a **self-signed SSL certificate**, so your browser will display a security warning on first access. This is expected — click "Advanced" → "Proceed" to continue.
+
+To stop the project:
+
+```bash
+make down
+```
+
+To stop and wipe all data (database, volumes):
+
+```bash
+make fclean
+```
+
+## Team Information
+
+| Member | Login | Role(s) | Responsibilities |
+|--------|-------|---------|------------------|
+| phillebr | [Tech Lead / Developer] | [Game implementation] |
+| lusavign | [Product Owner/ Tech Lead/ Developer] | [Backend API, chat, Accessibility and Internationalization] |
+| rribette | [Product Owner/ Tech Lead/ Developer] | Frontend UI/UX |
+| gougier | [Project Manager/ Tech Lead / Developer] | [Authentication, backend API, infrastructure] |
+
+## Project Management
+
+### Work organization
+
+The team divided the work along functional lines: authentication, game logic, chat, frontend/UI. Tasks were distributed during regular sync meetings, and each member owned specific features end-to-end (backend + frontend).
+
+### Tools used
+
+- **Version control**: Git / GitHub (repository: `Gosushi3/Ft_transcendence`)
+- **Project management**: in-person at 42, shared document on discord
+- **Communication**: Discord, in-person at 42
+
+### Branching strategy
+
+Each developer worked on their own branch, created a Pull Request and merged into the main branch after review.
+
+## Technical Stack
+
+### Frontend
+
+- **React** with **TypeScript** — component-based reactive UI.
+- **Vite** — fast development server and build tool.
+- **Tailwind CSS** — utility-first styling.
+- **React Router** — client-side routing for the single-page application.
+
+### Backend
+
+- **Django** with **Django REST Framework (DRF)** — REST API.
+- **Django Channels** with **Daphne** (ASGI) — WebSocket support for real-time features.
+- **djangorestframework-simplejwt** — JWT authentication.
+- **django-allauth / dj-rest-auth** — Google OAuth integration.
+
+### Database
+
+- **PostgreSQL** — chosen for its robustness, reliability, and strong support for relational data and complex queries. It integrates natively with Django's ORM and handles the relational structure of users, friend requests, and game data well.
+
+### Infrastructure
+
+- **Nginx** — reverse proxy terminating HTTPS and routing requests to the frontend and backend.
+- **Redis** — message broker / channel layer backing the WebSocket (Django Channels) features.
+- **Docker / Podman** — containerization (rootless Podman on Fedora).
+
+### Justification for major technical choices
+
+- **Django + DRF**: mature, batteries-included framework with a powerful ORM, built-in admin, and a rich ecosystem for authentication and API building.
+- **React + TypeScript**: industry-standard for reactive UIs; TypeScript adds type safety.
+- **JWT (stateless)**: allows authentication without server-side session storage, which simplifies scaling and survives server restarts.
+- **Nginx reverse proxy**: centralizes HTTPS termination and lets the frontend and backend share a single origin, avoiding CORS complications.
+- **Self-signed certificate**: satisfies the HTTPS requirement in a development/evaluation context without needing a domain.
+
+## Database Schema
+
+### Main tables
+
+**User** (custom, extends Django's `AbstractUser`)
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | Integer | Primary key |
+| username | CharField | Unique |
+| email | EmailField | Unique — used as the identity key for OAuth |
+| password | CharField | Hashed (empty for OAuth-only users) |
+| display_name | CharField | Defaults to username if blank |
+| bio | TextField | Optional |
+| avatar | ImageField | Uploaded to `media/images_avatar/` |
+| email_verified | BooleanField | |
+| friends | ManyToManyField (self) | Symmetrical relationship |
+| date_joined | DateTimeField | |
+
+**Friend_Request**
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | Integer | Primary key |
+| from_user | ForeignKey → User | The sender |
+| to_user | ForeignKey → User | The recipient |
+
+
+### Relationships
+
+- **User ↔ User** via `friends` — a symmetrical many-to-many relationship: if A is friends with B, then B is automatically friends with A.
+- **Friend_Request → User** — two foreign keys (`from_user`, `to_user`) representing the direction of a pending request.
+
+## Modules
+
+> Major = 2 points, Minor = 1 point.
+
+| Module | Type | Points | Description / Implementation | Contributor(s) |
+|--------|------|--------|------------------------------|----------------|
+| WEB — Use a framework for both the frontend and backend. | Major | 2 | Django + React | Rribette
+| WEB — Implement real-time features using WebSockets or similar technology. | Major | 2 | Django Channels + Redis | Lusavign, Rribette
+| WEB — Allow users to interact with other users. | Major | 2 | Django Channels + Redis | Lusavign |
+| WEB — Use an ORM for the database | Minor | 1 | Django ORM| gougier |
+| Accessibility and Internationalization — Support for multiple languages (at least 3 languages)| Minor | 1 | | Lusavign |
+| Accessibility and Internationalization — Support for additional browsers.| Minor | 1 | | gougier, Lusavign, Rribette, Phillebr |
+| User Management — Standard user management and authentication | Major | 2 | Custom user model, JWT| gougier, Rribette, Lusavign |
+| User Management — Game statistics and match history  | Minor | 1 | Track user game statistics  | Lusavign |
+| User Management — Implement remote authentication with OAuth 2.0 | Minor | 1 | 42 (manual authorization-code exchange) & Google OAuth (via django-allauth)| gougier |
+| Artificial Intelligence — Introduce an AI Opponent for games | Major | 2 | The AI must be challenging and able to win occasionally. | phillebr |
+| Gaming and user experience — Implement a complete web-based game where users can play against each other | Major | 2 | | phillebr |
+| Gaming and user experience —  Remote players | Major | 2 | Provide a smooth user experience for remote gameplay. | phillebr |
+| Gaming and user experience — Advanced chat features | Major | 2 | WebSockets via Django Channels + Redis | Lusavign |
+
+
+**Total points: 21**
+
+### Module justifications
+
+- **Standard user management + OAuth**: implemented a custom Django user model extending `AbstractUser`, JWT authentication via simplejwt, and OAuth flows for both 42 (manual authorization-code exchange) and Google (via django-allauth). Users are uniquely identified by email, allowing the same account across login methods.
+
+## Individual Contributions
+
+### gougier
+
+- Implemented the authentication system: classic login/register, JWT handling, and OAuth flows for both 42 and Google.
+- Built the user profile management (display name, bio, avatar upload via FormData with backend `ImageField` validation).
+- Finished the friend system after lusavign's work (/accept/reject requests, friend list) on both backend and frontend.
+- Set up the HTTPS infrastructure with the Nginx reverse proxy and self-signed certificates on rootless Podman.
+- Configured CORS, CSRF, and `ALLOWED_HOSTS` for cross-machine access.
+
+**Challenges faced:**
+- Cross-machine access required switching from hardcoded backend URLs to `window.location.origin` so the frontend adapts to whichever host accesses it.
+- Handling the OAuth authorization code being single-use, which caused a 400 error due to React's StrictMode double-invoking effects — solved with a `useRef` guard.
+- Managing the fragility of the Google `SocialApp` stored in the database (lost on volume wipe), solved with an automated setup script run at container startup.
+
+### lusavign
+
+
+
+### rribette
+
+
+
+### phillebr
+
+
+
+## Resources
+
+### Documentation and references
+
+- [Django documentation](https://docs.djangoproject.com/)
+- [Django REST Framework](https://www.django-rest-framework.org/)
+- [Simple JWT](https://django-rest-framework-simplejwt.readthedocs.io/)
+- [Django Channels](https://channels.readthedocs.io/)
+- [PostgreSQL](https://neon.com/postgresql/getting-started/)
+- [Authentification](https://thecopenhagenbook.com/csrf https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html/)
+- [React documentation](https://react.dev/)
+- [Vite documentation](https://vitejs.dev/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [42 API — Web Application Flow](https://api.intra.42.fr/apidoc/guides/web_application_flow)
+- [Google Identity / OAuth 2.0](https://developers.google.com/identity/protocols/oauth2 https://www.oauth.com/ https://api.intra.42.fr/apidoc/guides/specification https://api.intra.42.fr/apidoc/2.0/users/me.html https://dj-rest-auth.readthedocs.io/en/latest/getting-started/installation/#4-run-migrations https://github.com/iMerica/dj-rest-auth https://www.toptal.com/developers/django/integrate-oauth-2-into-django-drf-back-end)
+- [Nginx documentation](https://nginx.org/en/docs/)
+
+### Use of AI
+
+AI assistants were used as a learning and debugging aid throughout the project, specifically for:
+- Explaining concepts (JWT, OAuth flows, React hooks, CORS/CSRF, reverse proxy architecture).
+- Debugging specific errors (CORS misconfigurations, OAuth code exchange failures, database-related 500 errors).
+- Reviewing and suggesting improvements to backend views and React components.
+
+All code was reviewed, understood, and adapted by the team. AI was used to help create this Makefile.
+
+## Known Limitations
+
+- Google OAuth only works when accessing the app via `localhost` (Google rejects private IP redirect URIs).
+- The SSL certificate is self-signed, triggering a browser warning.
+
