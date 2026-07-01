@@ -5,44 +5,201 @@ import { logOut, refresh } from '../utils.tsx';
 import { BACKEND_URL} from '../config';
 
 function FriendsList() {
-
+	const navigate = useNavigate();
 	const [ hovered, setHovered ] = useState(false);
+	const [ size, setSize ] = useState(0);
+	const ids = useRef(new Array<number>());
 
-	useEffect(() => {
-		async function get_friends() {
-			let token = localStorage.getItem("access");
-			const response = await fetch (`${BACKEND_URL}/api/users/me/`, {
-				method: 'GET',
-				credentials: 'omit',
-				headers: {'Authorization': `Bearer ${token}`},
-			});
-			if (response.ok){
-				const data = await response.json();
-				console.log(data);
-			}
-			else {
-				if (response.status == 401) {
-					if (refresh())
-						get_friends();
+	const data = useRef(null);
+	
+		useEffect(() => {
+			async function get_friends() {
+				let token = localStorage.getItem("access");
+				const response = await fetch (`${BACKEND_URL}/api/me/friends/`, {
+					method: 'GET',
+					credentials: 'omit',
+					headers: {'Authorization': `Bearer ${token}`},
+				});
+				if (response.ok){
+					const resp = await response.json();
+					data.current = resp;
+					setSize(resp.length);
+					for (let i = 0; i < resp.length; i++)
+						ids.current.push(i)
+				}
+				else {
+					if (response.status == 401) {
+						if (refresh())
+							get_friends();
+					}
 				}
 			}
-		}
-		get_friends();
-	}, []);
+			get_friends();
+		}, []);
 
-	function add_friend() {
-		console.log("IDK what to do there");
+	function List() {
+		function Friend({index}){
+			const [ avatar, setAvatar ] = useState("");
+			const [ display, setDisplay ] = useState("");
+			const [ username, setUsername ] = useState("");
+			useEffect(() => {
+				if (data.current && data.current.length > index) {
+					setAvatar(data.current[index].avatar);
+					setDisplay(data.current[index].display_name);
+					setUsername(data.current[index].username);
+				}
+			}, [data]);
+			return (
+				<>
+				<button className="flex h-12 my-2 bg-slate-300 justify-center items-center rounded-full" onClick={() => navigate(`/users/${username}`)}>
+					{hovered ? 
+						<div className="flex flex-row justify-center gap-5 items-center">
+							<p> {display} </p>
+							<img src={avatar} className="h-12 aspect-square rounded-full"/>
+						</div> :
+						<img src={avatar} className="h-12 aspect-square rounded-full"/>
+					}	
+				</button>
+			</>
+			);
+		}
+		const list = ids.current.map(id => <Friend index={id} />);
+				
+		return (
+			<>
+			<div className="flex flex-col h-full pt-13">	
+				{list}
+			</div>
+			</>
+		);
 	}
+
+
+	function ButtonAdd(){
+		const [ clicked, setClicked ] = useState(false);
+		const [ msg, setMsg ] = useState("");
+		const buffer = useRef("");
+		const id = useRef(-1);
+
+		function useOutsideAlerter(ref) {
+			useEffect(() => {
+				function handleClickOutside(event) {
+					if (ref.current && !ref.current.contains(event.target)){
+						setClicked(false);
+					}
+				}
+				function handleEnterInside(event) {
+					if (event.code == "Enter"){
+						if (ref.current && ref.current.contains(event.target)) {
+							searchFriend();
+							setClicked(false);
+						}
+					}
+				}
+			document.addEventListener("keydown", handleEnterInside);
+			document.addEventListener("mousedown", handleClickOutside);
+			return () => {
+				document.removeEventListener("keydown", handleEnterInside);
+				document.removeEventListener("mousedown", handleClickOutside);
+			};
+			}, [ref]);
+		}
+
+		function OutsideAlerter(props) {
+			const wrapperRef = useRef(null);
+			useOutsideAlerter(wrapperRef);
+
+			return (<div ref={wrapperRef}>{props}</div>);
+		}
+
+
+		async function searchFriend() {
+			async function sendRequest() {
+				if (id.current < 0)
+					return ;
+				const token = localStorage.getItem('access');
+				if (!token) {
+					logOut();
+					return ;
+				}
+				const response = await fetch (`${BACKEND_URL}/api/send_friend_request/${id.current}/`, {
+					method: 'POST',
+					headers: {
+						'Accept': 'application/json',
+						'Authorization': `Bearer ${token}`,
+					},
+				});
+				if (response.status == 401) {
+					if (refresh())
+						sendRequest(id);
+					else 
+						logOut();
+				}
+				else if (response.ok) {
+					setMsg("request sent");
+				}
+			}
+
+			if (buffer.current == "")
+				return;
+			const response = await fetch (`${BACKEND_URL}/api/users/${buffer.current}`,{
+				method: 'GET',
+				credentials: 'omit',
+			});
+			if (response.ok){
+				const resp_json = await response.json();
+				id.current = resp_json.id;
+				sendRequest();
+				console.log(id.current);
+			}
+			else {
+				setMsg("user does not exist");
+			}
+			//TODO : send friend request;
+			//${BACKEND_URL}/api/send_friend_request/${id}
+		}
+	
+		function handleClick(){
+			setClicked(!clicked);
+			if (!clicked) {
+				buffer.current = "";
+				id.current = -1;
+			}
+			else
+				searchFriend()
+		}
+
+		function SearchBar() {
+			return (
+				OutsideAlerter(
+					<div className="flex flex-row h-15 m-5 bg-slate-400 justify-center text-center items-center rounded-full">
+						<input className="flex text-slate-800 w-full justify-center text-center rounded-l-xl p-1 focus:outline-0" onChange={e => buffer.current = e.target.value} />
+						<button onClick={handleClick} className="flex w-3/10 h-full">
+							<img src={addFriend} className="aspect-square transition-all duration-300 hover:shadow-lg hover:bg-slate-400 rounded-r-xl" />
+						</button>
+					</div>
+				)
+			);
+		}
+		
+		return (
+			<>
+				{clicked ? <SearchBar /> :
+					<button className="flex h-20 m-5 bg-slate-400 justify-center items-center rounded-full" onClick={handleClick}>
+					{hovered ? "add friend" : <img src={addFriend} />}
+				</button> }
+				<p> {msg} </p>
+			</>
+		);
+	}
+
 
 	return (
 		<>
 			<div className="flex flex-col h-full border-t-50 w-1/20 hover:w-1/10 border-slate-300 bg-slate-200 justify-between"
 				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
-				<div className="flex flex-col h-full">
-				</div>
-				<button className="flex h-20 m-5 bg-slate-400 justify-center items-center rounded-full" onClick={() => add_friend()}>
-					{hovered ? "add friend" : <img src={addFriend} />}
-				</button>
+				<List />
+				<ButtonAdd />
 			</div>
 		</>
 	);
