@@ -78,8 +78,8 @@ function Profile({logged, state, OnMainClick}){
 			return (
 				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
 					<ProfileIcon state={state} OnMainClick={OnMainClick}/>
-					<button className="flex w-full h-full absolute top-full justify-center items-center bg-slate-400 shadow-lg active:bg-slate-400" onClick={() => navigate("/manage")}> manage </button>
-					<button className="flex w-full top-2/1 h-full absolute justify-center bg-slate-400 items-center shadow-lg rounded-b-4xl active:bg-slate-400" onClick={() => logOut()}> LogOut </button>
+					<button className="flex w-full h-full absolute top-full justify-center items-center bg-slate-400 shadow-lg active:bg-slate-400" onClick={() => navigate("/manage")}> Manage </button>
+					<button className="flex w-full top-2/1 h-full absolute justify-center bg-slate-400 items-center shadow-lg rounded-b-4xl active:bg-slate-400" onClick={() => logOut()}> Log out </button>
 				</ul>
 		)}
 		else {
@@ -112,9 +112,10 @@ function TopBar( {logged} ) {
                 document.removeEventListener("mousedown", handleClickOutside);
         }, []);
 	return (
-		<div className="flex flex-row justify-center bg-slate-200 h-25 min-w-xl w-dvw box-border border-15 border-slate-300 fixed justify-between rounded-full">
-			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-20" src={logo} /> </div>
-			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30" onClick={() => navigate("/home")}> Transcendance </button>
+		<div className="flex flex-row justify-center bg-slate-200 h-25 w-full box-border border-15 border-slate-200 fixed justify-between rounded-full shadow-lg">
+			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-18" src={logo} /> </div>
+			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30"
+			style={{ textShadow: '0px 0px 15px rgb(54, 60, 69)' }} onClick={() => navigate("/home")}> Transcendence </button>
 			<div ref={buffer} id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
 				<SearchIcon />
 				{logged  && <MsgIcon />}
