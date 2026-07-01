@@ -122,6 +122,13 @@ function FriendsList() {
 					logOut();
 					return ;
 				}
+				const res = await fetch (`${BACKEND_URL}/api/friend_request_status/${receiver.id}`, {
+					headers: {
+						'Accept': 'application/json',
+						'Authorization': `Bearer ${token}`,
+					},
+				});
+				console.log(res);
 				const response = await fetch (`${BACKEND_URL}/api/send_friend_request/${id.current}/`, {
 					method: 'POST',
 					headers: {
