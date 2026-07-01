@@ -35,12 +35,17 @@ function Register() {
 
 		const data = await response.json();
 
-		console.log(response);
+		console.log(data);
 		if (response.ok) {
 			setFlag(true);
 			setMsgUser("");
 			setMsgMail("");
 			setMsgPass("");
+			localStorage.setItem("access", data.access);
+			localStorage.setItem("refresh", data.refresh);
+			localStorage.setItem("username", data.user.username);
+			localStorage.setItem("id", String(data.user.id));
+			navigate("/home");
 		}
 		else {
 			if (data.username){
