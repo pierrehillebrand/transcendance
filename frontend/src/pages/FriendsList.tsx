@@ -51,7 +51,8 @@ function FriendsList() {
 			}, [data]);
 			return (
 				<>
-				<button className="flex h-12 my-2 bg-slate-300 justify-center items-center rounded-full" onClick={() => navigate(`/users/${username}`)}>
+				<button className="flex h-12 my-2 justify-center items-center rounded-full
+					hover:shadow-lg hover:scale-95 hover:bg-slate-300" onClick={() => navigate(`/users/${username}`)}>
 					{hovered ? 
 						<div className="flex flex-row justify-center gap-5 items-center">
 							<p> {display} </p>
@@ -68,7 +69,7 @@ function FriendsList() {
 				
 		return (
 			<>
-			<div className="flex flex-col h-full pt-13">
+			<div className="flex flex-col h-full pt-13 overflow-scroll">
 				{list}
 			</div>
 			</>
@@ -193,8 +194,12 @@ function FriendsList() {
 		return (
 			<>
 				{clicked ? <SearchBar /> :
-					<button className="flex h-20 m-5 bg-slate-400 justify-center items-center rounded-full" onClick={handleClick}>
-					{hovered ? "Add friend" : <img src={addFriend} />}
+					<button className="flex h-20 justify-center items-center rounded-full mb-5
+						text-slate-700
+						transition-all duration-300
+						bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800
+						active:scale-80" onClick={handleClick}>
+					{hovered ? "Add friend" : <img className="p-2" src={addFriend} />}
 				</button> }
 				<p> {msg} </p>
 			</>
