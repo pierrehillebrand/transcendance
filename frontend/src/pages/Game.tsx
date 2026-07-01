@@ -28,7 +28,7 @@ function Invite({state, OnMainClick}){
 		})
 		.then(response => response.json()) //convert to json
 		.then(data => setUser(data))
-	})
+	}, [])
 	if (state == "invite") {
 		if (!logged)
 			return <div className="flex h-20 w-full rounded-full justify-center items-center
@@ -43,10 +43,14 @@ function Invite({state, OnMainClick}){
 				)
 			}
 			return (
-				<div className='flex flex-col gap-2 max-h-96 overflow-y-auto'>
-					{user.friends.map((friends) => (
-						<button key={friends} type='button' onClick={() => startGame(friends)}>
-							{friends}
+				<div className='flex flex-col gap-2 max-h-96 overflow-y-auto w-full'>
+					{user.friends.map((friend) => (
+						<button key={friend} type='button' className="flex h-20 w-full rounded-full justify-center items-center
+						text-slate-700
+						transition-all duration-300 bg-blue-500
+						hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+						onClick={() => startGame(friend)}>
+							{friend}
 						</button>
 					))}
 				</div>)
@@ -77,7 +81,7 @@ async function startGame(username : string){
 		})
 		.then(response => response.json()) //convert to json
 		.then(data => setUser(data))
-	})
+	}, [])
 	if (!token || !user) {
 		navigate('/login')
 		return
