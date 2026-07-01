@@ -186,7 +186,7 @@ function FriendsList() {
 			<>
 				{clicked ? <SearchBar /> :
 					<button className="flex h-20 m-5 bg-slate-400 justify-center items-center rounded-full" onClick={handleClick}>
-					{hovered ? "add friend" : <img src={addFriend} />}
+					{hovered ? "Add friend" : <img src={addFriend} />}
 				</button> }
 				<p> {msg} </p>
 			</>
