@@ -15,6 +15,7 @@ type User = {
   bio: string
   date_joined: string
   friends: Array<string>
+  avatar:string
 }
 
 export default function Profile() {
@@ -26,6 +27,19 @@ export default function Profile() {
   //<User | null> which types of var are possible
   //(null) < initial value before init
   const [user, setUser] = useState<User | null>(null)
+
+  function Item({ name, variable, edit }) {
+    return (
+      <>
+        <div className="flex flex-row justify-center items-center">
+          <div className="flex flex-col justify-center items-center">
+            <p className={"bg-amber-400 w-full justify-center text-center items-center px-20 " + (edit ? "rounded-tl-xl" : "rounded-t-xl")}> {name} </p>
+            <p className={"bg-amber-500 w-full justify-center text-center items-center px-20 " + (edit ? "rounded-bl-xl" : "rounded-b-xl")}> {variable} </p>
+          </div>
+        </div>
+      </>
+    );
+  }
   
   async function startChat(){
     const token = localStorage.getItem("access");
@@ -65,24 +79,33 @@ export default function Profile() {
   // not good if user does not exist at all
   // search in database if user exists
 
-  return (
-    <div>
-      <Header username={localStorage.getItem("username") ?? "Guest"}/>
-      <h1 className="p-8 text-center font-bold">{user.display_name}{"'s profile"}{" (" + user.username + ")"}</h1>
-      <h2 className="p-8 bg-blue-100">{user.bio}</h2>
-      <p className="bg-sky-300">{"User ID: " + user.id}<br />
-      {"Contact at " + user.email}<br/>{"Member since " + user.date_joined}<br/>
-      {"Friends: " + user.friends}<br/><br/></p>
-      <FriendRequest receiver_id={user.id}/> 
-			<button className="
-					flex rounded-full
-					text-slate-700
-					transition-all duration-300
-					hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800
-					active:scale-80" onClick ={startChat}>
-					Message
-			</button>
-    </div>
+return (
+    <>
+      <div className="w-dvw bg-gray-600 h-dvh flex items-center justify-center">
+        <div className="m-10 h-8/10 w-7/10 flex flex-col py-10 justify-between rounded-4xl items-center bg-purple-200">
+        <img src={user.avatar} className="h-40 aspect-square rounded-full" />
+          <Item name="display name" variable={user.display_name} edit={false} />
+          <Item name="biography" variable={user.bio ? user.bio : "no bio"} edit={false} />
+          <div className="flex flex-row items-center justify-around w-full">
+            <Item name="email" variable={user.email} edit={false} />
+            <Item name="username" variable={user.username} edit={false} />
+          </div>
+          <div className="flex flex-row gap-4">
+            <FriendRequest receiver_id={user.id} />
+            <button
+              className="h-10 px-4 bg-amber-400 rounded-full active:bg-amber-600"
+              onClick={startChat}>
+              Message
+            </button>
+          </div>
+          <button
+            className="h-10 w-40 bg-amber-400 rounded-full active:bg-amber-600"
+            onClick={() => navigate("/home")}>
+            Back to main page
+          </button>
+        </div>
+      </div>
+    </>
   )
 }
 

@@ -1,198 +1,140 @@
-import { useState } from 'react'
-//import "nes.css/css/nes.min.css";
-import "../game.css"
-import pokemonData from "./pokemonData";
+import { useState, useEffect } from 'react'
 import TopBar from './TopBar';
-import type {Pokemon} from "./pokemonData";
-import type {Attack} from "./pokemonData";
+import { useNavigate } from 'react-router';
+import { BACKEND_URL } from "../config";
+import { useParams } from 'react-router-dom'
 
+type User = {
+  id: number
+  email: string
+  username: string
+  display_name: string
+  bio: string
+  date_joined: string
+  friends: Array<string>
+}
 
-function Game() {
-	const [playerPokemon, setPlayerPokemon] = useState<Pokemon | null>(null)
-	const [opponentPokemon, setOpponentPokemon] = useState<Pokemon | null>(null)
-	const [message, setMessage] = useState("")
-	const [isPlayerTurn, setIsPlayerTurn] = useState(true)
+function Invite({state, navigate, OnMainClick}){
+	let token = localStorage.getItem("access");
+	let logged = false;
+	const [friends, setFriends] = useState<Array<User> | null>(null)
+	if (token != null)
+		logged = true;
+	useEffect(() => {
+		fetch(`${BACKEND_URL}/api/me/friends`, {
+			headers: {
+				'Accept': 'application/json',
+				'Authorization': `Bearer ${token}`,
+			}
+		})
+		.then(response => response.json()) //convert to json
+		.then(data => setFriends(data))
+	}, [])
+	if (state == "invite") {
+		if (!logged)
+			return <div className="flex h-20 w-full rounded-full justify-center items-center
+						text-slate-700">You must log in to play multiplayer</div>
+		else
+		{
+			if (!friends || friends.length < 1)
+			{
+				return (
+					<div className="flex h-20 w-full rounded-full justify-center items-center
+						text-slate-700">You don't have friends to defy</div>
+				)
+			}
+			return (
+				<div className='flex flex-col gap-2 max-h-96 overflow-y-auto w-full'>
+					{friends.map((friend) => (
+						<button key={friend.id} type='button' className="flex h-20 w-full rounded-full justify-center items-center
+						text-slate-700
+						transition-all duration-300 bg-blue-500
+						hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+						onClick={() => startGame(friend, navigate)}>
+							{friend.username}
+						</button>
+					))}
+				</div>)
+		}
+	}
+	else
+	{
+		return (
+			<button className="flex h-20 w-full rounded-full justify-center items-center
+				text-slate-700 bg-blue-500
+				transition-all duration-300
+				hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+				onClick={OnMainClick}>Multiplayer invite
+			</button>
+		)
+	}
+}
 
+async function startGame(user: User, navigate: any){
+	const token = localStorage.getItem("access");
+	if (!token || !user) {
+		navigate('/login')
+		return
+	}
+	else {
+		const selfid = parseInt(localStorage.getItem("id") ?? "0");
+		const selfusername = localStorage.getItem("username");
+
+		const chatname = selfid < user.id 
+		? [selfusername, user.username].sort().join("--")
+		: [user.username, selfusername].sort().join("--");
+		navigate(`/gameRoom/${chatname}/`)
+		return
+	}
+}
+
+export default function Select() {
+	const [state, SetState] = useState<string>("default");
+	let navigate = useNavigate();
 	let token = localStorage.getItem("access");
 	let logged = false;
 	if (token != null)
 		logged = true;
 
-	const choosePokemon = (pokemon : Pokemon) => {
-		setPlayerPokemon({...pokemon, attacks: pokemon.attacks.map(attack => ({ ...attack }))})
-
-		const randomOpponent = pokemonData[Math.floor(Math.random() * pokemonData.length)]
-		setOpponentPokemon({...randomOpponent, attacks: randomOpponent.attacks.map(attack => ({ ...attack }))})
-
-		setMessage(`You chose ${pokemon.name}!\nOpponent sent out ${randomOpponent.name}`)
-
-		setIsPlayerTurn(true)
-
+	//create user var init to null 
+	//<User | null> which types of var are possible
+	//(null) < initial value before init
+	
+	function changeState(newState: string) {
+		if (state == newState)
+			SetState("default");
+		else
+			SetState(newState)
 	}
 
-	const resetGame = () => {
-		setPlayerPokemon(null)
-		setOpponentPokemon(null)
-		setMessage("")
-		setIsPlayerTurn(true)
-	}
+	//exec code when loading page
+	// useEffect(() => {
+	// fetch(`${BACKEND_URL}/api/users/${username}/`, {
+	// 	headers: {
+	// 	'Accept': 'application/json',
+	// 	}
+	// })
+	// .then(response => response.json()) //convert to json
+	// .then(data => setUser(data))
+	// }, [username]) //re-exec if username changes (so in case we go from users/luna to users/jack)
 
-	const renderLifeBar = (hp : Pokemon["hp"], maxHp : Pokemon["maxHp"]) => {
-		const widthPercentage = (hp/maxHp) * 100
-
-		return (
-			<div className='life-bar-container'>
-				<div className='life-bar' style={{width: `${widthPercentage}`}}></div>
-			</div>
-		)
-	}
-
-	const playerAttack = (selectedAttack : Attack) => {
-		if (!playerPokemon || !opponentPokemon) {
-			setMessage("Choose your Pokemon to start battle")
-			return
-		}
-		if (selectedAttack.uses <= 0) {
-			setMessage(`No more uses left for ${selectedAttack.name}`)
-			return
-		}
-		selectedAttack.uses -= 1
-		if (Math.random() > selectedAttack.accuracy) {
-			const log = `${playerPokemon.name} tried to use ${selectedAttack.name} but missed!`
-			setMessage(log)
-
-		}
-		else {
-			const log = `${playerPokemon.name} used ${selectedAttack.name} and dealt ${selectedAttack.damage} damage to ${opponentPokemon.name}!`
-			setMessage(log)
-			opponentPokemon.hp -= selectedAttack.damage
-			if (opponentPokemon.hp <= 0) {
-				opponentPokemon.hp = 0
-				const log = "You win!"
-				setMessage(log)
-				setOpponentPokemon({
-					...opponentPokemon
-				})
-				return
-			}
-			setOpponentPokemon({
-				...opponentPokemon
-			})
-		}
-		setPlayerPokemon({
-			...playerPokemon
-		})
-		setTimeout(() => {
-			setIsPlayerTurn(false)
-			opponentAttack()
-		}, 1000)
-	}
-
-	const opponentAttack = () => {
-		if (!playerPokemon || !opponentPokemon) {
-			setMessage("Choose your Pokemon to start battle")
-			return
-		}
-
-		const availableAttacks = opponentPokemon.attacks.filter((attack) => attack.uses > 0)
-		if (availableAttacks.length == 0) {
-			const log = `${opponentAttack.name} doesn't have any PP left!`
-			setMessage(log)
-			return
-		}
-		const selectedAttack = availableAttacks[Math.floor(Math.random()) * availableAttacks.length]
-		selectedAttack.uses -= 1
-		if (Math.random() > selectedAttack.accuracy) {
-			const log = `${opponentPokemon.name} tried to use ${selectedAttack.name} but missed!`
-			setMessage(log)
-
-		}
-		else {
-			const log = `${opponentPokemon.name} used ${selectedAttack.name} and dealt ${selectedAttack.damage} damage to ${playerPokemon.name}!`
-			setMessage(log)
-			playerPokemon.hp -= selectedAttack.damage
-			if (playerPokemon.hp <= 0) {
-				playerPokemon.hp = 0
-				const log = "You lose!"
-				setMessage(log)
-				setPlayerPokemon({
-					...playerPokemon
-				})
-				return
-			}
-			setPlayerPokemon({
-				...playerPokemon
-			})
-		}
-		setOpponentPokemon({
-			...opponentPokemon
-		})
-
-		setTimeout(() => {
-			setIsPlayerTurn(true)
-		}, 1000)
-	}
+	// if (!user) return <p>User doesn't exist</p> 
 
 
 	return (
-		<div className="flex flex-col h-dvh w-dvw bg-purple-300">
+		<div className="flex h-dvh w-dvw bg-slate-300">
 			<TopBar logged={logged}/>
-			<div className='nes-container w-full h-full flex flex-col justify-center items-center is-rounded is-dark'>
-				<i className='nes-pokeball'></i>
-				<h1>Pokemon battle</h1>
-				<p>{message}</p>
-
-				<button className='nes-btn is-error' onClick={resetGame}>Reset game</button>
-
-				{playerPokemon?.hp == null && opponentPokemon?.hp == null && (
-					<div className='pokemon-selection'>
-						<h2>Choose your Pokemon</h2>
-						<div className='pokemon-list'>
-							{pokemonData.map((pokemon) => (
-								<button key={pokemon.name} type='button' className='nes-btn' onClick={() => choosePokemon(pokemon)}>
-									{pokemon.name}
-								</button>
-							))}
-						</div>
-					</div>
-				)}
-				{playerPokemon?.hp != null && opponentPokemon?.hp != null && (
-					<div className='battle flex flex-col w-full items-center'>
-						<h2 className='nes-badge flex flex-box'>
-							<span className='is-dark'>Battle</span>
-							<span className='is-warning'><i className='nes-icon trophy'></i></span>
-						</h2>
-						<div className='flex justify-between w-full'>
-							<div>
-								<h3>{playerPokemon?.name}</h3>
-								<img src={playerPokemon?.sprite}
-								alt={playerPokemon?.name}></img>
-								{renderLifeBar(playerPokemon?.hp, playerPokemon?.maxHp)} <p>HP:{playerPokemon?.hp}</p>
-							</div>
-							<div>
-								<h3>{opponentPokemon?.name}</h3>
-								<img src={opponentPokemon?.sprite}
-								alt={opponentPokemon?.name}></img>
-								{renderLifeBar(opponentPokemon?.hp, opponentPokemon?.maxHp)} <p>HP:{opponentPokemon?.hp}</p>
-							</div>
-						</div>
-						{isPlayerTurn && playerPokemon?.hp > 0 && opponentPokemon?.hp > 0 && (
-							<div className='attack-options'>
-								{playerPokemon.attacks.map((selectedAttack) => (
-									<button key={selectedAttack?.name}
-									className='nes-btn is-warning'
-									onClick={() => playerAttack(selectedAttack)}
-									disabled={selectedAttack.uses <= 0}>
-										{selectedAttack.name} ({selectedAttack.uses}/{selectedAttack.max_uses}PP)
-									</button>
-								))}
-							</div>
-						)}
-					</div>
-				)}
+			<div className='flex flex-box w-full items-center'>
+				<button className="
+					flex h-20 w-full rounded-full justify-center items-center
+					text-slate-700 bg-blue-500
+					transition-all duration-300
+					hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800
+					active:scale-80" onClick={() => navigate("/soloGame")}>
+					Vs AI
+				</button>
+				<Invite state={state} navigate={navigate} OnMainClick={() => changeState('invite')}/>
 			</div>
 		</div>
 	)
 }
-
-export default Game

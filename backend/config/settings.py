@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'users',
     'channels',
     'chat',
+    'game',
 ]
 
 DEBUG = True

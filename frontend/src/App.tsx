@@ -10,7 +10,9 @@ import Profile from './pages/Profile.tsx'
 import Privacy_pol from './pages/Privacy_Policy.tsx'
 import TermsOfService from './pages/TermsOfService.tsx'
 import Chatroom from './pages/Chat.tsx'
-import Game from './pages/Game.tsx'
+import Game from './pages/SoloGame.tsx'
+import Select from './pages/Game.tsx'
+import GameRoom from './pages/GameRoom.tsx'
 
 import "./index.css"
 import Privacy from './pages/Privacy_Policy.tsx'
@@ -38,7 +40,9 @@ function App() {
 			<Route path="/notification" element={<Notification/>} />
 			<Route path="/auth/google/callback" element={<LogPage />} />
 			<Route path="/auth/42/callback" element={<LogPage />} />
-			<Route path="/game" element={<Game />} />
+			<Route path="/game" element={<Select />} />
+			<Route path="/soloGame" element={<Game />} />
+			<Route path="/gameRoom/:roomName" element={<GameRoom />} />
 		</Routes>
     </BrowserRouter>
   );
