@@ -89,7 +89,7 @@ def get_profile(request, username):
     return Response(serializer.data)
 
 @api_view(('GET',))
-@permission_classes([AllowAny]) #to remove
+@permission_classes([IsAuthenticated])
 def get_friendlist(request):
     friends = request.user.friends.all()
     serializer = UserSerializer(friends, many=True)

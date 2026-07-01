@@ -14,20 +14,21 @@ type User = {
   friends: Array<string>
 }
 
-function Invite({state, OnMainClick}){
+function Invite({state, navigate, OnMainClick}){
 	let token = localStorage.getItem("access");
 	let logged = false;
-	const [user, setUser] = useState<User | null>(null)
+	const [friends, setFriends] = useState<Array<User> | null>(null)
 	if (token != null)
 		logged = true;
 	useEffect(() => {
-		fetch(`${BACKEND_URL}/api/users/${localStorage.getItem("username")}/`, {
+		fetch(`${BACKEND_URL}/api/me/friends`, {
 			headers: {
 				'Accept': 'application/json',
+				'Authorization': `Bearer ${token}`,
 			}
 		})
 		.then(response => response.json()) //convert to json
-		.then(data => setUser(data))
+		.then(data => setFriends(data))
 	}, [])
 	if (state == "invite") {
 		if (!logged)
@@ -35,7 +36,7 @@ function Invite({state, OnMainClick}){
 						text-slate-700">You must log in to play multiplayer</div>
 		else
 		{
-			if (!user || user.friends.length < 1)
+			if (!friends || friends.length < 1)
 			{
 				return (
 					<div className="flex h-20 w-full rounded-full justify-center items-center
@@ -44,13 +45,13 @@ function Invite({state, OnMainClick}){
 			}
 			return (
 				<div className='flex flex-col gap-2 max-h-96 overflow-y-auto w-full'>
-					{user.friends.map((friend) => (
-						<button key={friend} type='button' className="flex h-20 w-full rounded-full justify-center items-center
+					{friends.map((friend) => (
+						<button key={friend.id} type='button' className="flex h-20 w-full rounded-full justify-center items-center
 						text-slate-700
 						transition-all duration-300 bg-blue-500
 						hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
-						onClick={() => startGame(friend)}>
-							{friend}
+						onClick={() => startGame(friend, navigate)}>
+							{friend.username}
 						</button>
 					))}
 				</div>)
@@ -69,19 +70,8 @@ function Invite({state, OnMainClick}){
 	}
 }
 
-async function startGame(username : string){
-	const [user, setUser] = useState<User | null>(null)
-	let navigate = useNavigate();
+async function startGame(user: User, navigate: any){
 	const token = localStorage.getItem("access");
-	useEffect(() => {
-		fetch(`${BACKEND_URL}/api/users/${username}/`, {
-			headers: {
-				'Accept': 'application/json',
-			}
-		})
-		.then(response => response.json()) //convert to json
-		.then(data => setUser(data))
-	}, [])
 	if (!token || !user) {
 		navigate('/login')
 		return
@@ -91,8 +81,8 @@ async function startGame(username : string){
 		const selfusername = localStorage.getItem("username");
 
 		const chatname = selfid < user.id 
-		? [selfusername, username].sort().join("--")
-		: [username, selfusername].sort().join("--");
+		? [selfusername, user.username].sort().join("--")
+		: [user.username, selfusername].sort().join("--");
 		navigate(`/gameRoom/${chatname}/`)
 		return
 	}
@@ -143,7 +133,7 @@ export default function Select() {
 					active:scale-80" onClick={() => navigate("/soloGame")}>
 					Vs AI
 				</button>
-				<Invite state={state} OnMainClick={() => changeState('invite')}/>
+				<Invite state={state} navigate={navigate} OnMainClick={() => changeState('invite')}/>
 			</div>
 		</div>
 	)

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router";
+import TopBar from './TopBar';
 
 type GameState =
   | "connecting"
@@ -19,6 +20,10 @@ function GameRoom() {
   const [selectedMove, setSelectedMove] = useState<string | null>(null);
 
   const moves = ["tackle", "growl", "vine whip", "razor leaf"];
+  let token = localStorage.getItem("access");
+	let logged = false;
+	if (token != null)
+		logged = true;
 
   function sendMove(move: string) {
     if (!socketRef.current) return;
@@ -96,43 +101,46 @@ function GameRoom() {
   }, [roomName]);
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen gap-4">
+    <div className="flex-box">
+      <TopBar />
+      <div className="flex flex-col items-center justify-center h-screen gap-4">
 
-      {/* STATUS */}
-      {gameState === "waiting_for_opponent" && (
-        <h1>Waiting for opponent...</h1>
-      )}
+        {/* STATUS */}
+        {gameState === "waiting_for_opponent" && (
+          <h1>Waiting for opponent...</h1>
+        )}
 
-      {gameState === "battle_over" && (
-        <h1>Battle finished</h1>
-      )}
+        {gameState === "battle_over" && (
+          <h1>Battle finished</h1>
+        )}
 
-      {/* LOG */}
-      <div className="w-96 h-48 border p-2 overflow-y-auto">
-        {log.map((l, i) => (
-          <div key={i}>{l}</div>
-        ))}
-      </div>
-
-      {/* MOVE SELECTION */}
-      {gameState === "choosing_move" && (
-        <div className="flex gap-2 flex-wrap">
-          {moves.map((move) => (
-            <button
-              key={move}
-              className="border p-2 rounded bg-blue-500 text-white"
-              onClick={() => sendMove(move)}
-            >
-              {move}
-            </button>
+        {/* LOG */}
+        <div className="w-96 h-48 border p-2 overflow-y-auto">
+          {log.map((l, i) => (
+            <div key={i}>{l}</div>
           ))}
         </div>
-      )}
 
-      {/* WAIT SCREEN */}
-      {gameState === "waiting_resolution" && (
-        <h2>Waiting for opponent...</h2>
-      )}
+        {/* MOVE SELECTION */}
+        {gameState === "choosing_move" && (
+          <div className="flex gap-2 flex-wrap">
+            {moves.map((move) => (
+              <button
+                key={move}
+                className="border p-2 rounded bg-blue-500 text-white"
+                onClick={() => sendMove(move)}
+              >
+                {move}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* WAIT SCREEN */}
+        {gameState === "waiting_resolution" && (
+          <h2>Waiting for opponent...</h2>
+        )}
+      </div>
     </div>
   );
 }
