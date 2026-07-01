@@ -146,8 +146,9 @@ function FriendsList() {
 				method: 'GET',
 				credentials: 'omit',
 			});
-			if (response.ok){
-				const resp_json = await response.json();
+			// if (response.ok){
+			const resp_json = await response.json();
+			if (resp_json.exists){
 				id.current = resp_json.id;
 				sendRequest();
 				console.log(id.current);

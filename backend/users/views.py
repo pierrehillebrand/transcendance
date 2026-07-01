@@ -84,9 +84,13 @@ class LogoutView(APIView):
 @api_view(('GET',))
 @permission_classes([AllowAny]) #to remove
 def get_profile(request, username):
-    user = User.objects.get(username=username)
+    user = User.objects.filter(username=username).first()
+    if not user:
+        return Response({'exists': False})
     serializer = UserSerializer(user)
-    return Response(serializer.data)
+    data = serializer.data
+    data['exists'] = True
+    return Response(data)
 
 @api_view(('GET',))
 @permission_classes([IsAuthenticated])
