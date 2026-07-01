@@ -1,15 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
-import ReactDOM from 'react-dom'
-import logo from '../assets/42-svgrepo-com.svg'
 import { logOut, refresh } from '../utils.tsx'
 import { BACKEND_URL } from '../config';
-import NotificationIcon from '../components/NotificationIcon.tsx'
 import searchIcon from '../assets/search-svgrepo-com.svg'
 
 
-export function SearchIcon() {
+export default function SearchIcon() {
     const [ clicked, setClicked ] = useState(false);
+	const [ msg, setMsg ] = useState("");
     const buffer = useRef("");
 
 	let navigate = useNavigate();
@@ -47,7 +45,9 @@ export function SearchIcon() {
 
 	async function searchProfile()
 	{
-		console.log(`search for ${buffer.current}`);
+		if (`${buffer.current}`== "") {
+			return;
+		}
 		const response = await fetch (`${BACKEND_URL}/api/users/${buffer.current}`,{
 			method: 'GET',
 			credentials: 'omit',
@@ -57,12 +57,15 @@ export function SearchIcon() {
 			navigate(`/users/${buffer.current}`);
 		}
 		else {
+			setMsg("user does not exist");
 		}
-		console.log(response);
 	}
 
     async function handleClick(){
         setClicked(!clicked);
+		setMsg("");
+		if (!clicked)
+			buffer.current = "";
         if (clicked)
 			searchProfile();
     }
@@ -70,7 +73,7 @@ export function SearchIcon() {
     function SearchBar({handleClick}) {
         return (
             OutsideAlerter(
-        <div className="flex flex-row w-full h-8">
+        <div className="flex flex-row w-40 h-8">
             <input className="flex bg-slate-300 text-slate-800 w-full justify-center text-center items-center rounded-l-xl p-1 focus:outline-0" onChange={e => buffer.current = e.target.value}/>
             <button onClick={handleClick} className="flex h-full">
                 <img src={searchIcon} className="h-full p-1 aspect-square bg-slate-300  transition-all duration-300 hover:shadow-lg hover:bg-slate-400 rounded-r-xl"/>
@@ -81,17 +84,18 @@ export function SearchIcon() {
 
     function SearchButton({handleClick}) {
         return (
-            <>
-                <button className="p-3 active:bg-slate-300 rounded-full" onClick={handleClick}>
-                    <img src={searchIcon} className="h-6 aspect-square" />
-                </button>
-            </>
+			<button onClick={handleClick} className="rounded-full w-6 h-6" >
+				<img src={searchIcon} />
+			</button>
         );
     }
 
     return (
-        <div className="flex justify-center items-center h-full">
-        { clicked ? <SearchBar handleClick={handleClick}/> : <SearchButton handleClick={handleClick}/> }
-        </div>
+		<>
+		<div className="flex justify-center items-center flex-row">
+			<p className="text-red-800"> {msg} </p>
+        	{ clicked ? <SearchBar handleClick={handleClick}/> : <SearchButton handleClick={handleClick}/> }
+		</div>
+		</>
     );
 }

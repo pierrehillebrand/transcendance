@@ -9,12 +9,17 @@ export function logOut() {
 }
 
 export async function refresh() {
+	const token = localStorage.getItem('refresh');
+	if (!token){
+		logOut();
+		return (false);
+	}
 	const response = await fetch (`${BACKEND_URL}/api/auth/refresh/`, {
 		method: 'POST',
 		credentials: 'omit',
 		headers: {'Content-Type': 'application/json'},
 		body: JSON.stringify({
-			refresh: localStorage.getItem('refresh'),
+			refresh: token
 		}),
 	});
 	if (response.ok){
