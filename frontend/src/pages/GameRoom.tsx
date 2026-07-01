@@ -102,7 +102,7 @@ function GameRoom() {
 
   return (
     <div className="flex-box">
-      <TopBar />
+      <TopBar logged/>
       <div className="flex flex-col items-center justify-center h-screen gap-4">
 
         {/* STATUS */}

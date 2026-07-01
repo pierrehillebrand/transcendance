@@ -61,7 +61,7 @@ function Invite({state, navigate, OnMainClick}){
 	{
 		return (
 			<button className="flex h-20 w-full rounded-full justify-center items-center
-				text-slate-700
+				text-slate-700 bg-blue-500
 				transition-all duration-300
 				hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
 				onClick={OnMainClick}>Multiplayer invite
@@ -122,12 +122,12 @@ export default function Select() {
 
 
 	return (
-		<div className="flex h-dvh w-dvw bg-purple-300">
+		<div className="flex h-dvh w-dvw bg-slate-300">
 			<TopBar logged={logged}/>
 			<div className='flex flex-box w-full items-center'>
 				<button className="
 					flex h-20 w-full rounded-full justify-center items-center
-					text-slate-700
+					text-slate-700 bg-blue-500
 					transition-all duration-300
 					hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800
 					active:scale-80" onClick={() => navigate("/soloGame")}>
