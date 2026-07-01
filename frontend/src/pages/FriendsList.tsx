@@ -196,7 +196,7 @@ function FriendsList() {
 
 	return (
 		<>
-			<div className="flex flex-col h-full border-t-50 w-1/20 hover:w-1/10 border-slate-300 bg-slate-200 justify-between"
+			<div className="flex flex-col h-full border-t-50 w-1/20 hover:w-1/10 border-slate-300 bg-slate-200 justify-between shadow-lg"
 				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
 				<List />
 				<ButtonAdd />
