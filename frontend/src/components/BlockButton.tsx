@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from '../config';
 import { useState, useEffect } from "react";
 
-export default function BlockUser({ receiver_id }: { receiver_id: number }) {
+export default function BlockUser({receiver_id}: {receiver_id: number}) {
     const navigate = useNavigate();
     const [isBlocked, setIsBlocked] = useState(false);
 

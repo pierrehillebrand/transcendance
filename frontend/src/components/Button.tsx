@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from '../config';
 import { useState, useEffect } from "react";
 
-export default function FriendRequest({ receiver_id }: { receiver_id: number }) {
+export default function FriendRequest({receiver_id}: {receiver_id: number}) {
     const navigate = useNavigate();
     const [sent, setSent] = useState(false);
     const [isFriend, setIsFriend] = useState(false);
