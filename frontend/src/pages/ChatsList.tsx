@@ -1,0 +1,101 @@
+import { useState, useEffect } from 'react'
+import { useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router';
+import FriendRequest from '../components/Button.tsx'
+import Header from '../components/Header.tsx'
+import type { Route } from "./+types/users"
+import { BACKEND_URL } from "../config";
+
+
+type User = {
+  id: number
+  email: string
+  username: string
+  display_name: string
+  bio: string
+  date_joined: string
+  friends: Array<string>
+  avatar:string
+}
+
+export default function ChatsList() {
+
+  let navigate = useNavigate();
+  //retrieves username from URL
+  const { username } = useParams()
+  //create user var init to null 
+  //<User | null> which types of var are possible
+  //(null) < initial value before init
+  const [user, setUser] = useState<User | null>(null)
+
+  function Item({ name, variable, edit }) {
+    return (
+      <>
+        <div className="flex flex-row justify-center items-center">
+          <div className="flex flex-col justify-center items-center">
+            <p className={"bg-amber-400 w-full justify-center text-center items-center px-20 " + (edit ? "rounded-tl-xl" : "rounded-t-xl")}> {name} </p>
+            <p className={"bg-amber-500 w-full justify-center text-center items-center px-20 " + (edit ? "rounded-bl-xl" : "rounded-b-xl")}> {variable} </p>
+          </div>
+        </div>
+      </>
+    );
+  }
+  
+  async function startChat(){
+    const token = localStorage.getItem("access");
+    if (!token) {
+      navigate('/login')
+      return
+    }
+    else {
+      const selfid = parseInt(localStorage.getItem("id") ?? "0");
+      const selfusername = localStorage.getItem("username");
+//to uncomment when we have a page for all existing chatrooms
+//involving the logged in user
+      // if (selfusername == username) { 
+      //   navigate('/messages')
+      //   return;
+      // }
+      const chatname = selfid < user.id 
+      ? [selfusername, username].sort().join("--")
+      : [username, selfusername].sort().join("--");
+      navigate(`/chatroom/${chatname}/`)
+      return
+    }
+  }
+
+  //exec code when loading page
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/users/${username}/`, {
+      headers: {
+        'Accept': 'application/json',
+      }
+    })
+    .then(response => response.json()) //convert to json
+    .then(data => {
+      if (data.exists === false)
+        setUser(null);
+      else
+        setUser(data);
+    })
+  }, [username]) //re-exec if username changes (so in case we go from users/luna to users/jack)
+
+//   if (!user) return <p>User doesn't exist</p>
+//   // not good if user does not exist at all
+//   // search in database if user exists
+
+return (
+    <>
+    <button
+        className="h-10 px-4 bg-amber-400 rounded-full active:bg-amber-600"
+        onClick={startChat}>
+        Message
+    </button>
+    <button
+        className="h-10 w-40 bg-amber-400 rounded-full active:bg-amber-600"
+        onClick={() => navigate("/home")}>
+        Back to main page
+    </button>
+    </>
+  )
+}

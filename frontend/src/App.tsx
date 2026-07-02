@@ -13,6 +13,7 @@ import Chatroom from './pages/Chat.tsx'
 import Game from './pages/SoloGame.tsx'
 import Select from './pages/Game.tsx'
 import GameRoom from './pages/GameRoom.tsx'
+import ChatsList from './pages/ChatsList.tsx'
 
 import "./index.css"
 import Privacy from './pages/Privacy_Policy.tsx'
@@ -43,6 +44,7 @@ function App() {
 			<Route path="/game" element={<Select />} />
 			<Route path="/soloGame" element={<Game />} />
 			<Route path="/gameRoom/:roomName" element={<GameRoom />} />
+			<Route path="/chatsList" element={<ChatsList />} />
 		</Routes>
     </BrowserRouter>
   );

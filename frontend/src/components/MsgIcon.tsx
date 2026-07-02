@@ -8,7 +8,7 @@ export default function MsgIcon() {
 	return (
 		<>
 			<div className="flex justify-center items-center">
-				<button onClick={() => navigate("/chatroom")} className="rounded-full w-6 h-6">
+				<button onClick={() => navigate("/chatsList")} className="rounded-full w-6 h-6">
 					<img src={Icon} />
 				</button>
 			</div>
