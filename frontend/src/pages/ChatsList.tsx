@@ -6,6 +6,7 @@ import Header from '../components/Header.tsx'
 import type { Route } from "./+types/users"
 import { BACKEND_URL } from "../config";
 import FriendsList_witout_add from "../components/FriendsList_without_add.tsx"
+import TopBar from './TopBar.tsx'
 
 type User = {
   id: number
@@ -85,19 +86,33 @@ export default function ChatsList() {
 //   // search in database if user exists
 
 
-return (
-    <>
-    <FriendsList_witout_add />
-    {/* <button
-        className="h-10 px-4 bg-amber-400 rounded-full active:bg-amber-600"
-        onClick={startChat}>
-        Message
-    </button> */}
-    <button
-        className="h-10 w-40 bg-amber-400 rounded-full active:bg-amber-600"
-        onClick={() => navigate("/home")}>
-        Back to main page
-    </button>
-    </>
-  )
+// return (
+//     <>
+//     <div className=" w-dvw h-dvh bg-gray-600 flex flex-col items-center justify-center">
+//     <FriendsList_witout_add />
+//     {/* <button
+//         className="h-10 px-4 bg-amber-400 rounded-full active:bg-amber-600"
+//         onClick={startChat}>
+//         Message
+//     </button> */}
+//     {/* <button
+//         className="h-10 w-40 bg-amber-400 rounded-full active:bg-amber-600"
+//         onClick={() => navigate("/home")}>
+//         Back to main page
+//     </button> */}
+//     <button className="flex relative bg-slate-400 w-40 h-10 rounded-full active:bg-slate-500 justify-center items-center" onClick={() => navigate("/home")}> Back To main page </button>
+//     </div>
+//     </>
+//   )
+
+      return (
+	<>
+	<div className="w-dvw h-dvh bg-gray-600 flex items-center justify-center">
+        <div className="flex flex-col bg-slate-300 h-240 w-200 gap-5 justify-around rounded-4xl items-center">
+        <FriendsList_witout_add />
+			<button className="flex relative bg-slate-400 w-40 h-10 rounded-full active:bg-slate-500 justify-center items-center" onClick={() => navigate("/home")}> Back To main page </button>
+        </div>
+	</div>
+	</>
+    );
 }

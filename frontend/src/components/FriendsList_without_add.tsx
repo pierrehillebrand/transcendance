@@ -77,20 +77,18 @@ function FriendsList_without_add() {
 
 			return (
 				<>
-				<button className="flex h-12 my-2 bg-slate-300 justify-center items-center rounded-full" onClick={() => navigate(`/users/${username}`)}>
-					{hovered ? 
-						<div className="flex flex-row justify-center gap-5 items-center">
-							<p> {display} </p>
-							<img src={avatar} className="h-12 aspect-square rounded-full"/>
-						</div> :
-						<img src={avatar} className="h-12 aspect-square rounded-full"/>
-					}	
-				</button>
+				<div className="flex h-12 my-2 bg-slate-200 justify-between p-9 items-center rounded-full" >
+                    <div className="flex flex-row justify-center gap-5 items-center">
+                        <p> {display} </p>
+                        <img src={avatar} className="h-12 aspect-square rounded-full"/>
+                    </div>
                 <button
                     className="h-10 px-4 bg-amber-400 rounded-full active:bg-amber-600"
                     onClick={startChat}>
                     Message
                 </button>
+				</div>
+
 			</>
 			);
 		}
@@ -107,8 +105,7 @@ function FriendsList_without_add() {
 
 	return (
 		<>
-			<div className="flex flex-col h-full border-t-50 w-1/20 hover:w-1/10 border-slate-300 bg-slate-200 justify-between shadow-lg"
-				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+			<div className="flex flex-col h-7/10 w-9/10 rounded-4xl overflow-scroll border-slate-300 justify-between shadow-lg">
 				<List />
 				{/* <ButtonAdd /> */}
 			</div>
