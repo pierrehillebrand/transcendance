@@ -5,7 +5,7 @@ import FriendRequest from '../components/Button.tsx'
 import Header from '../components/Header.tsx'
 import type { Route } from "./+types/users"
 import { BACKEND_URL } from "../config";
-
+import FriendsList_witout_add from "../components/FriendsList_without_add.tsx"
 
 type User = {
   id: number
@@ -41,28 +41,28 @@ export default function ChatsList() {
     );
   }
   
-  async function startChat(){
-    const token = localStorage.getItem("access");
-    if (!token) {
-      navigate('/login')
-      return
-    }
-    else {
-      const selfid = parseInt(localStorage.getItem("id") ?? "0");
-      const selfusername = localStorage.getItem("username");
-//to uncomment when we have a page for all existing chatrooms
-//involving the logged in user
-      // if (selfusername == username) { 
-      //   navigate('/messages')
-      //   return;
-      // }
-      const chatname = selfid < user.id 
-      ? [selfusername, username].sort().join("--")
-      : [username, selfusername].sort().join("--");
-      navigate(`/chatroom/${chatname}/`)
-      return
-    }
-  }
+//   async function startChat(){
+//     const token = localStorage.getItem("access");
+//     if (!token) {
+//       navigate('/login')
+//       return
+//     }
+//     else {
+//       const selfid = parseInt(localStorage.getItem("id") ?? "0");
+//       const selfusername = localStorage.getItem("username");
+// //to uncomment when we have a page for all existing chatrooms
+// //involving the logged in user
+//       // if (selfusername == username) { 
+//       //   navigate('/messages')
+//       //   return;
+//       // }
+//       const chatname = selfid < user.id 
+//       ? [selfusername, username].sort().join("--")
+//       : [username, selfusername].sort().join("--");
+//       navigate(`/chatroom/${chatname}/`)
+//       return
+//     }
+//   }
 
   //exec code when loading page
   useEffect(() => {
@@ -84,13 +84,15 @@ export default function ChatsList() {
 //   // not good if user does not exist at all
 //   // search in database if user exists
 
+
 return (
     <>
-    <button
+    <FriendsList_witout_add />
+    {/* <button
         className="h-10 px-4 bg-amber-400 rounded-full active:bg-amber-600"
         onClick={startChat}>
         Message
-    </button>
+    </button> */}
     <button
         className="h-10 w-40 bg-amber-400 rounded-full active:bg-amber-600"
         onClick={() => navigate("/home")}>
