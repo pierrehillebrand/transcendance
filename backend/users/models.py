@@ -3,6 +3,7 @@ from django.contrib.auth.models import AbstractUser
 import uuid
 from django.utils import timezone
 from django.core.validators import RegexValidator
+
 class User(AbstractUser):
     username = models.CharField(max_length=150, unique=True, validators=[RegexValidator(regex=r'^[a-zA-Z0-9]+$', message="Please enter username with only letters and digits")])
     email = models.EmailField(unique=True)
@@ -12,6 +13,9 @@ class User(AbstractUser):
     avatar = models.ImageField(upload_to='images_avatar/', null=True, blank=True)
     #last_activity = models.DateTimeField(null=True, blank=True)
     friends = models.ManyToManyField("self", blank=True, symmetrical=True)
+    blocked_users = models.ManyToManyField("self", blank=True)
+    blocked_by = models.ManyToManyField("self", blank=True)
+
     REQUIRED_FIELDS = ["email"]
     @property
     def avatar_url(self):
@@ -26,5 +30,9 @@ class User(AbstractUser):
         return self.username
 
 class Friend_Request(models.Model):
-    from_user = models.ForeignKey(User, related_name='from_user', on_delete=models.CASCADE)
-    to_user = models.ForeignKey(User, related_name='to_user', on_delete=models.CASCADE)
+    from_user = models.ForeignKey(User, related_name='friend_rq_from_user', on_delete=models.CASCADE)
+    to_user = models.ForeignKey(User, related_name='friend_rq_to_user', on_delete=models.CASCADE)
+
+class Block_User(models.Model):
+    from_user = models.ForeignKey(User, related_name='blocked_rq_from_user', on_delete=models.CASCADE)
+    to_user = models.ForeignKey(User, related_name='blocked_rq_to_user', on_delete=models.CASCADE)

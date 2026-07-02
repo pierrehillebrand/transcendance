@@ -18,7 +18,7 @@ from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from dj_rest_auth.registration.views import SocialLoginView
 from .serializer import UserSerializer, LoginSerializer, RegisterSerializer, UpdateProfileSerializer
-from .models import Friend_Request
+from .models import Friend_Request, Block_User
 import requests
 #from .providers import PROVIDERS
 
@@ -97,6 +97,9 @@ def get_friendlist(request):
 
 # //FRIEND SYSTEM// #
 
+# if friend_request.to_user == request.user:
+# this needs to be added everywhere to ensure only the designated logged in user can manage requests
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def send_friend_request(request, userID):
@@ -111,6 +114,65 @@ def send_friend_request(request, userID):
         return HttpResponse('Friend request sent')
     else:
         return HttpResponse('Friend request was already sent')
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def accept_friend_request(request, requestID):
+    friend_request = Friend_Request.objects.get(id=requestID)
+    if friend_request.to_user == request.user:
+        friend_request.to_user.friends.add(friend_request.from_user) # check this
+        # friend_request.from_user.friends.add(friend_request.to_user.username) # check this
+        friend_request.delete()
+        return HttpResponse ('Friend request accepted')
+    else:
+        friend_request.delete() #necessary??
+        return HttpResponse('Friend request rejected')
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def delete_friend(request, userID):
+    to_remove = User.objects.get(id=userID)
+    requester = request.user
+    requester.friends.remove(to_remove)
+    # to_remove.friends.remove(requester)
+    return HttpResponse('Friend removed')
+#verifier si l'utilisateur existe et s'il est dans la liste, pareil pour accept friend request et send
+# protection if friend_request.to_user == request.user:
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def reject_friend_request(request, requestID):
+    friend_request = Friend_Request.objects.get(id=requestID)
+    if friend_request.to_user == request.user:
+        # friend_request.to_user.friends.add(friend_request.from_user) # check this
+        # friend_request.from_user.friends.add(friend_request.to_user.username) # check this
+        friend_request.delete()
+        return HttpResponse ('Friend request rejected')
+    # else:
+    #     friend_request.delete() #necessary??
+    #     return HttpResponse('friend request rejected')
+
+
+#need protection for ID that don't exist
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated]) 
+def block_user(request, userID):
+    from_user = request.user
+    to_user = User.objects.get(id=userID) # get_object_or_404(User, id=userID) 
+    if from_user == to_user:
+        return HttpResponse('Cannot block yourself')
+    if from_user.blocked_users.filter(id=to_user.id).exists():
+        return HttpResponse('User already blocked')
+    from_user.blocked_users.add(to_user)
+    to_user.blocked_by.add(from_user)
+    if from_user.friends.filter(id=to_user.id).exists():
+        from_user.friends.remove(to_user)
+    return HttpResponse('User blocked successfully')
+
+
+#unblock user
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
@@ -128,43 +190,6 @@ def get_friend_request_status(request, userID):
     is_friend = request.user.friends.filter(id=userID).exists()
     sent = Friend_Request.objects.filter(from_user=request.user, to_user=to_user).exists()
     return Response({'sent': sent, 'is_friend': is_friend})
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def accept_friend_request(request, requestID):
-    friend_request = Friend_Request.objects.get(id=requestID)
-    if friend_request.to_user == request.user:
-        friend_request.to_user.friends.add(friend_request.from_user) # check this
-        # friend_request.from_user.friends.add(friend_request.to_user.username) # check this
-        friend_request.delete()
-        return HttpResponse ('friend request accepted')
-    else:
-        friend_request.delete() #necessary??
-        return HttpResponse('friend request rejected')
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def delete_friend(request, userID):
-    to_remove = User.objects.get(id=userID)
-    requester = request.user
-    requester.friends.remove(to_remove)
-    # to_remove.friends.remove(requester)
-    return HttpResponse('friend removed')
-#verifier si l'utilisateur existe et s'il est dans la liste, pareil pour accept friend request et send
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def reject_friend_request(request, requestID):
-    friend_request = Friend_Request.objects.get(id=requestID)
-    if friend_request.to_user == request.user:
-        # friend_request.to_user.friends.add(friend_request.from_user) # check this
-        # friend_request.from_user.friends.add(friend_request.to_user.username) # check this
-        friend_request.delete()
-        return HttpResponse ('friend request rejected')
-    # else:
-    #     friend_request.delete() #necessary??
-    #     return HttpResponse('friend request rejected')
-
 
 
 class GoogleLogin(SocialLoginView):    
