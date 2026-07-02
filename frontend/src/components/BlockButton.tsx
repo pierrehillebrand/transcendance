@@ -41,7 +41,8 @@ export default function BlockUser({receiver_id}: {receiver_id: number}) {
             navigate('/login');
             return;
         }
-        if (response.ok) setIsBlocked(!isBlocked);
+        if (response.ok) 
+			setIsBlocked(!isBlocked);
     }
 
     return (

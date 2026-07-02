@@ -6,6 +6,7 @@ export default function FriendRequest({receiver_id}: {receiver_id: number}) {
     const navigate = useNavigate();
     const [sent, setSent] = useState(false);
     const [isFriend, setIsFriend] = useState(false);
+	const [isBlocked, setIsBlocked] = useState(false);
 
     useEffect(() => {
         async function fetchRequests() {
@@ -42,7 +43,8 @@ export default function FriendRequest({receiver_id}: {receiver_id: number}) {
             navigate('/login');
             return;
         }
-        if (response.ok) setSent(true);
+        if (response.ok) 
+			setSent(true);
     }
 
     async function removeFriend() {
