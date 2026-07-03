@@ -52,6 +52,8 @@ class UserSerializer(serializers.ModelSerializer):
             'is_online',
             'date_joined',
             'friends',
+            'blocked_users',
+            'blocked_by',
         ]
     read_only_fields = ['id', 'username', 'email', 'date_joined']
     def get_avatar(self, obj):

@@ -34,7 +34,7 @@ export default function RejectRequest({receiver_id}: {receiver_id: number}) {
 			disabled={sent}
 			className="align:center p-4 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg shadow"
 		>
-			{sent ? "Friend request Rejected !" : "Reject friend request"}
+			{sent ? "Friend request Rejected!" : "Reject friend request"}
 		</button>
 	)
 }
