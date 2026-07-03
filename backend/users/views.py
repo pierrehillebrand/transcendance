@@ -29,11 +29,16 @@ class RegisterView(APIView):
 
     def post(self, request):
         ser = RegisterSerializer(data=request.data)
-        ser.is_valid(raise_exception=True)
+        if not ser.is_valid():
+            return Response({
+                'success': False,
+                'errors':ser.errors,
+            })
         user = ser.save()
         refresh = RefreshToken.for_user(user)
         return Response(
             {
+            'success': True,
             'user': UserSerializer(user, context={"request": request}).data,
             'access':str(refresh.access_token),
             'refresh':str(refresh),
@@ -45,10 +50,15 @@ class LoginView(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
         ser = LoginSerializer(data=request.data)
-        ser.is_valid(raise_exception=True)
+        if not ser.is_valid():
+            return Response({
+                'success': False,
+                'errors': ser.errors,
+            })
         user = ser.validated_data['user']
         refresh = RefreshToken.for_user(user)
         return Response({
+            'success': True,
             'access':str(refresh.access_token),
             'refresh':str(refresh),
             'user': UserSerializer(user, context={"request": request}).data,

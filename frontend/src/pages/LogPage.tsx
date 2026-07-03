@@ -58,7 +58,7 @@ function LogForms() {
 
 		const data = await response.json();
 
-		if (response.ok)
+		if (data.success)
 		{
 			localStorage.setItem("access", data.access);
 			localStorage.setItem("refresh", data.refresh);
@@ -67,12 +67,12 @@ function LogForms() {
 			navigate("/home");
 		}
 		else {
-			if (data.username)
-				setMsgUser(data.username[0]);
-			if (data.password)
-				setMsgPass(data.password[0]);
-			if (data.non_field_errors)
-				setMsg(data.non_field_errors[0]);
+			if (data.errors.username)
+				setMsgUser(data.errors.username[0]);
+			if (data.errors.password)
+				setMsgPass(data.errors.password[0]);
+			if (data.errors.non_field_errors)
+				setMsg(data.errors.non_field_errors[0]);
 		}
 	}	
 
