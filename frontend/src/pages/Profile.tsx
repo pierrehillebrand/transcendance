@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { useNavigate } from 'react-router';
-import FriendRequest from '../components/Button.tsx'
+import FriendRequest from '../components/Button.tsx'; '../components/BlockButton.tsx';
 import Header from '../components/Header.tsx'
 import type { Route } from "./+types/users"
 import { BACKEND_URL } from "../config";
+import BlockUser from '../components/BlockButton.tsx';
 
 
 type User = {
@@ -57,8 +58,8 @@ export default function Profile() {
       //   return;
       // }
       const chatname = selfid < user.id 
-      ? [selfusername, username].sort().join("--")
-      : [username, selfusername].sort().join("--");
+      ? [selfusername, username].join("--")
+      : [username, selfusername].join("--");
       navigate(`/chatroom/${chatname}/`)
       return
     }
@@ -102,6 +103,7 @@ return (
               onClick={startChat}>
               Message
             </button>
+            <BlockUser receiver_id={user.id} />
           </div>
           <button
             className="h-10 w-40 bg-amber-400 rounded-full active:bg-amber-600"
