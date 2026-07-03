@@ -1,6 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import TopBar from './pages/TopBar.tsx'
-import MainBody from './pages/MainBody.tsx'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import LogPage from './pages/LogPage.tsx'
 import FrontPage from './pages/FrontPage.tsx'
 import Register from './pages/Register.tsx'
