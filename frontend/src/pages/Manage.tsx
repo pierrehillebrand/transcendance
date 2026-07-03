@@ -62,7 +62,7 @@ function ManagePage() {
 		}
 		else {
 			if (response.status == 401) {
-				if (refresh())
+				if (await refresh())
 					get_me();
 			}
 		}
@@ -85,7 +85,7 @@ function ManagePage() {
 		}
 		else {
 			if (response.status == 401) {
-				if (refresh())
+				if (await refresh())
 					get_me();
 			}
 		}
