@@ -69,7 +69,7 @@ export default function Notification() {
             ))) : (
             <p>No friend requests</p>
             )}
-			<button className="flex relative bg-slate-400 w-40 h-10 rounded-full active:bg-slate-500 justify-center items-center" onClick={() => navigate("/home")}> Back To main page </button>
+			<button className="flex relative bg-slate-400 w-40 h-10 rounded-full active:bg-slate-500 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
         </div>
 	</div>
 	</>
