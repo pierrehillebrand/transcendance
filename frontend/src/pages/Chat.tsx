@@ -19,9 +19,17 @@ export default function ChatRoom() {
 
   useEffect(() => {
     const token = localStorage.getItem('access');
-    const allowedusers = roomName?.split("--");
+    const allowedusers = roomName?.split("--").filter(Boolean);
     if (!allowedusers?.includes(selfusername ?? "")) {
       navigate("/home"); //or error unauthorized page
+      return;
+    }
+    const isValidRoom = allowedusers?.length === 2 && 
+                        allowedusers[0] !== allowedusers[1] && 
+                        allowedusers.includes(selfusername ?? "");
+    if (!isValidRoom) {
+      navigate("/home");
+      return;
     }
     const chatSocket = new WebSocket('wss://' + window.location.host + '/ws/chat/' + roomName + '/?token=' + token);
     socketRef.current = chatSocket;
