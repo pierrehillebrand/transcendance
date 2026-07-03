@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.conf import settings
 from django.core.files.base import ContentFile
+from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework import status
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
@@ -119,7 +120,7 @@ def get_friendlist(request):
 @permission_classes([IsAuthenticated])
 def send_friend_request(request, userID):
     from_user = request.user
-    to_user = User.objects.get(id=userID)
+    to_user = get_object_or_404(User, id=userID)
     if from_user == to_user:
         return HttpResponse('Cannot add yourself')
     if from_user.friends.filter(id=to_user.id).exists():
@@ -133,7 +134,7 @@ def send_friend_request(request, userID):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def accept_friend_request(request, requestID):
-    friend_request = Friend_Request.objects.get(id=requestID)
+    friend_request = get_object_or_404(Friend_Request, id=requestID)
     if friend_request.to_user == request.user:
         friend_request.to_user.friends.add(friend_request.from_user) # check this
         # friend_request.from_user.friends.add(friend_request.to_user.username) # check this
@@ -147,7 +148,7 @@ def accept_friend_request(request, requestID):
 @permission_classes([IsAuthenticated])
 def delete_friend(request, userID):
     requester = request.user
-    to_remove = User.objects.get(id=userID)
+    to_remove = get_object_or_404(User, id=userID)
     if requester == to_remove:
         return HttpResponse('Cannot remove yourself', status=400)
     if not requester.friends.filter(id=to_remove.id).exists():
@@ -158,7 +159,7 @@ def delete_friend(request, userID):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def reject_friend_request(request, requestID):
-    friend_request = Friend_Request.objects.get(id=requestID)
+    friend_request = get_object_or_404(Friend_Request, id=requestID)
     if friend_request.to_user == request.user:
         friend_request.delete()
         return HttpResponse ('Friend request rejected')
@@ -167,23 +168,23 @@ def reject_friend_request(request, requestID):
 
 #need protection for ID that don't exist
 
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def delete_friend(request, userID):
-    requester = request.user
-    to_remove = User.objects.get(id=userID)
-    if requester == to_remove:
-        return HttpResponse('Cannot remove yourself', status=400)
-    if not requester.friends.filter(id=to_remove.id).exists():
-        return HttpResponse('Not friends', status=400) # need to add the status 400 to other places
-    requester.friends.remove(to_remove)
-    return HttpResponse('Friend removed')
+# @api_view(['POST'])
+# @permission_classes([IsAuthenticated])
+# def delete_friend(request, userID):
+#     requester = request.user
+#     to_remove = User.objects.get(id=userID)
+#     if requester == to_remove:
+#         return HttpResponse('Cannot remove yourself', status=400)
+#     if not requester.friends.filter(id=to_remove.id).exists():
+#         return HttpResponse('Not friends', status=400) # need to add the status 400 to other places
+#     requester.friends.remove(to_remove)
+#     return HttpResponse('Friend removed')
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated]) 
 def block_user(request, userID):
     from_user = request.user
-    to_user = User.objects.get(id=userID) # get_object_or_404(User, id=userID) 
+    to_user = get_object_or_404(User, id=userID) # get_object_or_404(User, id=userID) 
     if from_user == to_user:
         return HttpResponse('Cannot block yourself')
     if from_user.blocked_users.filter(id=to_user.id).exists():
@@ -198,7 +199,7 @@ def block_user(request, userID):
 @permission_classes([IsAuthenticated])
 def unblock_user(request, userID):
     requester = request.user
-    to_unblock = User.objects.get(id=userID)
+    to_unblock = get_object_or_404(User, id=userID)
     if requester == to_unblock:
         return HttpResponse('Cannot unblock yourself', status=400)
     if not requester.blocked_users.filter(id=to_unblock.id).exists():
@@ -221,7 +222,7 @@ def get_friend_requests(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_friend_request_status(request, userID):
-    to_user = User.objects.get(id=userID)
+    to_user = get_object_or_404(User, id=userID)
     is_friend = request.user.friends.filter(id=userID).exists()
     sent = Friend_Request.objects.filter(from_user=request.user, to_user=to_user).exists()
     return Response({'sent': sent, 'is_friend': is_friend})
@@ -229,7 +230,7 @@ def get_friend_request_status(request, userID):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_blocked_status(request, userID):
-    to_user = User.objects.get(id=userID)
+    to_user = get_object_or_404(User, id=userID)
     is_blocked = request.user.blocked_users.filter(id=userID).exists()
     sent = Block_User.objects.filter(from_user=request.user, to_user=to_user).exists()
     return Response({'sent': sent, 'is_blocked': is_blocked})
