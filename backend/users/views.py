@@ -101,7 +101,6 @@ def get_friendlist(request):
 # this needs to be added everywhere to ensure only the designated logged in user can manage requests
 # set a response 400 for errors
 
-
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def send_friend_request(request, userID):
@@ -116,7 +115,6 @@ def send_friend_request(request, userID):
         return HttpResponse('Friend request sent')
     else:
         return HttpResponse('Friend request was already sent')
-
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -142,8 +140,6 @@ def delete_friend(request, userID):
         return HttpResponse('Not friends', status=400) # need to add the status 400 to other places
     requester.friends.remove(to_remove)
     return HttpResponse('Friend removed')
-#verifier si l'utilisateur existe et s'il est dans la liste, pareil pour accept friend request et send
-# protection if friend_request.to_user == request.user:
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -155,38 +151,7 @@ def reject_friend_request(request, requestID):
     else:
         return HttpResponse('Unauthorized', status=400)
 
-
 #need protection for ID that don't exist
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated]) 
-def block_user(request, userID):
-    from_user = request.user
-    to_user = User.objects.get(id=userID) # get_object_or_404(User, id=userID) 
-    if from_user == to_user:
-        return HttpResponse('Cannot block yourself')
-    if from_user.blocked_users.filter(id=to_user.id).exists():
-        return HttpResponse('User already blocked')
-    from_user.blocked_users.add(to_user)
-    to_user.blocked_by.add(from_user)
-    if from_user.friends.filter(id=to_user.id).exists():
-        from_user.friends.remove(to_user)
-    return HttpResponse('User blocked successfully')
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated]) 
-def block_user(request, userID):
-    from_user = request.user
-    to_user = User.objects.get(id=userID) # get_object_or_404(User, id=userID) 
-    if from_user == to_user:
-        return HttpResponse('Cannot block yourself')
-    if from_user.blocked_users.filter(id=to_user.id).exists():
-        return HttpResponse('User already blocked')
-    from_user.blocked_users.add(to_user)
-    to_user.blocked_by.add(from_user)
-    if from_user.friends.filter(id=to_user.id).exists():
-        from_user.friends.remove(to_user)
-    return HttpResponse('User blocked successfully')
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -200,7 +165,33 @@ def delete_friend(request, userID):
     requester.friends.remove(to_remove)
     return HttpResponse('Friend removed')
 
-#unblock user
+@api_view(['POST'])
+@permission_classes([IsAuthenticated]) 
+def block_user(request, userID):
+    from_user = request.user
+    to_user = User.objects.get(id=userID) # get_object_or_404(User, id=userID) 
+    if from_user == to_user:
+        return HttpResponse('Cannot block yourself')
+    if from_user.blocked_users.filter(id=to_user.id).exists():
+        return HttpResponse('User already blocked')
+    from_user.blocked_users.add(to_user)
+    to_user.blocked_by.add(from_user)
+    if from_user.friends.filter(id=to_user.id).exists():
+        from_user.friends.remove(to_user)
+    return HttpResponse('User blocked successfully')
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def unblock_user(request, userID):
+    requester = request.user
+    to_unblock = User.objects.get(id=userID)
+    if requester == to_unblock:
+        return HttpResponse('Cannot unblock yourself', status=400)
+    if not requester.blocked_users.filter(id=to_unblock.id).exists():
+        return HttpResponse('Not blocked', status=400) # need to add the status 400 to other places
+    requester.blocked_users.remove(to_unblock)
+    to_unblock.blocked_by.remove(requester)
+    return HttpResponse('User unblocked')
 
 # //GETTERS// #
 
@@ -229,18 +220,6 @@ def get_blocked_status(request, userID):
     sent = Block_User.objects.filter(from_user=request.user, to_user=to_user).exists()
     return Response({'sent': sent, 'is_blocked': is_blocked})
 
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def unblock_user(request, userID):
-    requester = request.user
-    to_unblock = User.objects.get(id=userID)
-    if requester == to_unblock:
-        return HttpResponse('Cannot unblock yourself', status=400)
-    if not requester.blocked_users.filter(id=to_unblock.id).exists():
-        return HttpResponse('Not blocked', status=400) # need to add the status 400 to other places
-    requester.blocked_users.remove(to_unblock)
-    to_unblock.blocked_by.remove(requester)
-    return HttpResponse('User unblocked')
 
 # //LOGIN// #
 
