@@ -7,7 +7,7 @@ export default function ChatRoom() {
   const [readBy, setReadBy] = useState<string | null>(null);
   const [messages, setMessages] = useState<message[]>([]);
   const [isTyping, setIsTyping] = useState('');
-  // const [isBlocked, setIsBlocked] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
   const { roomName } = useParams<{ roomName: string }>();
   const selfusername = localStorage.getItem("username");
   const otherusername = roomName?.split("--").find(x => x != selfusername);
@@ -18,8 +18,6 @@ export default function ChatRoom() {
 
 
   useEffect(() => {
-    const blocked = localStorage.getItem("blocked_by");
-    console.log(blocked);
     const token = localStorage.getItem('access');
     const allowedusers = roomName?.split("--");
     if (!allowedusers?.includes(selfusername ?? "")) {
@@ -32,6 +30,9 @@ export default function ChatRoom() {
       console.log('Socket closed:', e.code, e.reason);
       if (e.code === 4000) {
         navigate("/home");
+      }
+      else if (e.code === 4001) {
+        setIsBlocked(true);
       }
     };
     chatSocket.onerror = (e) => console.log('Socket error:', e);
@@ -125,10 +126,16 @@ export default function ChatRoom() {
         </div>
         <p className="text-gray-500 text-sm h-5">{selfusername != typingUser ? isTyping : ''}</p>
         <div className="flex flex-row gap-2 mt-5"> 
-          <input ref={inputRef} type="text" 
+          {!isBlocked ?
+          (<input 
+            ref={inputRef} 
+            type="text" 
             className="flex flex-row border rounded p-2 w-4/4"
-            onKeyUp={(e) => { if (e.key === 'Enter') handleSubmit(); }}/>
-          <button onClick={handleSubmit} className="flex-row self-end border rounded p-2">Send</button>
+            onKeyUp={(e) => { if (e.key === 'Enter') handleSubmit(); }}/>)
+            : 
+            (<div className="flex flex-row border rounded p-2 w-4/4 bg-slate-200 text-slate-600">Can't message this user</div>)}
+          {!isBlocked ? (<button onClick={handleSubmit} className="flex-row self-end border rounded p-2">Send</button>) 
+          : ""}
         </div>
       </div>
     </div>
