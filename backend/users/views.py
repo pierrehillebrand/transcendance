@@ -192,7 +192,7 @@ def block_user(request, userID):
 @permission_classes([IsAuthenticated])
 def delete_friend(request, userID):
     requester = request.user
-    to_remove = get_object_or_404(User, id=userID)
+    to_remove = User.objects.get(id=userID)
     if requester == to_remove:
         return HttpResponse('Cannot remove yourself', status=400)
     if not requester.friends.filter(id=to_remove.id).exists():
