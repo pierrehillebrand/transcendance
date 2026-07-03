@@ -29,7 +29,7 @@ function FriendsList() {
 				}
 				else {
 					if (response.status == 401) {
-						if (refresh())
+						if (await refresh())
 							get_friends();
 					}
 				}
@@ -130,8 +130,8 @@ function FriendsList() {
 					},
 				});
 				if (response.status == 401) {
-					if (refresh())
-						sendRequest(id);
+					if (await refresh())
+						sendRequest();
 					else 
 						logOut();
 				}

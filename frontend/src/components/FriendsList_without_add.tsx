@@ -30,7 +30,7 @@ function FriendsList_without_add() {
 				}
 				else {
 					if (response.status == 401) {
-						if (refresh())
+						if (await refresh())
 							get_friends();
 					}
 				}
