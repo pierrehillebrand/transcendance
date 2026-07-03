@@ -180,7 +180,7 @@ function FriendsList() {
 		function SearchBar() {
 			return (
 				OutsideAlerter(
-					<div className="flex flex-row h-15 m-5 bg-slate-400 justify-center text-center items-center rounded-full">
+					<div className="flex flex-row h-15 mb-5 md:mx-2 bg-slate-400 justify-center text-center items-center rounded-full">
 						<input className="flex text-slate-800 w-full justify-center text-center rounded-l-xl p-1 focus:outline-0" onChange={e => buffer.current = e.target.value} />
 						<button onClick={handleClick} className="flex w-3/10 h-full">
 							<img src={addFriend} className="aspect-square transition-all duration-300 hover:shadow-lg hover:bg-slate-400 rounded-r-xl" />
@@ -192,6 +192,7 @@ function FriendsList() {
 		
 		return (
 			<>
+				<p className="text-red-700"> {msg} </p>
 				{clicked ? <SearchBar /> :
 					<button className="flex h-20 justify-center items-center rounded-full mb-5
 						text-slate-700
@@ -200,7 +201,6 @@ function FriendsList() {
 						active:scale-80" onClick={handleClick}>
 					{hovered ? "Add friend" : <img className="p-2" src={addFriend} />}
 				</button> }
-				<p> {msg} </p>
 			</>
 		);
 	}
@@ -208,7 +208,7 @@ function FriendsList() {
 
 	return (
 		<>
-			<div className="flex flex-col h-full border-t-50 w-1/20 hover:w-1/10 border-slate-300 bg-slate-200 justify-between shadow-lg"
+			<div className="flex flex-col h-full border-t-50 w-1/20 min-w-15 hover:w-1/10 hover:min-w-30 border-slate-300 bg-slate-200 justify-between shadow-lg"
 				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
 				<List />
 				<ButtonAdd />
