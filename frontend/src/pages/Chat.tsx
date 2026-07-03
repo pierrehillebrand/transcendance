@@ -6,8 +6,9 @@ export default function ChatRoom() {
   type message = {user: string; text: string};
   const [readBy, setReadBy] = useState<string | null>(null);
   const [messages, setMessages] = useState<message[]>([]);
-  const { roomName } = useParams<{ roomName: string }>();
   const [isTyping, setIsTyping] = useState('');
+  // const [isBlocked, setIsBlocked] = useState(false);
+  const { roomName } = useParams<{ roomName: string }>();
   const selfusername = localStorage.getItem("username");
   const otherusername = roomName?.split("--").find(x => x != selfusername);
   const Timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -17,6 +18,8 @@ export default function ChatRoom() {
 
 
   useEffect(() => {
+    const blocked = localStorage.getItem("blocked_by");
+    console.log(blocked);
     const token = localStorage.getItem('access');
     const allowedusers = roomName?.split("--");
     if (!allowedusers?.includes(selfusername ?? "")) {

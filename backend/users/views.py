@@ -121,9 +121,9 @@ def send_friend_request(request, userID):
     from_user = request.user
     to_user = User.objects.get(id=userID)
     if from_user == to_user:
-        return HttpResponse('Cannot add yourself')
+        return HttpResponse('Cannot add yourself', status=200)
     if from_user.friends.filter(id=to_user.id).exists():
-        return HttpResponse('Already friends')
+        return HttpResponse('Already friends', status=200)
     friend_request, created = Friend_Request.objects.get_or_create(from_user=from_user, to_user=to_user)
     if created:
         return HttpResponse('Friend request sent')
@@ -145,18 +145,6 @@ def accept_friend_request(request, requestID):
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
-def delete_friend(request, userID):
-    requester = request.user
-    to_remove = User.objects.get(id=userID)
-    if requester == to_remove:
-        return HttpResponse('Cannot remove yourself', status=400)
-    if not requester.friends.filter(id=to_remove.id).exists():
-        return HttpResponse('Not friends', status=400) # need to add the status 400 to other places
-    requester.friends.remove(to_remove)
-    return HttpResponse('Friend removed')
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
 def reject_friend_request(request, requestID):
     friend_request = Friend_Request.objects.get(id=requestID)
     if friend_request.to_user == request.user:
@@ -175,7 +163,7 @@ def delete_friend(request, userID):
     if requester == to_remove:
         return HttpResponse('Cannot remove yourself', status=400)
     if not requester.friends.filter(id=to_remove.id).exists():
-        return HttpResponse('Not friends', status=400) # need to add the status 400 to other places
+        return HttpResponse('Not friends', status=200) # need to add the status 400 to other places
     requester.friends.remove(to_remove)
     return HttpResponse('Friend removed')
 
@@ -190,7 +178,7 @@ def block_user(request, userID):
         return HttpResponse('User already blocked')
     from_user.blocked_users.add(to_user)
     to_user.blocked_by.add(from_user)
-    if from_user.friends.filter(id=to_user.id).exists():
+    if from_user.friends.filter(id=to_user.id).exists(): #remove friend request pending here
         from_user.friends.remove(to_user)
     return HttpResponse('User blocked successfully')
 

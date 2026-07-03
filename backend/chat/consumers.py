@@ -43,6 +43,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
         for data in reversed(logs_retrieval):
             await self.send(text_data=json.dumps(data))
 
+
+    # def is_blocked(self):
+    #     try:
+    #         other = User.objects.get(username=self.other_username)
+
     async def disconnect(self, close_code):
         if self.room_group_name:
             await self.channel_layer.group_discard(self.room_group_name, self.channel_name)
