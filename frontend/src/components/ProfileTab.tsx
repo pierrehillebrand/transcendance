@@ -3,11 +3,31 @@ import { useNavigate } from 'react-router';
 import { BACKEND_URL } from '../config';
 import { logOut, refresh } from '../utils';
 
-function ProfileTab({logged, state, onMainClick} ) {
-
+function ProfileTab({ logged }) {
 	let navigate = useNavigate();
-	
-	function ProfileIcon({ state, onMainClick }){
+	const [clicked, setClicked] = useState('');
+
+	function useOutsideAlerter(ref) {
+		useEffect(() => {
+			function handleClickOutside(event) {
+				if (ref.current && !ref.current.contains(event.target)) {
+					setClicked(false);
+				}
+			}
+			document.addEventListener("mousedown", handleClickOutside);
+			return () => {
+				document.removeEventListener("mousedown", handleClickOutside);
+			};
+		}, [ref]);
+	}
+
+	function OutsideAlerter(props) {
+		const wrapperRef = useRef(null);
+		useOutsideAlerter(wrapperRef);
+		return (<div className="flex h-full w-40 md:w-50" ref={wrapperRef}> {props} </div>);
+	}
+
+	function ProfileIcon(){
 		const [ name, setName ] = useState('');
 		const [ icon, setIcon ] = useState('');
 
@@ -38,14 +58,14 @@ function ProfileTab({logged, state, onMainClick} ) {
 			get_me();
 		}, []);
 
-		if (state == "profile") {
+		if (clicked) {
 			return (
 				<>
 				<button className="flex w-full h-full gap-10 px-4 justify-center items-center 
 				bg-slate-300 shadow-lg 
 				rounded-t-4xl" 
-				onClick={onMainClick}>
-					<img src={icon} className="h-full float-right aspect-square rounded-full" />
+				onClick={() => setClicked(!clicked)}>
+					<img src={icon} className="h-9/10 aspect-square rounded-full" />
 					<p className="flex self-center justify-center items-center"> {name} </p>
 				</button>
 				</>
@@ -55,47 +75,60 @@ function ProfileTab({logged, state, onMainClick} ) {
 				<button className="flex w-full justify-center items-center
 				hover:bg-slate-300 hover:shadow-lg 
 				rounded-full" 
-				onClick={onMainClick}>
-					<img src={icon} className="flex h-full aspect-square rounded-full"/>
+				onClick={() => setClicked(!clicked)}>
+					<img src={icon} className="flex h-9/10 aspect-square rounded-full"/>
 				</button>
 			);
 		}
 	}
 	if (!logged) {
-		if (state == "profile") {
+		if (clicked) {
 			return (	
-				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
-					<button className="flex w-full h-full justify-center items-center 
-					bg-slate-300 shadow-lg 
+			OutsideAlerter(
+				<div className="w-full h-3/1 justify-center items-center min-w-9">
+					<button className="w-full h-1/3 justify-center items-center
+					bg-slate-300 shadow-lg block
+					transition-all duration-300
+					hover:bg-slate-400 hover:shadow-lg
 					rounded-t-4xl" 
-					onClick={onMainClick}> Profile </button>
-					<button className="flex w-full h-full justify-center items-center 
-					bg-slate-300 shadow-lg" 
+					onClick={() => setClicked(!clicked)}> Profile </button>
+					<button className="w-full h-1/3 justify-center items-center
+					bg-slate-300 shadow-lg block
+					transition-all duration-300
+					hover:bg-slate-400 hover:shadow-lg" 
 					onClick={() => navigate("/login")}> Login </button>
-					<button className="flex w-full h-full justify-center items-center 
-					bg-slate-300 shadow-lg 
+					<button className="w-full h-1/3 justify-center items-center
+					bg-slate-300 shadow-lg  block
+					transition-all duration-300
+					hover:bg-slate-400 hover:shadow-lg
 					rounded-b-4xl" 
 					onClick={() => navigate("/register")}> Register </button>
-				</ul>
-			);
+				</div>
+			));
 		} else {
 			return (
-				<button className="w-1/3 hover:bg-slate-300 hover:shadow-lg rounded-full" onClick={onMainClick}> Profile </button>
-			);
+			OutsideAlerter(
+				<button className="w-full h-full 
+				transition-all duration-300
+				hover:bg-slate-300 hover:shadow-lg 
+				rounded-full" onClick={() => setClicked(!clicked)}> Profile </button>
+			));
 		}
 	} else {
-		if (state == "profile") {
+		if (clicked){
 			return (
-				<ul className="flex flex-col relative w-50 h-full justify-center items-center min-w-9">
-					<ProfileIcon state={state} onMainClick={onMainClick}/>
+			OutsideAlerter(
+				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
+					<ProfileIcon onMainClick={() => setClicked(!clicked)}/>
 					<button className="flex w-full h-full absolute top-full justify-center items-center bg-slate-300 shadow-lg" onClick={() => navigate("/manage")}> Manage </button>
 					<button className="flex w-full top-2/1 h-full absolute justify-center bg-slate-300 items-center shadow-lg rounded-b-4xl" onClick={() => logOut()}> Log Out </button>
 				</ul>
-			);
+			));
 		} else {
 			return (
-				<ProfileIcon state={state} onMainClick={onMainClick} />
-			);
+			OutsideAlerter(
+					<ProfileIcon onMainClick={() => setClicked(!clicked)} />
+			));
 		}
 	}
 }
