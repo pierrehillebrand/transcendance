@@ -29,7 +29,7 @@ function FriendsList() {
 				}
 				else {
 					if (response.status == 401) {
-						if (refresh())
+						if (await refresh())
 							get_friends();
 					}
 				}
@@ -64,7 +64,6 @@ function FriendsList() {
 			</>
 			);
 		}
-		console.log(ids.current);
 		const list  = ids.current.map(id => <Friend key={id} index={id} />);
 				
 		return (
@@ -130,7 +129,6 @@ function FriendsList() {
 						'Authorization': `Bearer ${token}`,
 					},
 				});
-				console.log(res);
 				const response = await fetch (`${BACKEND_URL}/api/send_friend_request/${id.current}/`, {
 					method: 'POST',
 					headers: {
@@ -139,8 +137,8 @@ function FriendsList() {
 					},
 				});
 				if (response.status == 401) {
-					if (refresh())
-						sendRequest(id);
+					if (await refresh())
+						sendRequest();
 					else 
 						logOut();
 				}
@@ -155,8 +153,9 @@ function FriendsList() {
 				method: 'GET',
 				credentials: 'omit',
 			});
-			if (response.ok){
-				const resp_json = await response.json();
+			// if (response.ok){
+			const resp_json = await response.json();
+			if (resp_json.exists){
 				id.current = resp_json.id;
 				sendRequest();
 				console.log(id.current);

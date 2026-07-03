@@ -72,10 +72,15 @@ export default function Profile() {
       }
     })
     .then(response => response.json()) //convert to json
-    .then(data => setUser(data))
+    .then(data => {
+      if (data.exists === false)
+        setUser(null);
+      else
+        setUser(data);
+    })
   }, [username]) //re-exec if username changes (so in case we go from users/luna to users/jack)
 
-  if (!user) return <p>User doesn't exist</p> 
+  if (!user) return <p>User doesn't exist</p>
   // not good if user does not exist at all
   // search in database if user exists
 

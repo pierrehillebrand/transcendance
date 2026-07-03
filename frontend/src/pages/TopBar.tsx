@@ -18,7 +18,7 @@ function Profile({logged, state, OnMainClick}){
 		async function get_me() {
 			let token = localStorage.getItem("access");
 			if (!token) {
-				if (refresh())
+				if (await refresh())
 					get_me();
 			}
 			const response = await fetch(`${BACKEND_URL}/api/users/me/`, {
@@ -34,7 +34,8 @@ function Profile({logged, state, OnMainClick}){
 			}
 			else {
 				if (response.status == 401) {
-					localStorage.clear();
+					if (await refresh())
+						get_me();
 				}
 			}
 		}
@@ -51,7 +52,7 @@ function Profile({logged, state, OnMainClick}){
 			)}
 		else{
 		return (
-				<button className="flex w-1/3 min-w-1/3 hover:bg-slate-400 hover:shadow-lg rounded-full justify-center items-center" onClick={OnMainClick}> 
+				<button className="flex w-full hover:bg-slate-400 hover:shadow-lg rounded-full justify-center items-center" onClick={OnMainClick}> 
 					<img src={icon} className="flex h-full aspect-square rounded-full"/>
 				</button>
 		)}
@@ -61,7 +62,7 @@ function Profile({logged, state, OnMainClick}){
 	if (!logged) {
 		if (state == "profile") {
 			return (
-			<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
+			<ul className="flex flex-col relative w-50 h-full justify-center items-center min-w-9">
 					<button className="flex w-full h-full justify-center items-center bg-slate-400 shadow-lg rounded-t-4xl active:bg-slate-400" onClick={OnMainClick}> Profile </button>
 					<button className="flex w-full h-full absolute top-full justify-center items-center bg-slate-400 shadow-lg active:bg-slate-400" onClick={() => navigate("/login")}> Login </button>
 					<button className="flex w-full top-2/1 h-full absolute justify-center bg-slate-400 items-center shadow-lg rounded-b-4xl active:bg-slate-400" onClick={() => navigate("/register")}> Register </button>
@@ -76,7 +77,7 @@ function Profile({logged, state, OnMainClick}){
 	else {
 		if (state == "profile") {
 			return (
-				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
+				<ul className="flex flex-col relative w-50 h-full justify-center items-center min-w-9">
 					<ProfileIcon state={state} OnMainClick={OnMainClick}/>
 					<button className="flex w-full h-full absolute top-full justify-center items-center bg-slate-400 shadow-lg active:bg-slate-400" onClick={() => navigate("/manage")}> Manage </button>
 					<button className="flex w-full top-2/1 h-full absolute justify-center bg-slate-400 items-center shadow-lg rounded-b-4xl active:bg-slate-400" onClick={() => logOut()}> Log out </button>
@@ -114,9 +115,9 @@ function TopBar( {logged} ) {
 	return (
 		<div className="flex flex-row justify-center bg-slate-200 h-25 w-full box-border border-15 border-slate-200 fixed justify-between rounded-full shadow-lg">
 			<div className="w-1/5 md:pl-10 pl-0 justify-left"> <img className="w-20 h-18" src={logo} /> </div>
-			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30"
+			<button className="!text-5xl w-3/5 font-bold text-center self-center min-w-30 invisible 2xl:visible"
 			style={{ textShadow: '0px 0px 15px rgb(54, 60, 69)' }} onClick={() => navigate("/home")}> Transcendence </button>
-			<div ref={buffer} id="buttons" className="w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
+			<div ref={buffer} id="buttons" className="w-full 2xl:w-1/5 min-w-9 flex flex-row gap-10 justify-end rounded-full">
 				<SearchIcon />
 				{logged  && <MsgIcon />}
 				{logged && <NotificationIcon />}

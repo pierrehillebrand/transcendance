@@ -36,7 +36,7 @@ function Register() {
 		const data = await response.json();
 
 		console.log(data);
-		if (response.ok) {
+		if (data.success) {
 			setFlag(true);
 			setMsgUser("");
 			setMsgMail("");
@@ -48,14 +48,14 @@ function Register() {
 			navigate("/home");
 		}
 		else {
-			if (data.username){
-				setMsgUser(data.username[0]);
+			if (data.errors.username){
+				setMsgUser(data.errors.username[0]);
 			}
-			if (data.email) {
-				setMsgMail(data.email[0]);
+			if (data.errors.email) {
+				setMsgMail(data.errors.email[0]);
 			}
-			if (data.password) {
-				setMsgPass(data.password[0]);
+			if (data.errors.password) {
+				setMsgPass(data.errors.password[0]);
 			}
 		}
 	}
