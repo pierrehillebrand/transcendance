@@ -35,8 +35,10 @@ export default function NotificationIcon() {
     }
 
     return (
+		<>
         <div className="flex justify-center items-center">
-       	 <button style={style} onClick={notificationState}></button>
+       	 <button style={style} className="hover:scale-133" onClick={notificationState}></button>
         </div>
+		</>
     )
 }
