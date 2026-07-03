@@ -29,11 +29,16 @@ class RegisterView(APIView):
 
     def post(self, request):
         ser = RegisterSerializer(data=request.data)
-        ser.is_valid(raise_exception=True)
+        if not ser.is_valid():
+            return Response({
+                'success': False,
+                'errors':ser.errors,
+            })
         user = ser.save()
         refresh = RefreshToken.for_user(user)
         return Response(
             {
+            'success': True,
             'user': UserSerializer(user, context={"request": request}).data,
             'access':str(refresh.access_token),
             'refresh':str(refresh),
@@ -45,10 +50,15 @@ class LoginView(APIView):
     permission_classes = [AllowAny]
     def post(self, request):
         ser = LoginSerializer(data=request.data)
-        ser.is_valid(raise_exception=True)
+        if not ser.is_valid():
+            return Response({
+                'success': False,
+                'errors': ser.errors,
+            })
         user = ser.validated_data['user']
         refresh = RefreshToken.for_user(user)
         return Response({
+            'success': True,
             'access':str(refresh.access_token),
             'refresh':str(refresh),
             'user': UserSerializer(user, context={"request": request}).data,
@@ -84,9 +94,13 @@ class LogoutView(APIView):
 @api_view(('GET',))
 @permission_classes([AllowAny]) #to remove
 def get_profile(request, username):
-    user = User.objects.get(username=username)
+    user = User.objects.filter(username=username).first()
+    if not user:
+        return Response({'exists': False})
     serializer = UserSerializer(user)
-    return Response(serializer.data)
+    data = serializer.data
+    data['exists'] = True
+    return Response(data)
 
 @api_view(('GET',))
 @permission_classes([IsAuthenticated])
