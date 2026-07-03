@@ -13,7 +13,7 @@ function TermsOfService() {
 		logged = true;
     return (
         <div className='flex flex-col w-dvw bg-slate-300'>
-			<TopBar logged />
+			<TopBar logged={logged} />
             <div className="h-auto min-w-sm flex flex-col gap-5 rounded-4xl items-center justify-begin p-25">
                 <h1>Conditions Générales d'Utilisation</h1>
 

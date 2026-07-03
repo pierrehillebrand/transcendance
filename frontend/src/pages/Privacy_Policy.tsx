@@ -8,12 +8,12 @@ import TopBar from './TopBar';
 function Privacy_pol() {
     let navigate = useNavigate();
 	let token = localStorage.getItem("access");
-		let logged = false;
-		if (token != null)
-			logged = true;
+    let logged = false;
+    if (token != null)
+        logged = true;
     return (
         <div className='flex flex-col w-dvw bg-slate-300 bg-slate-200'>
-			<TopBar logged />
+			<TopBar logged={logged} />
             <div className="min-w-sm flex p-25 flex-col gap-5 rounded-4xl items-center">
                 <h1>Politique de confidentialité</h1>
 
