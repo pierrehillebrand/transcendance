@@ -52,10 +52,9 @@ export default function SearchIcon() {
 			method: 'GET',
 			credentials: 'omit',
 		});
-		if (response.ok)
-		{
+		const data = await response.json();
+		if (data.exists)
 			navigate(`/users/${buffer.current}`);
-		}
 		else {
 			setMsg("user does not exist");
 		}
