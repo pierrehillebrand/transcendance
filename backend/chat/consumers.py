@@ -26,7 +26,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
         self.room_group_name = f"chat_{self.room_name}"
         allowed_users = [u for u in self.room_name.split("--") if u]
-        if len(allowed_users) != 2 or allowed_users[0] == allowed_users[1] or self.username not in allowed_users:
+        if len(allowed_users) != 2 or allowed_users[0] == allowed_users[1] or self.user.username not in allowed_users:
             await self.close(code=4000)
             return
         other_user = next((u for u in allowed_users if u != self.user.username), None)
