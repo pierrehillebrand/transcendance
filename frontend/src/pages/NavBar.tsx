@@ -5,7 +5,7 @@ function NavBar({state, setState}) {
 	let navigate = useNavigate();
 	return (
 		<>
-			<div className="flex flex-col h-full border-t-50 w-1/10 border-slate-300 bg-slate-200 pt-20 gap-10 shadow-md">
+			<div className="flex flex-col h-full border-t-50 w-1/10 min-w-20 border-slate-300 bg-slate-200 pt-20 gap-10 shadow-md">
 				<button className="
 					flex h-20 w-full rounded-full justify-center items-center
 					text-slate-700
@@ -19,7 +19,7 @@ function NavBar({state, setState}) {
 					text-slate-700
 					transition-all duration-300
 					hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800
-					active:scale-80" onClick={() => navigate("/Chatroom")}>
+					active:scale-80" onClick={() => navigate("/chatsList")}>
 					Chat
 				</button>
 				<button className="
