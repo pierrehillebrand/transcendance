@@ -110,7 +110,7 @@ export default function ChatsList() {
 	<div className="w-dvw h-dvh bg-gray-600 flex items-center justify-center">
         <div className="flex flex-col bg-slate-300 h-240 w-200 gap-5 justify-around rounded-4xl items-center">
         <FriendsList_witout_add />
-			<button className="flex relative bg-slate-400 w-40 h-10 rounded-full active:bg-slate-500 justify-center items-center" onClick={() => navigate("/home")}> Back To main page </button>
+			<button className="flex relative bg-slate-400 w-40 h-10 rounded-full active:bg-slate-500 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
         </div>
 	</div>
 	</>
