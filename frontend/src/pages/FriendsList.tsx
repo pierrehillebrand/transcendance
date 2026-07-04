@@ -42,11 +42,13 @@ function FriendsList() {
 			const [ avatar, setAvatar ] = useState("");
 			const [ display, setDisplay ] = useState("");
 			const [ username, setUsername ] = useState("");
+			const [ isOnline, setIsOnline ] = useState(false);
 			useEffect(() => {
 				if (data.current && data.current.length > index) {
 					setAvatar(data.current[index].avatar);
 					setDisplay(data.current[index].display_name);
 					setUsername(data.current[index].username);
+					setIsOnline(data.current[index].is_online);
 				}
 			}, [data]);
 			return (
@@ -56,6 +58,7 @@ function FriendsList() {
 						<div className="flex flex-row justify-center gap-5 items-center">
 							<p> {display} </p>
 							<img src={avatar} className="h-12 aspect-square rounded-full"/>
+							<span className={isOnline ? "text-green-500" : "text-gray-400"}>●</span>
 						</div> :
 						<img src={avatar} className="h-12 aspect-square rounded-full"/>
 					}	

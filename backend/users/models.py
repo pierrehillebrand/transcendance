@@ -11,7 +11,7 @@ class User(AbstractUser):
     display_name = models.CharField(max_length=50, blank=True)
     bio = models.TextField(max_length=200, blank=True)
     avatar = models.ImageField(upload_to='images_avatar/', null=True, blank=True)
-    #last_activity = models.DateTimeField(null=True, blank=True)
+    is_online = models.BooleanField(default=False)
     friends = models.ManyToManyField("self", blank=True, symmetrical=True)
     blocked_users = models.ManyToManyField("self", blank=True, symmetrical=False, related_name='+')
     blocked_by = models.ManyToManyField("self", blank=True, symmetrical=False, related_name='+')

@@ -23,4 +23,5 @@ urlpatterns = [
     path('friend_requests/', get_friend_requests),
     path('friend_request_status/<int:userID>/', get_friend_request_status),
     path('blocked_status/<int:userID>/', get_blocked_status),
+    
 ]

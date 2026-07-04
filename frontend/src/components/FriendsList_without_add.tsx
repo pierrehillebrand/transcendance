@@ -43,11 +43,13 @@ function FriendsList_without_add() {
 			const [ avatar, setAvatar ] = useState("");
 			const [ display, setDisplay ] = useState("");
 			const [ username, setUsername ] = useState("");
+			const [ isOnline, setIsOnline ] = useState(false);
 			useEffect(() => {
 				if (data.current && data.current.length > index) {
 					setAvatar(data.current[index].avatar);
 					setDisplay(data.current[index].display_name);
 					setUsername(data.current[index].username);
+					setIsOnline(data.current[index].is_online);
 				}
 			}, [data]);
 
@@ -80,6 +82,7 @@ function FriendsList_without_add() {
 				<div className="flex h-12 my-2 bg-slate-200 justify-between p-9 items-center rounded-full" >
                     <div className="flex flex-row justify-center gap-5 items-center">
                         <p> {display} </p>
+						<span className={isOnline ? "text-green-500" : "text-gray-400"}>●</span>
                         <img src={avatar} className="h-12 aspect-square rounded-full"/>
                     </div>
                 <button
