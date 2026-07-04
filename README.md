@@ -256,3 +256,4 @@ All code was reviewed, understood, and adapted by the team. AI was used to help 
 - Google OAuth only works when accessing the app via `localhost` (Google rejects private IP redirect URIs).
 - The SSL certificate is self-signed, triggering a browser warning.
 
+- The project has been created in dev mode settings and not production, wih full knowledge of the fact that the site purpose was not to be distributed and used by real clients.
