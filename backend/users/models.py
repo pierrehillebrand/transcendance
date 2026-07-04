@@ -1,6 +1,6 @@
+import uuid
 from django.db import models
 from django.contrib.auth.models import AbstractUser
-import uuid
 from django.utils import timezone
 from django.core.validators import RegexValidator
 
@@ -13,8 +13,8 @@ class User(AbstractUser):
     avatar = models.ImageField(upload_to='images_avatar/', null=True, blank=True)
     #last_activity = models.DateTimeField(null=True, blank=True)
     friends = models.ManyToManyField("self", blank=True, symmetrical=True)
-    blocked_users = models.ManyToManyField("self", blank=True)
-    blocked_by = models.ManyToManyField("self", blank=True)
+    blocked_users = models.ManyToManyField("self", blank=True, symmetrical=False, related_name='+')
+    blocked_by = models.ManyToManyField("self", blank=True, symmetrical=False, related_name='+')
 
     REQUIRED_FIELDS = ["email"]
     @property
