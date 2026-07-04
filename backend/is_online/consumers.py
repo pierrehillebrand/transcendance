@@ -24,10 +24,9 @@ class PresenceConsumer(AsyncWebsocketConsumer):
             await self.close()
             return
         self.user.is_online = True
-        await self.user.asave()
+        await User.objects.filter(id=self.user.id).aupdate(is_online=True)
         await self.accept()
 
     async def disconnect(self, close_code):
         if hasattr(self, 'user'):
-            self.user.is_online = False
-            await self.user.asave()
+            await User.objects.filter(id=self.user.id).aupdate(is_online=False)
