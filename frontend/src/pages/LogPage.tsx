@@ -51,7 +51,8 @@ function LogForms() {
 	useEffect(() => {
 		const token = localStorage.getItem('access');
 		if (token) {
-			navigate('/home', { replace: true });
+			navigate('/home');
+			return;
 		}
 	}, [navigate]);
 

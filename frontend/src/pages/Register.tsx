@@ -18,7 +18,8 @@ function Register() {
 	useEffect(() => {
 		const token = localStorage.getItem('access');
 		if (token) {
-			navigate('/home', { replace: true });
+			navigate('/home');
+			return;
 		}
 	}, [navigate]);
 //add the 3 setMsg to reinitialize at the beginning to fix case where user write unvalid username and unvalid password size, gets 2 errors, fixes one and retry and now gets onluy one

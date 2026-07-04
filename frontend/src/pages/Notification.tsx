@@ -10,7 +10,18 @@ export default function Notification() {
     const [fq, setFq] = useState<any[] | null>(null)
     const [actions, setActions] = useState<{[key: number]: string}>({});
 
+	useEffect(() => {
+		const token = localStorage.getItem('access');
+		if (!token) {
+			navigate('/login');
+            return;
+		}
+	}, [navigate]);
+
     useEffect(() => {
+        const token = localStorage.getItem('access');
+        if (!token)
+            return;
         async function fetchRequests() {
             const res = await fetch(`${BACKEND_URL}/api/friend_requests/`, {
             headers: {
