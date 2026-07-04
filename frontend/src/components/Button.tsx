@@ -6,7 +6,12 @@ export default function FriendRequest({receiver_id, isBlocked}: {receiver_id: nu
     const navigate = useNavigate();
     const [sent, setSent] = useState(false);
     const [isFriend, setIsFriend] = useState(false);
-
+    const token = localStorage.getItem('access');
+    
+    if (!token) {
+        navigate('/login');
+        return;
+    }
     useEffect(() => {
         async function fetchRequests() {
             const res = await fetch(`${BACKEND_URL}/api/friend_request_status/${receiver_id}`, {

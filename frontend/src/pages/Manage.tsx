@@ -56,7 +56,7 @@ function ManagePage() {
 			headers: {'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json',},
 			body: JSON.stringify({ [field]: value}),
 		});
-		if (response.ok){
+		if (response.ok) {
 			if (field === 'bio') setBio(value);
 			if (field === 'display_name') setDisplay(value);
 		}

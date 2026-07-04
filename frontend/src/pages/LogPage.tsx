@@ -19,7 +19,11 @@ function GoogleLoginButton() {
   };
   
   return (
-  	<button className="flex justify-center items-center bg-amber-200 shadow-lg rounded-full" onClick={handleLogin}>Login with Google</button>
+  	<button className="flex w-full justify-center items-center rounded-full shadow-md bg-slate-400
+			transition-all
+			hover:scale-95 hover:bg-slate-500
+			active:bg-slate-600" 
+			onClick={handleLogin}>Login with Google</button>
 	);
 }
 
@@ -34,12 +38,22 @@ function Login42Button() {
     window.location.href = authUrl.toString();
   };
   
-  return <button className="flex justify-center items-center bg-amber-200 shadow-lg rounded-full" onClick={handleLogin}>Login with 42</button>;
+  return <button className="flex w-full justify-center items-center rounded-full shadow-md bg-slate-400
+				transition-all
+				hover:scale-95 hover:bg-slate-500
+				active:bg-slate-600" 
+				onClick={handleLogin}>Login with 42</button>;
 }
 
 function LogForms() {
+
 	let navigate = useNavigate();
-	let flag = false;
+	useEffect(() => {
+		const token = localStorage.getItem('access');
+		if (token) {
+			navigate('/home', { replace: true });
+		}
+	}, [navigate]);
 
 	async function handleLogin(){
 		setMsg('');
@@ -100,7 +114,7 @@ function LogForms() {
 		if (!passFlag) {
 			return (
 				<>
-					<button className="bg-gray-400 w-3/20 h-full" onClick={() => setPassFlag(!passFlag)}>
+					<button className="bg-slate-400 w-3/20 h-full rounded" onClick={() => setPassFlag(!passFlag)}>
 						<img src={show}/>
 					</button>
 				</>
@@ -109,7 +123,7 @@ function LogForms() {
 		else {
 			return (
 				<>
-					<button className="bg-gray-400 w-3/20 h-full" onClick={() => setPassFlag(!passFlag)}>
+					<button className="bg-slate-400 w-3/20 h-full rounded" onClick={() => setPassFlag(!passFlag)}>
 						<img src={hide}/>
 					</button>
 				</>
@@ -121,11 +135,11 @@ function LogForms() {
 	<>
 	<div className="flex flex-col gap-3 items-center">
 		<label className="flex flex-col items-center">
-			username : <input className="bg-white border outline-black w-50" onChange={e => setUsername(e.target.value)}/>
+			Username: <input className="bg-white border outline-black w-50" onChange={e => setUsername(e.target.value)}/>
 			<p className="text-red-800"> {msgUser} </p>
 		</label>
 		<label className="flex flex-col items-center">
-			password : 
+			Password: 
 			<div className = "flex flex-row items-center w-50 h-full">
 				<input type={passFlag ? "password" : ""} className="bg-white border outline-black w-17/20" onChange={e => setPassword(e.target.value)}/>
 				<PassButton />
@@ -133,7 +147,11 @@ function LogForms() {
 			<p className="text-red-800"> {msgPass} </p>
 		</label>
 		<p className="text-red-800"> {msg} </p>
-	<button className="h-10 w-full bg-amber-400 rounded-full active:bg-amber-600" onClick={handleLogin}> Login </button>
+	<button className="h-10 w-40 rounded-full shadow-md bg-slate-400
+			transition-all
+			hover:scale-95 hover:bg-slate-500
+			active:bg-slate-600"
+			onClick={handleLogin}> Login </button>
 	</div>
 	</>
 	)
@@ -193,10 +211,14 @@ function LogPage() {
   }
   
   return (
-  <div className="w-dvw bg-gray-600 h-dvh flex items-center justify-center">
-    <div className="h-120 min-w-sm flex flex-col gap-5 justify-around rounded-4xl items-center bg-purple-200">
+  <div className="w-dvw h-dvh flex items-center justify-center bg-slate-300">
+    <div className="h-120 min-w-sm flex flex-col gap-5 justify-around rounded-4xl items-center shadow-md bg-slate-200">
 		<LogForms />
-		<button className="flex relative bg-amber-400 w-40 h-10 rounded-full active:bg-amber-600 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
+		<button className="h-10 w-40 rounded-full shadow-md bg-slate-400
+				transition-all
+				hover:scale-95 hover:bg-slate-500
+				active:bg-slate-600"
+				onClick={() => navigate("/home")}> Back to main page </button>
 		<div className="flex flex-row justify-around gap-4">
     		<GoogleLoginButton />
 			<Login42Button />
