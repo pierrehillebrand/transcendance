@@ -51,8 +51,8 @@ export default function Notification() {
 
     return (
 	<>
-	<div className="w-dvw h-dvh bg-gray-600 flex items-center justify-center">
-        <div className="flex flex-col bg-slate-300 h-240 w-200 gap-5 justify-around rounded-4xl items-center">
+	<div className="w-dvw h-dvh flex items-center justify-center bg-slate-300">
+        <div className="flex flex-col h-240 w-200 gap-5 justify-around rounded-4xl items-center shadow-md bg-slate-200">
             {fq && fq.length > 0 ? (fq.map(request => (
                 <div key={request.id}>
                     <p>You have a friend request from {request.from_username}</p>
@@ -80,7 +80,11 @@ export default function Notification() {
             ))) : (
             <p>No friend requests</p>
             )}
-			<button className="flex relative bg-slate-400 w-40 h-10 rounded-full active:bg-slate-500 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
+			<button className="flex relative w-40 h-10 rounded-full justify-center items-center shadow-md bg-slate-400
+                    transition-all
+                    hover:scale-95 hover:bg-slate-500
+                    active:bg-slate-600"
+                    onClick={() => navigate("/home")}> Back to main page </button>
         </div>
 	</div>
 	</>
