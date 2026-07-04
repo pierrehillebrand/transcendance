@@ -123,12 +123,13 @@ function FriendsList() {
 					logOut();
 					return ;
 				}
-				const res = await fetch (`${BACKEND_URL}/api/friend_request_status/${id.current}`, {
-					headers: {
-						'Accept': 'application/json',
-						'Authorization': `Bearer ${token}`,
-					},
-				});
+				for (let i = 0; i < data.current.length; i++)
+				{
+					if (id.current == data.current[i].id){
+						setMsg("user is already friend");
+						return ;
+					}
+				}
 				const response = await fetch (`${BACKEND_URL}/api/send_friend_request/${id.current}/`, {
 					method: 'POST',
 					headers: {
@@ -158,7 +159,6 @@ function FriendsList() {
 			if (resp_json.exists){
 				id.current = resp_json.id;
 				sendRequest();
-				console.log(id.current);
 			}
 			else {
 				setMsg("user does not exist");
