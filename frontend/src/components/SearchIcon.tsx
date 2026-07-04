@@ -54,7 +54,13 @@ export default function SearchIcon() {
 		});
 		const data = await response.json();
 		if (data.exists)
-			navigate(`/users/${buffer.current}`);
+        {
+            const is_himself = localStorage.getItem('username')
+            if (buffer.current === is_himself)
+                navigate("/manage")
+            else
+			    navigate(`/users/${buffer.current}`);
+        }
 		else {
 			setMsg("user does not exist");
 		}
