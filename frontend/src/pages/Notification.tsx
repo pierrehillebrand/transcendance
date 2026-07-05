@@ -52,7 +52,7 @@ export default function Notification() {
     return (
 	<>
 	<div className="w-dvw h-dvh flex items-center justify-center bg-slate-300">
-        <div className="flex flex-col h-240 w-200 gap-5 justify-around rounded-4xl items-center shadow-md bg-slate-200">
+        <div className="flex flex-col h-240 w-200 gap-5 justify-around rounded-4xl overflow-scroll items-center shadow-md bg-slate-200">
             {fq && fq.length > 0 ? (fq.map(request => (
                 <div key={request.id}>
                     <p>You have a friend request from {request.from_username}</p>

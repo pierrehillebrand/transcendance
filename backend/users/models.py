@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.core.validators import RegexValidator
 
 class User(AbstractUser):
-    username = models.CharField(max_length=150, unique=True, validators=[RegexValidator(regex=r'^[a-zA-Z0-9]+$', message="Please enter username with only letters and digits")])
+    username = models.CharField(max_length=15, unique=True, validators=[RegexValidator(regex=r'^[a-zA-Z0-9]+$', message="Please enter username with only letters and digits")])
     email = models.EmailField(unique=True)
     email_verified = models.BooleanField(default=False)
     display_name = models.CharField(max_length=50, blank=True)

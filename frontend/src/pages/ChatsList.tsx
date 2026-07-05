@@ -5,7 +5,7 @@ import FriendRequest from '../components/Button.tsx'
 import Header from '../components/Header.tsx'
 import type { Route } from "./+types/users"
 import { BACKEND_URL } from "../config";
-import FriendsList_witout_add from "../components/FriendsList_without_add.tsx"
+import FriendsList_without_add from "../components/FriendsList_without_add.tsx"
 import TopBar from './TopBar.tsx'
 
 type User = {
@@ -109,7 +109,7 @@ export default function ChatsList() {
 	<>
 	<div className="w-dvw h-dvh flex items-center justify-center bg-slate-300">
         <div className="flex flex-col h-240 w-200 gap-5 justify-around rounded-4xl items-center shadow-md bg-slate-200">
-        <FriendsList_witout_add />
+        <FriendsList_without_add />
 			<button className="flex relative bg-slate-400 w-40 h-10 rounded-full justify-center items-center shadow-md bg-slate-400
               transition-all
               hover:scale-95 hover:bg-slate-500
