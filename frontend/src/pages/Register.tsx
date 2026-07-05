@@ -6,7 +6,6 @@ import { BACKEND_URL } from '../config';
 
 function Register() {
 	let navigate = useNavigate();
-	
 	const [ flag, setFlag ] = useState(false);
 	const [ username, setUsername ] = useState('');
 	const [ mail, setMail ] = useState('');
@@ -16,6 +15,13 @@ function Register() {
 	const [ msgMail, setMsgMail ] = useState('');
 	const [ passFlag, setPassFlag ] = useState(true);
 
+	useEffect(() => {
+		const token = localStorage.getItem('access');
+		if (token) {
+			navigate('/home');
+			return;
+		}
+	}, [navigate]);
 //add the 3 setMsg to reinitialize at the beginning to fix case where user write unvalid username and unvalid password size, gets 2 errors, fixes one and retry and now gets onluy one
 	async function handleReg(){
 		setMsgUser('');
@@ -34,7 +40,6 @@ function Register() {
 		});
 
 		const data = await response.json();
-
 		console.log(data);
 		if (data.success) {
 			setFlag(true);
@@ -78,8 +83,16 @@ function Register() {
 			return (
 			<>
 				<div className="flex flex-col w-full justify-center items-center gap-5">	
-					<button className="flex relative w-40 h-10 bg-amber-400 rounded-full active:bg-amber-600 justify-center items-center" onClick={handleReg}> Register </button>
-					<button className="flex relative bg-amber-400 w-40 h-10 rounded-full active:bg-amber-600 justify-center items-center" onClick={() => navigate("/home")}> Back to main page </button>
+					<button className="h-10 w-40 rounded-full shadow-md bg-slate-400
+                         transition-all
+                         hover:scale-95 hover:bg-slate-500
+                         active:bg-slate-600"
+						 onClick={handleReg}> Register </button>
+					<button className="h-10 w-40 rounded-full shadow-md bg-slate-400
+                         transition-all
+                         hover:scale-95 hover:bg-slate-500
+                         active:bg-slate-600" 
+						onClick={() => navigate("/home")}> Back to main page </button>
 				</div>
 			</> );
 		}
@@ -99,7 +112,7 @@ function Register() {
 			if (!passFlag){
 				return (
 					<>
-						<button className="bg-gray-400 w-3/20 h-full"  onClick={() => setPassFlag(!passFlag)}>
+						<button className="bg-slate-400 w-3/20 h-full rounded"  onClick={() => setPassFlag(!passFlag)}>
 							<img src={show}/>
 						</button>
 					</>
@@ -108,7 +121,7 @@ function Register() {
 			else {
 				return (
 					<>
-						<button className="bg-gray-400 w-3/20 h-full"  onClick={() => setPassFlag(!passFlag)}>
+						<button className="bg-slate-400 w-3/20 h-full rounded"  onClick={() => setPassFlag(!passFlag)}>
 							<img src={hide}/>
 						</button>
 					</>
@@ -118,19 +131,19 @@ function Register() {
 
 	return (
 	<>
-	<div className="w-dvw bg-gray-600 h-dvh flex items-center justify-center">
-		<div className="h-120 min-w-sm flex flex-col gap-5 rounded-4xl items-center justify-around p-5 bg-purple-200">
+	<div className="flex w-dvw h-dvh items-center justify-center bg-slate-300">
+		<div className="h-120 min-w-sm flex flex-col gap-5 rounded-4xl items-center justify-around p-5 shadow-md bg-slate-200">
 			<div className="flex flex-col gap-3 items-center">
 				<label className="flex flex-col items-center">
-					username : <input className="bg-white border outline-black w-50" onChange={e => setUsername(e.target.value)}/>
+					Username: <input className="bg-white border outline-black w-50" onChange={e => setUsername(e.target.value)}/>
 					<p className="text-red-800"> {msgUser} </p>
 				</label>
 				<label className="flex flex-col items-center">
-					email : <input className="bg-white border outline-black w-50" onChange={e => setMail(e.target.value)}/>
+					Email: <input className="bg-white border outline-black w-50" onChange={e => setMail(e.target.value)}/>
 					<p className="text-red-800"> {msgMail} </p>
 				</label>
 				<label className="flex flex-col items-center">
-					password : 
+					Password: 
 					<div className="flex flex-row items-center w-50 h-full">
 							<input type={passFlag && "password"} className="bg-white border w-17/20 outline-black" onChange={e => setPassword(e.target.value)} />
 							<PassButton />

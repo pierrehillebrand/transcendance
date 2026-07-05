@@ -19,7 +19,7 @@ function NavBar({state, setState}) {
 					text-slate-700
 					transition-all duration-300
 					hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800
-					active:scale-80" onClick={() => navigate("/Chatroom")}>
+					active:scale-80" onClick={() => navigate("/messages")}>
 					Chat
 				</button>
 				<button className="
