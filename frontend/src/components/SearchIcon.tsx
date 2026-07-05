@@ -89,7 +89,9 @@ export default function SearchIcon() {
 
     function SearchButton({handleClick}) {
         return (
-			<button onClick={handleClick} className="rounded-full w-6 h-6" >
+			<button onClick={handleClick} className="rounded-full w-6 h-6 items-center justify-center
+			transition-all duration-100
+			hover:scale-90" >
 				<img src={searchIcon} />
 			</button>
         );
@@ -103,4 +105,4 @@ export default function SearchIcon() {
 		</div>
 		</>
     );
-}
+ }
