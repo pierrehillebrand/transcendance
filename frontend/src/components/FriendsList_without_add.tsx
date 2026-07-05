@@ -71,6 +71,13 @@ function FriendsList_without_add() {
 		loadFriend();
 		}, [data]);
 
+	// useEffect(() =>{
+	// if (avatar){
+	// 	const img = new Image();
+	// 	img.src = avatar;
+	// }
+	// }, [avatar]);
+
         function startChat(){
             const token = localStorage.getItem("access");
             if (!token) {
