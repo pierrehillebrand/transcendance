@@ -229,11 +229,22 @@ def get_friend_request_status(request, userID):
     sent = Friend_Request.objects.filter(from_user=request.user, to_user=to_user).exists()
     return Response({'sent': sent, 'is_friend': is_friend})
 
+# @api_view(['GET'])
+# @permission_classes([IsAuthenticated])
+# def get_blocked_status(request, userID):
+#     to_user = get_object_or_404(User, id=userID)
+#     is_blocked = request.user.blocked_users.filter(id=userID).exists()
+#     sent = Block_User.objects.filter(from_user=request.user, to_user=to_user).exists()
+#     return Response({'sent': sent, 'is_blocked': is_blocked})
+
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_blocked_status(request, userID):
     to_user = get_object_or_404(User, id=userID)
-    is_blocked = request.user.blocked_users.filter(id=userID).exists()
+    is_blocked = (
+        request.user.blocked_users.filter(id=userID).exists() or
+        request.user.blocked_by.filter(id=userID).exists()
+    )
     sent = Block_User.objects.filter(from_user=request.user, to_user=to_user).exists()
     return Response({'sent': sent, 'is_blocked': is_blocked})
 
