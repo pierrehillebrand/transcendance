@@ -143,7 +143,6 @@ export default function ChatRoom() {
     socketRef.current.send(JSON.stringify({typing: false}));
     socketRef.current.send(JSON.stringify({message: invitemsg }));
     setReadBy(null);
-    navigate(`gameRoom/${roomName}/`);
     setTimeout(() => navigate(`/gameRoom/${roomName}/`), 150);
   }
   
@@ -195,7 +194,7 @@ export default function ChatRoom() {
                       {inviteMatch ? (
                         <>
                           {m.text.split(inviteMatch[1])[0]}
-                          <button className="underline font-semibold hover:text-slate-200"
+                          <button className="underline font-semibold hover:text-slate-700"
                                   onClick={() => navigate(inviteMatch[1])}>
                             Join game
                           </button>
