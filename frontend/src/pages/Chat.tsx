@@ -194,8 +194,15 @@ export default function ChatRoom() {
                       {inviteMatch ? (
                         <>
                           {m.text.split(inviteMatch[1])[0]}
-                          <button className="underline font-semibold hover:text-slate-700"
-                                  onClick={() => navigate(inviteMatch[1])}>
+                          <button className="underline font-semibold hover:text-slate-200"
+                            onClick={() => {
+                              if (socketRef.current?.readyState === WebSocket.OPEN && selfusername) {
+                                socketRef.current.send(JSON.stringify({
+                                  message: `${selfusername} has joined your game!`
+                                }));
+                              }
+                              setTimeout(() => navigate(inviteMatch[1]), 150);
+                            }}>
                             Join game
                           </button>
                         </>
