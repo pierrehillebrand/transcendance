@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router';
+import TopBar from '../pages/TopBar.tsx'
 
 export default function ChatRoom() {
   let navigate = useNavigate();
@@ -15,13 +16,16 @@ export default function ChatRoom() {
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const socketRef = useRef<WebSocket | null>(null);
-
+  let token = localStorage.getItem("access");
+	let logged = false;
+	if (token != null)
+		logged = true;
 
   useEffect(() => {
     const token = localStorage.getItem('access');
     const allowedusers = roomName?.split("--").filter(Boolean);
     if (!allowedusers?.includes(selfusername ?? "")) {
-      navigate("/home"); //or error unauthorized page
+      navigate("/home");
       return;
     }
     const isValidRoom = allowedusers?.length === 2 && 
@@ -112,39 +116,44 @@ export default function ChatRoom() {
 
   const typingUser = isTyping?.split(" ")[0]
   return (
-    <div className="flex flex-col items-center justify-center h-screen">
-        <div className="flex flex-col gap-2 w-1/2">
-        <button className="self-start" onClick ={() => navigate(`/users/${otherusername}`)}>{otherusername}</button>
-        <div ref={logRef} className="border rounded p-2 h-96 overflow-y-auto flex flex-col gap-1">
-        {messages.map((m, i) => {
-          const isLast = i === messages.length - 1;
-          const isSelf = m.user === selfusername;
-          return (
-            <div key={i} className={`flex flex-col ${isSelf ? 'items-end' : 'items-start'}`}>
-              <span className={`px-3 py-1 rounded-lg max-w-[70%] break-words ${
-                isSelf ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'}`}>
-                {m.text}
-              </span>
-              {isSelf && isLast && (
-                <span className="text-xs text-gray-400 mt-0.5">{readBy === otherusername ? 'Seen' : 'Delivered'}</span>
-              )}
+    <div className="flex-box"><TopBar logged={logged}/>
+      <div className="flex flex-col h-dvh w-dvw bg-slate-300 items-center justify-center">
+          <div className="flex flex-col gap-2 w-1/2">
+            <button className="self-start font-bold text-slate-800 transition-all hover:scale-110 hover:text-slate-200"
+                    style={{ textShadow: '0px 0px 15px rgb(79, 79, 79)' }} 
+                    onClick ={() => navigate(`/users/${otherusername}`)}>{otherusername}
+            </button>
+            <div ref={logRef} className="border rounded border-slate-500 shadow-lg p-2 h-96 overflow-y-auto flex flex-col gap-1 bg-slate-100">
+                {messages.map((m, i) => {
+                const isLast = i === messages.length - 1;
+                const isSelf = m.user === selfusername;
+                return (
+                  <div key={i} className={`flex flex-col ${isSelf ? 'items-end' : 'items-start'}`}>
+                    <span className={`px-3 py-1 rounded-lg max-w-[70%] break-words 
+                          ${isSelf ? 'bg-slate-500 text-white' : 'bg-gray-200 text-black'}`}>
+                          {m.text}
+                    </span>
+                    {isSelf && isLast && (<span className="text-xs text-gray-400 mt-0.5">
+                                          {readBy === otherusername ? 'Seen' : 'Delivered'}</span>)
+                    }
+                  </div>
+                );
+                })}
             </div>
-          );
-        })}
-        </div>
-        <p className="text-gray-500 text-sm h-5">{selfusername != typingUser ? isTyping : ''}</p>
-        <div className="flex flex-row gap-2 mt-5"> 
-          {!isBlocked ?
-          (<input 
-            ref={inputRef} 
-            type="text" 
-            className="flex flex-row border rounded p-2 w-4/4"
-            onKeyUp={(e) => { if (e.key === 'Enter') handleSubmit(); }}/>)
-            : 
-            (<div className="flex flex-row border rounded p-2 w-4/4 bg-slate-200 text-slate-600">Can't message this user</div>)}
-          {!isBlocked ? (<button onClick={handleSubmit} className="flex-row self-end border rounded p-2">Send</button>) 
-          : ""}
-        </div>
+            <p className="text-gray-500 text-sm h-5">{selfusername != typingUser ? isTyping : ''}</p>
+            <div className="flex flex-row gap-2 mt-5"> 
+              {!isBlocked ?
+              (<input 
+                ref={inputRef} 
+                type="text" 
+                className="flex flex-row border rounded border-slate-500 shadow-lg bg-slate-200 p-2 w-4/4"
+                onKeyUp={(e) => { if (e.key === 'Enter') handleSubmit(); }}/>)
+                : 
+              (<div className="flex flex-row border rounded p-2 w-4/4 bg-slate-200 text-slate-600">Can't message this user</div>)}
+              {!isBlocked ? (<button onClick={handleSubmit} className="flex-row self-end p-2 shadow-lg border rounded border-slate-500 bg-slate-200 transition-all hover:bg-slate-500 hover:scale-95 hover:text-slate-100">Send</button>) 
+              : ""}
+            </div>
+          </div>
       </div>
     </div>
   );

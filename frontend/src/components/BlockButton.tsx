@@ -2,9 +2,9 @@ import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from '../config';
 import { useState, useEffect } from "react";
 
-export default function BlockUser({receiver_id}: {receiver_id: number}) {
+export default function BlockUser({receiver_id, isBlocked, setIsBlocked}: 
+    {receiver_id: number, isBlocked: boolean, setIsBlocked: (isBlocked: boolean) => void}) {
     const navigate = useNavigate();
-    const [isBlocked, setIsBlocked] = useState(false);
 
     useEffect(() => {
         async function fetchRequests() {
@@ -48,8 +48,11 @@ export default function BlockUser({receiver_id}: {receiver_id: number}) {
     return (
         <button
             onClick={sendBlockRequest}
-            className="align:center p-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg shadow"
-        >
+            className="align:center p-4 rounded-full shadow-md bg-slate-400
+            transition-all
+            hover:scale-95 hover:bg-blue-500 hover:bg-slate-500
+            active:bg-slate-600"
+            onClick={sendBlockRequest}>
             {isBlocked ? "Unblock" : "Block"}
         </button>
     );

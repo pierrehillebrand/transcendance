@@ -44,6 +44,7 @@ function App() {
 			<Route path="/register" element={<Register />} />
 			<Route path="/privacy_policy" element={<Privacy_pol />} />
 			<Route path="/TermsOfService" element={<TermsOfService />} />
+			<Route path="/chatroom" element={<Navigate to="/messages" replace />} />
 			<Route path="/chatroom/:roomName" element={<Chatroom />} />
 			<Route path="/manage" element={<ManagePage />} />
 			<Route path="/users/:username" element={<Profile />} />
@@ -53,7 +54,7 @@ function App() {
 			<Route path="/game" element={<Select />} />
 			<Route path="/soloGame" element={<Game />} />
 			<Route path="/gameRoom/:roomName" element={<GameRoom />} />
-			<Route path="/chatsList" element={<ChatsList />} />
+			<Route path="/messages" element={<ChatsList />} />
 		</Routes>
     </BrowserRouter>
   );
