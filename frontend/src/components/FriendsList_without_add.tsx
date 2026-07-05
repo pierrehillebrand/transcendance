@@ -43,13 +43,33 @@ function FriendsList_without_add() {
 			const [ avatar, setAvatar ] = useState("");
 			const [ display, setDisplay ] = useState("");
 			const [ username, setUsername ] = useState("");
+			const [ isOnline, setIsOnline ] = useState(false);
+			const [ LastMessage, setLastMessage ] = useState("");
 			useEffect(() => {
+				async function loadFriend(){
 				if (data.current && data.current.length > index) {
+
 					setAvatar(data.current[index].avatar);
 					setDisplay(data.current[index].display_name);
 					setUsername(data.current[index].username);
+					setIsOnline(data.current[index].is_online);
+					const selfusername = localStorage.getItem("username");
+					const friendUsername = data.current[index].username;
+					let token = localStorage.getItem("access");
+           			const chatname = [selfusername, friendUsername].sort().join("--");
+					const res = await fetch (`${BACKEND_URL}/api/last_message/${chatname}/`, {
+					method: 'GET',
+					credentials: 'omit',
+					headers: {'Authorization': `Bearer ${token}`},
+				});
+				if (res.ok){
+					const resp = await res.json();
+					setLastMessage(resp.message);
 				}
-			}, [data]);
+			}
+		}
+		loadFriend();
+		}, [data]);
 
         function startChat(){
             const token = localStorage.getItem("access");
@@ -80,7 +100,9 @@ function FriendsList_without_add() {
 				<div className="flex h-12 my-2 bg-slate-200 justify-between p-9 items-center rounded-full" >
                     <div className="flex flex-row justify-center gap-5 items-center">
                         <p> {display} </p>
+						<span className={isOnline ? "text-green-500" : "text-gray-400"}>●</span>
                         <img src={avatar} className="h-12 aspect-square rounded-full"/>
+						<p className="text-sm text-gray-500 truncate">{LastMessage}</p>
                     </div>
                 <button
                     className="h-10 px-4 bg-amber-400 rounded-full active:bg-amber-600"

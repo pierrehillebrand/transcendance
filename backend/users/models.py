@@ -5,13 +5,13 @@ from django.utils import timezone
 from django.core.validators import RegexValidator
 
 class User(AbstractUser):
-    username = models.CharField(max_length=150, unique=True, validators=[RegexValidator(regex=r'^[a-zA-Z0-9]+$', message="Please enter username with only letters and digits")])
+    username = models.CharField(max_length=15, unique=True, validators=[RegexValidator(regex=r'^[a-zA-Z0-9]+$', message="Please enter username with only letters and digits")])
     email = models.EmailField(unique=True)
     email_verified = models.BooleanField(default=False)
     display_name = models.CharField(max_length=50, blank=True)
     bio = models.TextField(max_length=200, blank=True)
     avatar = models.ImageField(upload_to='images_avatar/', null=True, blank=True)
-    #last_activity = models.DateTimeField(null=True, blank=True)
+    is_online = models.BooleanField(default=False)
     friends = models.ManyToManyField("self", blank=True, symmetrical=True)
     blocked_users = models.ManyToManyField("self", blank=True, symmetrical=False, related_name='+')
     blocked_by = models.ManyToManyField("self", blank=True, symmetrical=False, related_name='+')

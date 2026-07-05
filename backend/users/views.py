@@ -20,6 +20,7 @@ from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from dj_rest_auth.registration.views import SocialLoginView
 from .serializer import UserSerializer, LoginSerializer, RegisterSerializer, UpdateProfileSerializer
 from .models import Friend_Request, Block_User
+from chat.models import ChatHistory
 import requests
 #from .providers import PROVIDERS
 
@@ -235,6 +236,16 @@ def get_blocked_status(request, userID):
     is_blocked = request.user.blocked_users.filter(id=userID).exists()
     sent = Block_User.objects.filter(from_user=request.user, to_user=to_user).exists()
     return Response({'sent': sent, 'is_blocked': is_blocked})
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_last_message(request, room_name):
+    last = ChatHistory.objects.filter(
+            name=room_name
+        ).select_related('user').order_by('-timestamp').first()
+    if not last:
+        return Response({'message': None})
+    return Response({'message': last.message, 'user': last.user.username,})
 
 
 # //LOGIN// #
