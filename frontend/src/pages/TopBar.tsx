@@ -14,7 +14,8 @@ function TopBar( {logged} ) {
 	return (
 		<>
 		<div className="flex flex-row justify-center bg-slate-200 h-25 w-full box-border border-15 border-slate-200 fixed justify-between rounded-full shadow-lg">
-			<button className="w-1/5 min-w-20 md:pl-10 pl-0 pr-5 justify-left" onClick={() => navigate("/home")}> <img className="w-20 h-18" src={logo} /> </button>
+			<button className="w-1/5 min-w-20 md:pl-10 pl-0 pr-5 justify-left
+			hover:scale-95" onClick={() => navigate("/home")}> <img className="w-20 h-18" src={logo} /> </button>
 			<button className="text-5xl absolute justify-center items-center font-bold text-center self-center min-w-30 hidden 2xl:flex
 			hover:scale-95 hover:text-slate-800"
 			style={{ textShadow: '0px 0px 15px rgb(54, 60, 69)' }} onClick={() => navigate("/home")}> Transcendence </button>

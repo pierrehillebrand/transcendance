@@ -91,7 +91,7 @@ export default function SearchIcon() {
         return (
 			<button onClick={handleClick} className="rounded-full w-6 h-6 items-center justify-center
 			transition-all duration-100
-			hover:w-8 hover:h-8" >
+			hover:scale-90" >
 				<img src={searchIcon} />
 			</button>
         );

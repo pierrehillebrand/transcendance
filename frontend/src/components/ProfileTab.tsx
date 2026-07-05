@@ -61,8 +61,9 @@ function ProfileTab({ logged }) {
 		if (clicked) {
 			return (
 				<>
-				<button className="flex w-full h-full gap-10 px-4 justify-center items-center 
-				bg-slate-300 shadow-lg 
+				<button className="flex w-full h-1/3 gap-10 px-4 justify-center items-center 
+				bg-slate-300 
+				hover:bg-slate-400 hover:shadow-lg
 				rounded-t-4xl" 
 				onClick={() => setClicked(!clicked)}>
 					<img src={icon} className="h-9/10 aspect-square rounded-full" />
@@ -118,16 +119,23 @@ function ProfileTab({ logged }) {
 		if (clicked){
 			return (
 			OutsideAlerter(
-				<ul className="flex flex-col relative w-full h-full justify-center items-center min-w-9">
-					<ProfileIcon onMainClick={() => setClicked(!clicked)}/>
-					<button className="flex w-full h-full absolute top-full justify-center items-center bg-slate-300 shadow-lg" onClick={() => navigate("/manage")}> Manage </button>
-					<button className="flex w-full top-2/1 h-full absolute justify-center bg-slate-300 items-center shadow-lg rounded-b-4xl" onClick={() => logOut()}> Log Out </button>
-				</ul>
+				<div className="flex flex-col w-full h-3/1 justify-center items-center min-w-9">
+					<ProfileIcon />
+					<button className="flex w-full h-1/3 justify-center items-center bg-slate-300 
+					transition-all duration-300 
+					hover:bg-slate-400 hover:shadow-lg" 
+					onClick={() => navigate("/manage")}> Manage </button>
+					<button className="flex w-full h-1/3 justify-center bg-slate-300 items-center 
+					transition-all duration-300
+					hover:bg-slate-400 hover:shadow-lg 
+					rounded-b-4xl" 
+					onClick={() => logOut()}> Log Out </button>
+				</div>
 			));
 		} else {
 			return (
 			OutsideAlerter(
-					<ProfileIcon onMainClick={() => setClicked(!clicked)} />
+					<ProfileIcon />
 			));
 		}
 	}
