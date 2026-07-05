@@ -8,7 +8,7 @@ export default function MsgIcon() {
 	return (
 		<>
 			<div className="flex justify-center items-center">
-				<button onClick={() => navigate("/chatsList")} className="rounded-full w-6 h-6
+				<button onClick={() => navigate("/messages")} className="rounded-full w-6 h-6
 				transition-all duration-100
 				hover:w-8 hover:h-8">
 					<img src={Icon} />
