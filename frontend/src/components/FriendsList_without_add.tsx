@@ -43,6 +43,7 @@ function FriendsList_without_add() {
 			const [ avatar, setAvatar ] = useState("");
 			const [ display, setDisplay ] = useState("");
 			const [ username, setUsername ] = useState("");
+			const [ userid, setUserid ] = useState(0);
 			const [ isOnline, setIsOnline ] = useState(false);
 			const [ LastMessage, setLastMessage ] = useState("");
 			useEffect(() => {
@@ -53,10 +54,15 @@ function FriendsList_without_add() {
 					setDisplay(data.current[index].display_name);
 					setUsername(data.current[index].username);
 					setIsOnline(data.current[index].is_online);
+					setUserid(data.current[index].id);
 					const selfusername = localStorage.getItem("username");
 					const friendUsername = data.current[index].username;
 					let token = localStorage.getItem("access");
-           			const chatname = [selfusername, friendUsername].sort().join("--");
+					const selfid = parseInt(localStorage.getItem("id") ?? "0");
+					const friendid = data.current[index].id;
+					const chatname = selfid < friendid
+						? [selfusername, username].join("--")
+						: [username, selfusername].join("--");
 					const res = await fetch (`${BACKEND_URL}/api/last_message/${chatname}/`, {
 					method: 'GET',
 					credentials: 'omit',
@@ -86,10 +92,9 @@ function FriendsList_without_add() {
             //   navigate('/messages')
             //   return;
             // }
-
-            const chatname = [selfusername, username].sort().join("--");//changement important par rapport a profile page qui avait user.id mais ici on a deja le username du state de Friend
-            // ? [selfusername, username].sort().join("--")
-            // : [username, selfusername].sort().join("--");
+            const chatname = selfid < userid
+				? [selfusername, username].join("--")
+				: [username, selfusername].join("--");
             navigate(`/chatroom/${chatname}/`)
             return
             }
