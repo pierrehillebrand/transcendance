@@ -4,6 +4,7 @@ from django.http import HttpResponse
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.shortcuts import get_object_or_404
+from django.db.models import Q
 from rest_framework import generics, status
 from rest_framework import status
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
@@ -20,8 +21,8 @@ from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from dj_rest_auth.registration.views import SocialLoginView
 from .serializer import UserSerializer, LoginSerializer, RegisterSerializer, UpdateProfileSerializer
 from .models import Friend_Request, Block_User
+from chat.models import ChatHistory
 import requests
-#from .providers import PROVIDERS
 
 User = get_user_model()
 
@@ -65,7 +66,7 @@ class LoginView(APIView):
             'user': UserSerializer(user, context={"request": request}).data,
         })
  
-#generics:(benef) permet de regrouper voir son profile et le modifer en 1 fct
+
 class MeView(generics.RetrieveUpdateAPIView):
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
@@ -112,10 +113,6 @@ def get_friendlist(request):
 
 # //FRIEND SYSTEM// #
 
-# if friend_request.to_user == request.user:
-# this needs to be added everywhere to ensure only the designated logged in user can manage requests
-# set a response 400 for errors
-
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def send_friend_request(request, userID):
@@ -143,8 +140,7 @@ def accept_friend_request(request, requestID):
     except Friend_Request.DoesNotExist:
         return HttpResponse('Friend request no longer exists', status=200)
     if friend_request.to_user == request.user:
-        friend_request.to_user.friends.add(friend_request.from_user) # check this
-        # friend_request.from_user.friends.add(friend_request.to_user.username) # check this
+        friend_request.to_user.friends.add(friend_request.from_user)
         Friend_Request.objects.filter(from_user=friend_request.to_user, to_user=friend_request.from_user).delete()
         friend_request.delete()
         return HttpResponse ('Friend request accepted')
@@ -165,8 +161,6 @@ def reject_friend_request(request, requestID):
     else:
         return HttpResponse('Unauthorized', status=400)
 
-#need protection for ID that don't exist
-
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def delete_friend(request, userID):
@@ -175,7 +169,7 @@ def delete_friend(request, userID):
     if requester == to_remove:
         return HttpResponse('Cannot remove yourself', status=400)
     if not requester.friends.filter(id=to_remove.id).exists():
-        return HttpResponse('Not friends', status=200) # need to add the status 400 to other places
+        return HttpResponse('Not friends', status=200)
     requester.friends.remove(to_remove)
     return HttpResponse('Friend removed')
 
@@ -183,14 +177,14 @@ def delete_friend(request, userID):
 @permission_classes([IsAuthenticated]) 
 def block_user(request, userID):
     from_user = request.user
-    to_user = get_object_or_404(User, id=userID) # get_object_or_404(User, id=userID) 
+    to_user = get_object_or_404(User, id=userID)
     if from_user == to_user:
         return HttpResponse('Cannot block yourself')
     if from_user.blocked_users.filter(id=to_user.id).exists():
         return HttpResponse('User already blocked')
     from_user.blocked_users.add(to_user)
     to_user.blocked_by.add(from_user)
-    if from_user.friends.filter(id=to_user.id).exists(): #remove friend request pending here
+    if from_user.friends.filter(id=to_user.id).exists():
         from_user.friends.remove(to_user)
     Friend_Request.objects.filter(from_user=from_user, to_user=to_user).delete()
     Friend_Request.objects.filter(from_user=to_user, to_user=from_user).delete()
@@ -232,10 +226,36 @@ def get_friend_request_status(request, userID):
 @permission_classes([IsAuthenticated])
 def get_blocked_status(request, userID):
     to_user = get_object_or_404(User, id=userID)
-    is_blocked = request.user.blocked_users.filter(id=userID).exists()
+    is_blocked = (
+        request.user.blocked_users.filter(id=userID).exists() or
+        request.user.blocked_by.filter(id=userID).exists()
+    )
     sent = Block_User.objects.filter(from_user=request.user, to_user=to_user).exists()
     return Response({'sent': sent, 'is_blocked': is_blocked})
 
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_last_message(request, room_name):
+    last = ChatHistory.objects.filter(name=room_name).select_related('user').order_by('-timestamp').first()
+    if not last:
+        return Response({'message': None})
+    return Response({'message': last.message, 'user': last.user.username,})
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_chatrooms(request):
+    username = request.user.username
+    chatroom_name = ChatHistory.objects.filter(Q(name__startswith=f"{username}--") | Q(name__endswith=f"--{username}")).values_list('name', flat=True).distinct()
+    res = []
+    for room in chatroom_name:
+        other_user = next((u for u in room.split("--") if u != username), None)
+        last_msg = ChatHistory.objects.filter(name=room).order_by('-timestamp').first()
+        res.append({
+            "room_name": chatroom_name,
+            "other_user": other_user,
+            "last_message": last_msg if last_msg else None,
+        })
+    return Response(res)
 
 # //LOGIN// #
 

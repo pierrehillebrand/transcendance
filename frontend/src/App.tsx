@@ -14,6 +14,7 @@ import Game from './pages/SoloGame.tsx'
 import Select from './pages/Game.tsx'
 import GameRoom from './pages/GameRoom.tsx'
 import ChatsList from './pages/ChatsList.tsx'
+import { useEffect } from 'react'
 
 import "./index.css"
 import Privacy from './pages/Privacy_Policy.tsx'
@@ -25,6 +26,14 @@ function App() {
 		localStorage.removeItem("refresh");
 		localStorage.removeItem("data");
 	}
+
+	useEffect(() => {
+    const token = localStorage.getItem("access");
+    if (!token)
+		return;
+    const ws = new WebSocket(`wss://${window.location.host}/ws/presence/?token=${token}`);
+    return () => ws.close();
+  }, []);
 
   return (
     <BrowserRouter>
