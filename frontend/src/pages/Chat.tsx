@@ -18,11 +18,13 @@ export default function ChatRoom() {
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const socketRef = useRef<WebSocket | null>(null);
+  const selfid = parseInt(localStorage.getItem("id") ?? "0");
   let token = localStorage.getItem("access");
 	let logged = false;
 	
   if (token != null)
 		logged = true;
+
 
   useEffect(() => {
     if (!otherusername) return;
@@ -33,8 +35,11 @@ export default function ChatRoom() {
       .then(data => { if (data?.id) setOtherId(data.id); })
       .catch(() => {});
   }, [otherusername]);
+
+
   useEffect(() => {
-    if (!otherId) return;
+    if (!otherId) 
+      return;
     async function checkBlocked() {
       const res = await fetch(`${BACKEND_URL}/api/blocked_status/${otherId}`, {
         headers: {
@@ -52,20 +57,33 @@ export default function ChatRoom() {
     return () => clearInterval(interval);
   }, [otherId]);
 
+
   useEffect(() => {
-    const token = localStorage.getItem('access');
+    if (!otherId) 
+      return;
+    
     const allowedusers = roomName?.split("--").filter(Boolean);
     if (!allowedusers?.includes(selfusername ?? "")) {
       navigate("/home");
       return;
     }
     const isValidRoom = allowedusers?.length === 2 && 
-                        allowedusers[0] !== allowedusers[1] && 
-                        allowedusers.includes(selfusername ?? "");
+    allowedusers[0] !== allowedusers[1] && 
+    allowedusers.includes(selfusername ?? "");
     if (!isValidRoom) {
       navigate("/home");
       return;
     }
+    const RealRoomName = selfid < otherId
+    ? [selfusername, otherusername].join("--")
+    : [otherusername, selfusername].join("--");
+    if (RealRoomName !== roomName) {
+      navigate(`/chatroom/${RealRoomName}`);
+    }
+    }, [roomName, selfid, selfusername, otherId, otherusername, roomName, navigate]);
+
+
+  useEffect(() => {
     const chatSocket = new WebSocket('wss://' + window.location.host + '/ws/chat/' + roomName + '/?token=' + token);
     socketRef.current = chatSocket;
     chatSocket.onopen = () => console.log('Socket opened');
@@ -91,6 +109,7 @@ export default function ChatRoom() {
     };
     return () => chatSocket.close();
   }, [roomName]);
+
 
   useEffect(() => {
     const last = messages[messages.length - 1];
