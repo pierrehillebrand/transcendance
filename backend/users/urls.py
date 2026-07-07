@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .views import RegisterView, LoginView, LogoutView, MeView, GoogleLogin, Login42, get_profile, get_friendlist, send_friend_request, accept_friend_request, reject_friend_request, block_user, get_friend_requests, get_friend_request_status, get_blocked_status, unblock_user, delete_friend, get_last_message
+from .views import RegisterView, LoginView, LogoutView, MeView, GoogleLogin, Login42, get_profile, get_friendlist, send_friend_request, accept_friend_request, reject_friend_request, block_user, get_friend_requests, get_friend_request_status, get_blocked_status, unblock_user, delete_friend, get_last_message, get_chatrooms
 
 urlpatterns = [
     path('auth/register/', RegisterView.as_view()),
@@ -24,5 +24,6 @@ urlpatterns = [
     path('friend_request_status/<int:userID>/', get_friend_request_status),
     path('blocked_status/<int:userID>/', get_blocked_status),
     path('last_message/<str:room_name>/', get_last_message),
+    path('all_user_chatrooms/', get_chatrooms),
 
 ]
