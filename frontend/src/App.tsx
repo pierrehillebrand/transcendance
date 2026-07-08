@@ -13,9 +13,9 @@ import Select from './pages/Game.tsx'
 import GameRoom from './pages/GameRoom.tsx'
 import ChatsList from './pages/ChatsList.tsx'
 import { useEffect } from 'react'
+import {Navigate} from 'react-router'
 
 import "./index.css"
-import Privacy from './pages/Privacy_Policy.tsx'
 
 function App() {
 	function resetApp()
