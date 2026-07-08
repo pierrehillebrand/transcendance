@@ -1,16 +1,10 @@
-import { useEffect, useState } from 'react';
-import hide from '../assets/hide-pass.svg'
-import show from '../assets/show-pass.svg'
-import { useNavigate } from "react-router";
-import { BACKEND_URL } from '../config';
 import TopBar from './TopBar';
 
 function Privacy_pol() {
-    let navigate = useNavigate();
 	let token = localStorage.getItem("access");
-		let logged = false;
-		if (token != null)
-			logged = true;
+    let logged = false;
+    if (token != null)
+        logged = true;
     return (
         <div className='flex flex-col w-dvw h-dvh bg-slate-300 bg-slate-200'>
 			<TopBar logged={logged} />

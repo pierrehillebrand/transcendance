@@ -7,9 +7,9 @@ export default function LifeBar({ hp, maxHp }: LifeBarProps) {
   const percentage = (hp / maxHp) * 100;
 
   return (
-    <div className="life-bar-container">
+    <div className="life-bar-container rounded-full">
       <div
-        className="life-bar"
+        className="life-bar rounded-full"
         style={{ width: `${percentage}%` }}
       />
     </div>
