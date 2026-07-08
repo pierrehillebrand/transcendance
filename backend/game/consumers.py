@@ -276,6 +276,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 			else:
 				break
 
+		msg = message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
 		if (is_dead_1 == 6 or is_dead_2 == 6):
 			await self.channel_layer.send(
 				room["players"][p1],
@@ -291,7 +292,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 							"max_hp": p2_current["max_hp"]
 						}
 					},
-					"message": message[(is_dead_1 == 6) + (is_dead_2 == 6 * 2) - 1]
+					"message": msg
 				})
 			await self.channel_layer.send(
 				room["players"][p2],
@@ -307,7 +308,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 							"max_hp": p1_current["max_hp"]
 						}
 					},
-					"message": message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
+					"message": msg
 				})
 			room["teams"].pop(self.username, None)
 			room["moves"].pop(self.username, None)
