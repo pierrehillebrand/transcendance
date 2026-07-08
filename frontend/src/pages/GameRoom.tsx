@@ -248,7 +248,7 @@ function GameRoom() {
 		return () => socket.close();
 	}, [roomName]);
 	return (
-		<div className="flex flex-row bg-green-500 justify-center">
+		<div className="flex flex-row bg-slate-300 justify-center">
 			<TopBar logged={logged}/>
 			{display() && selectedPokemon && (
 				<div className="flex flex-col items-center h-screen p-25">

@@ -279,13 +279,13 @@ class GameConsumer(AsyncWebsocketConsumer):
 				room["players"][p1],
 				{
 					"type": "battle_end",
-					"message": message[is_dead_1 == 6 + is_dead_2 == 6 * 2 - 1]
+					"message": message[(is_dead_1 == 6) + (is_dead_2 == 6 * 2) - 1]
 				})
 			await self.channel_layer.send(
 				room["players"][p2],
 				{
 					"type": "battle_end",
-					"message": message[is_dead_1 == 6 + is_dead_2 == 6 * 2 - 1]
+					"message": message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
 				})
 			return 1
 		return 0
