@@ -98,7 +98,7 @@ class GameConsumer(AsyncWebsocketConsumer):
                 }
             )
 
-    async def disconnect(self):
+    async def disconnect(self, code):
         room = ROOMS.get(self.room_name)
         if room:
             room["players"].pop(self.username, None)
