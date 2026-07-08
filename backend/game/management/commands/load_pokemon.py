@@ -27,12 +27,13 @@ class Command(BaseCommand):
             # -----------------------
             # CREATE / UPDATE POKEMON
             # -----------------------
-            pokemon, created = Pokemon.objects.get_or_create(
+            pokemon, _ = Pokemon.objects.update_or_create(
                 id=p.get("id"),
                 defaults={
                     "name": p["name"],
                     "type": p["type"],
                     "hp": p["hp"],
+                    "max_hp": p["max_hp"],
                     "attack": p["attack"],
                     "defense": p["defense"],
                     "speed": p["speed"],
@@ -40,27 +41,19 @@ class Command(BaseCommand):
                 }
             )
 
-            if not created:
-                pokemon.name = p["name"]
-                pokemon.type = p["type"]
-                pokemon.hp = p["hp"]
-                pokemon.attack = p["attack"]
-                pokemon.defense = p["defense"]
-                pokemon.speed = p["speed"]
-                pokemon.special = p["special"]
-                pokemon.save()
-
             # -----------------------
             # ATTACH MOVES (M2M LOGIC)
             # -----------------------
             for m in p["moves"]:
-                move_obj, _ = Move.objects.get_or_create(
+                move_obj, _ = Move.objects.update_or_create(
                     name=m["name"],
                     defaults={
                         "type": m["type"],
                         "power": m.get("power"),
                         "accuracy": m.get("accuracy"),
                         "pp": m.get("pp"),
+                        "max_pp": m.get("max_pp"),
+                        "category": m.get("category"),
                         "effect": m.get("effect"),
                         "flavor_text": m.get("flavor_text"),
                     }
