@@ -36,8 +36,33 @@ export default function ChatButton() {
         }, [ref]);
     }
 
-	function startChat() {
-		console.log(buffer.current);
+	async function startChat() {
+		const id = localStorage.getItem("id");
+		const username = localStorage.getItem("username");
+		if (!id || !username)
+			navigate('/login');
+		if (buffer.current == "")
+			return ;
+		const response = await fetch (`${BACKEND_URL}/api/users/${buffer.current}/` ,{
+			method: 'GET',
+			credentials: 'omit',
+		});
+		const data = await response.json();
+		if (data.exists){
+			const other_id = data.id;
+			const other_name = data.username;
+			console.log(other_id, other_name);
+			if (id == other_id) 
+				setMsg("cant chat yourself");
+			else {
+				const chatname = id < other_id ?
+					[username, other_name].join("--") :
+					[other_name, username].join("--");
+				navigate(`/chatroom/${chatname}/`);
+			}
+		}
+		else 
+			setMsg("user does not exist");
 	};
 
     function OutsideAlerter(props) {
@@ -81,7 +106,7 @@ export default function ChatButton() {
 
     return (
 		<>
-		<div className="flex justify-center items-center flex-row">
+		<div className="flex justify-center items-center flex-col">
 			<p className="text-red-800"> {msg} </p>
         	{ clicked ? <SearchBar handleClick={handleClick}/> : <SearchButton handleClick={handleClick}/> }
 		</div>

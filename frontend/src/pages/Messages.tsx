@@ -48,7 +48,6 @@ export default function ChatsList() {
 			const [ isOnline, setIsOnline ] = useState(false);
 	
 			function Button() {
-				console.log(data.current[index]);
 				return (
 						<button className="h-full w-40
 						hover:scale-95" 
