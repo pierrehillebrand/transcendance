@@ -309,6 +309,8 @@ class GameConsumer(AsyncWebsocketConsumer):
 					},
 					"message": message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
 				})
+			room["teams"].pop(self.username, None)
+			room["moves"].pop(self.username, None)
 			return 1
 		return 0
 
