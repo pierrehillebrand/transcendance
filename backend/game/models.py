@@ -5,6 +5,7 @@ class Pokemon(models.Model):
     name = models.CharField(max_length=100)
     type = models.JSONField()
     hp = models.IntegerField()
+    max_hp = models.IntegerField()
     attack = models.IntegerField()
     defense = models.IntegerField()
     speed = models.IntegerField()
@@ -20,7 +21,9 @@ class Move(models.Model):
     power = models.IntegerField(null=True, blank=True)
     accuracy = models.IntegerField(null=True, blank=True)
     pp = models.IntegerField(null=True, blank=True)
+    max_pp = models.IntegerField(null=True, blank=True)
 
+    category = models.TextField(null=True, blank=True)
     effect = models.TextField(null=True, blank=True)
     flavor_text = models.TextField(null=True, blank=True)
 
