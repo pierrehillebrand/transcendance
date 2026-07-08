@@ -261,7 +261,9 @@ class GameConsumer(AsyncWebsocketConsumer):
 		room = ROOMS[self.room_name]
 		usernames = list(room["players"].keys())
 		p1, p2 = usernames[0], usernames[1]
-		message = [f"{p1} won", f"{p2} won", "draw"]
+		message = [f"{p2} won", f"{p1} won", "draw"]
+		p1_current = p1_team["team"][p1_team["current"]]
+		p2_current = p2_team["team"][p2_team["current"]]
 		for pokemon in p1_team["team"]:
 			if (pokemon["hp"] == 0):
 				is_dead_1 += 1
@@ -279,12 +281,32 @@ class GameConsumer(AsyncWebsocketConsumer):
 				room["players"][p1],
 				{
 					"type": "battle_end",
+					"state": {
+						"your_team": p1_team["team"],
+						"current_pokemon": p1_current,
+						"enemy": {
+							"name": p2_current["name"],
+							"id": p2_current["id"],
+							"hp": p2_current["hp"],
+							"max_hp": p2_current["max_hp"]
+						}
+					},
 					"message": message[(is_dead_1 == 6) + (is_dead_2 == 6 * 2) - 1]
 				})
 			await self.channel_layer.send(
 				room["players"][p2],
 				{
 					"type": "battle_end",
+					"state": {
+						"your_team": p2_team["team"],
+						"current_pokemon": p2_current,
+						"enemy": {
+							"name": p1_current["name"],
+							"id": p1_current["id"],
+							"hp": p1_current["hp"],
+							"max_hp": p1_current["max_hp"]
+						}
+					},
 					"message": message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
 				})
 			return 1
@@ -505,5 +527,6 @@ class GameConsumer(AsyncWebsocketConsumer):
 	async def battle_end(self, event):
 		await self.send(text_data=json.dumps({
 			"type": "battle_end",
+			"state": event["state"],
 			"message": event["message"]
 		}))

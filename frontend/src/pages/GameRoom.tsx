@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import TopBar from './TopBar';
+import LifeBar from "../components/LifeBar";
 
 type GameState =
 	| "connecting"
@@ -232,6 +233,9 @@ function GameRoom() {
 			break;
 
 		case "battle_end":
+			setTeam(data.state.your_team)
+			setSelectedPokemon(data.state.current_pokemon)
+			setEnemyPokemon(data.state.enemy)
 			setGameState("battle_over");
 			setLog((prev) => [...prev, data.message]);
 			break;
@@ -253,7 +257,7 @@ function GameRoom() {
 			{display() && selectedPokemon && (
 				<div className="flex flex-col items-center h-screen p-25">
 					<img src={`/sprites/back/${selectedPokemon.id}.png`}/>
-					<p>{(selectedPokemon.hp / selectedPokemon.max_hp * 100).toFixed(1)}%</p>
+					<LifeBar hp={selectedPokemon.hp} maxHp={selectedPokemon.max_hp} />
 				</div>
 			)}
 			<div className="flex flex-col items-center justify-center h-screen gap-4 p-25">
@@ -442,7 +446,7 @@ function GameRoom() {
 			{display() && enemyPokemon && (
 				<div className="flex flex-col items-center h-screen p-25">
 					<img src={`/sprites/front/${enemyPokemon.id}.png`}/>
-					<p>{(enemyPokemon.hp / enemyPokemon.max_hp * 100).toFixed(1)}%</p>
+					<LifeBar hp={enemyPokemon.hp} maxHp={enemyPokemon.max_hp} />
 				</div>
 			)}
 		</div>
