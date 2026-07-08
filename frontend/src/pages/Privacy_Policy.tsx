@@ -6,9 +6,9 @@ function Privacy_pol() {
     if (token != null)
         logged = true;
     return (
-        <div className='flex flex-col w-dvw bg-slate-300 bg-slate-200'>
+        <div className='flex flex-col w-dvw h-dvh bg-slate-300 bg-slate-200'>
 			<TopBar logged={logged} />
-            <div className="min-w-sm flex p-25 flex-col gap-5 rounded-4xl items-center">
+            <div className="min-w-sm flex p-25 flex-col mt-10 gap-5 rounded-4xl items-center">
                 <h1>Politique de confidentialité</h1>
 
                 <p><strong>Dernière mise à jour :</strong> 10 juin 2026</p>

@@ -11,6 +11,8 @@ import Chatroom from './pages/Chat.tsx'
 import Game from './pages/SoloGame.tsx'
 import Select from './pages/Game.tsx'
 import GameRoom from './pages/GameRoom.tsx'
+import ChatsList from './pages/ChatsList.tsx'
+import { useEffect } from 'react'
 
 import "./index.css"
 import Privacy from './pages/Privacy_Policy.tsx'
@@ -23,6 +25,14 @@ function App() {
 		localStorage.removeItem("data");
 	}
 
+	useEffect(() => {
+    const token = localStorage.getItem("access");
+    if (!token)
+		return;
+    const ws = new WebSocket(`wss://${window.location.host}/ws/presence/?token=${token}`);
+    return () => ws.close();
+  }, []);
+
   return (
     <BrowserRouter>
 		<Routes>
@@ -32,6 +42,7 @@ function App() {
 			<Route path="/register" element={<Register />} />
 			<Route path="/privacy_policy" element={<Privacy_pol />} />
 			<Route path="/TermsOfService" element={<TermsOfService />} />
+			<Route path="/chatroom" element={<Navigate to="/messages" replace />} />
 			<Route path="/chatroom/:roomName" element={<Chatroom />} />
 			<Route path="/manage" element={<ManagePage />} />
 			<Route path="/users/:username" element={<Profile />} />
@@ -41,6 +52,7 @@ function App() {
 			<Route path="/game" element={<Select />} />
 			<Route path="/soloGame" element={<Game />} />
 			<Route path="/gameRoom/:roomName" element={<GameRoom />} />
+			<Route path="/messages" element={<ChatsList />} />
 		</Routes>
     </BrowserRouter>
   );

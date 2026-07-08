@@ -52,10 +52,15 @@ export default function SearchIcon() {
 			method: 'GET',
 			credentials: 'omit',
 		});
-		if (response.ok)
-		{
-			navigate(`/users/${buffer.current}`);
-		}
+		const data = await response.json();
+		if (data.exists)
+        {
+            const is_himself = localStorage.getItem('username')
+            if (buffer.current === is_himself)
+                navigate("/manage")
+            else
+			    navigate(`/users/${buffer.current}`);
+        }
 		else {
 			setMsg("user does not exist");
 		}
@@ -84,7 +89,9 @@ export default function SearchIcon() {
 
     function SearchButton({handleClick}) {
         return (
-			<button onClick={handleClick} className="rounded-full w-6 h-6" >
+			<button onClick={handleClick} className="rounded-full w-6 h-6 items-center justify-center
+			transition-all duration-100
+			hover:scale-90" >
 				<img src={searchIcon} />
 			</button>
         );
@@ -98,4 +105,4 @@ export default function SearchIcon() {
 		</div>
 		</>
     );
-}
+ }

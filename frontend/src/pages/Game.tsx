@@ -88,8 +88,8 @@ async function startGame(user: User, navigate: any){
 		const selfusername = localStorage.getItem("username");
 
 		const chatname = selfid < user.id 
-		? [selfusername, user.username].sort().join("--")
-		: [user.username, selfusername].sort().join("--");
+		? [selfusername, user.username].join("--")
+		: [user.username, selfusername].join("--");
 		navigate(`/gameRoom/${chatname}/`)
 		return
 	}

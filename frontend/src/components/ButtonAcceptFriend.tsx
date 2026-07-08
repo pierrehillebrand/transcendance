@@ -34,7 +34,7 @@ export default function AcceptRequest({receiver_id}: {receiver_id: number}) {
 			disabled={sent}
 			className="align:center p-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg shadow"
 		>
-			{sent ? "Friend request accepted !" : "Accept friend request"}
+			{sent ? "Friend request accepted!" : "Accept friend request"}
 		</button>
 	)
 }

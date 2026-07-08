@@ -29,7 +29,7 @@ function FriendsList() {
 				}
 				else {
 					if (response.status == 401) {
-						if (refresh())
+						if (await refresh())
 							get_friends();
 					}
 				}
@@ -42,20 +42,24 @@ function FriendsList() {
 			const [ avatar, setAvatar ] = useState("");
 			const [ display, setDisplay ] = useState("");
 			const [ username, setUsername ] = useState("");
+			const [ isOnline, setIsOnline ] = useState(false);
 			useEffect(() => {
 				if (data.current && data.current.length > index) {
 					setAvatar(data.current[index].avatar);
 					setDisplay(data.current[index].display_name);
 					setUsername(data.current[index].username);
+					setIsOnline(data.current[index].is_online);
 				}
 			}, [data]);
 			return (
 				<>
-				<button className="flex h-12 my-2 bg-slate-300 justify-center items-center rounded-full" onClick={() => navigate(`/users/${username}`)}>
+				<button className="flex h-12 my-2 justify-center items-center rounded-full
+					hover:shadow-lg hover:scale-95 hover:bg-slate-300" onClick={() => navigate(`/users/${username}`)}>
 					{hovered ? 
 						<div className="flex flex-row justify-center gap-5 items-center">
 							<p> {display} </p>
 							<img src={avatar} className="h-12 aspect-square rounded-full"/>
+							<span className={isOnline ? "text-green-500" : "text-gray-400"}>●</span>
 						</div> :
 						<img src={avatar} className="h-12 aspect-square rounded-full"/>
 					}	
@@ -63,11 +67,11 @@ function FriendsList() {
 			</>
 			);
 		}
-		const list = ids.current.map(id => <Friend index={id} />);
+		const list  = ids.current.map(id => <Friend key={id} index={id} />);
 				
 		return (
 			<>
-			<div className="flex flex-col h-full pt-13">	
+			<div className="flex flex-col h-full pt-13 overflow-scroll">
 				{list}
 			</div>
 			</>
@@ -122,6 +126,13 @@ function FriendsList() {
 					logOut();
 					return ;
 				}
+				for (let i = 0; i < data.current.length; i++)
+				{
+					if (id.current == data.current[i].id){
+						setMsg("user is already friend");
+						return ;
+					}
+				}
 				const response = await fetch (`${BACKEND_URL}/api/send_friend_request/${id.current}/`, {
 					method: 'POST',
 					headers: {
@@ -130,8 +141,8 @@ function FriendsList() {
 					},
 				});
 				if (response.status == 401) {
-					if (refresh())
-						sendRequest(id);
+					if (await refresh())
+						sendRequest();
 					else 
 						logOut();
 				}
@@ -146,11 +157,11 @@ function FriendsList() {
 				method: 'GET',
 				credentials: 'omit',
 			});
-			if (response.ok){
-				const resp_json = await response.json();
+			// if (response.ok){
+			const resp_json = await response.json();
+			if (resp_json.exists){
 				id.current = resp_json.id;
 				sendRequest();
-				console.log(id.current);
 			}
 			else {
 				setMsg("user does not exist");
@@ -172,7 +183,7 @@ function FriendsList() {
 		function SearchBar() {
 			return (
 				OutsideAlerter(
-					<div className="flex flex-row h-15 m-5 bg-slate-400 justify-center text-center items-center rounded-full">
+					<div className="flex flex-row h-15 mb-5 md:mx-2 bg-slate-400 justify-center text-center items-center rounded-full">
 						<input className="flex text-slate-800 w-full justify-center text-center rounded-l-xl p-1 focus:outline-0" onChange={e => buffer.current = e.target.value} />
 						<button onClick={handleClick} className="flex w-3/10 h-full">
 							<img src={addFriend} className="aspect-square transition-all duration-300 hover:shadow-lg hover:bg-slate-400 rounded-r-xl" />
@@ -184,11 +195,15 @@ function FriendsList() {
 		
 		return (
 			<>
+				<p className="text-red-700"> {msg} </p>
 				{clicked ? <SearchBar /> :
-					<button className="flex h-20 m-5 bg-slate-400 justify-center items-center rounded-full" onClick={handleClick}>
-					{hovered ? "Add friend" : <img src={addFriend} />}
+					<button className="flex h-20 justify-center items-center rounded-full mb-5
+						text-slate-700
+						transition-all duration-300
+						bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800
+						active:scale-80" onClick={handleClick}>
+					{hovered ? "Add friend" : <img className="p-2" src={addFriend} />}
 				</button> }
-				<p> {msg} </p>
 			</>
 		);
 	}
@@ -196,7 +211,7 @@ function FriendsList() {
 
 	return (
 		<>
-			<div className="flex flex-col h-full border-t-50 w-1/20 hover:w-1/10 border-slate-300 bg-slate-200 justify-between shadow-lg"
+			<div className="flex flex-col h-full border-t-50 w-1/20 min-w-15 hover:w-1/10 hover:min-w-30 border-slate-300 bg-slate-200 justify-between shadow-lg"
 				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
 				<List />
 				<ButtonAdd />

@@ -83,10 +83,10 @@ make fclean
 
 | Member | Login | Role(s) | Responsibilities |
 |--------|-------|---------|------------------|
-| phillebr | [Tech Lead / Developer] | [Game implementation] |
-| lusavign | [Product Owner/ Tech Lead/ Developer] | [Backend API, chat, Accessibility and Internationalization] |
-| rribette | [Product Owner/ Tech Lead/ Developer] | Frontend UI/UX |
-| gougier | [Project Manager/ Tech Lead / Developer] | [Authentication, backend API, infrastructure] |
+| phillebr | [Tech Lead / Developer] | [Game implementation] | Write code for assigned features, participate in code reviews, test implementations, document work.
+| lusavign | [Product Owner/ Tech Lead/ Developer] | [Backend API, chat, Accessibility and Internationalization] | Validates completed work, Makes decisions on features and priorities.
+| rribette | [Product Owner/ Tech Lead/ Developer] | Frontend UI/UX | Makes decisions on features and priorities, Validates completed work
+| gougier | [Project Manager/ Tech Lead / Developer] | [Authentication, backend API, infrastructure] | Organizes team meetings and planning sessions. Tracks progress and deadlines. Ensures team communication. Manages risks and blockers.
 
 ## Project Management
 
@@ -256,3 +256,4 @@ All code was reviewed, understood, and adapted by the team. AI was used to help 
 - Google OAuth only works when accessing the app via `localhost` (Google rejects private IP redirect URIs).
 - The SSL certificate is self-signed, triggering a browser warning.
 
+- The project has been created in dev mode settings and not production, wih full knowledge of the fact that the site purpose was not to be distributed and used by real clients.

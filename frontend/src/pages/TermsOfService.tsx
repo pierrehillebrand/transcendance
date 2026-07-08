@@ -8,9 +8,9 @@ function TermsOfService() {
 	if (token != null)
 		logged = true;
     return (
-        <div className='flex flex-col w-dvw bg-slate-300'>
+        <div className='flex flex-col w-dvw h-full bg-slate-300'>
 			<TopBar logged={logged} />
-            <div className="h-auto min-w-sm flex flex-col gap-5 rounded-4xl items-center justify-begin p-25">
+            <div className="h-auto min-w-sm flex flex-col gap-5 rounded-4xl mt-10 items-center justify-begin p-25">
                 <h1>Conditions Générales d'Utilisation</h1>
 
                 <p><strong>Dernière mise à jour :</strong> 10 juin 2026</p>

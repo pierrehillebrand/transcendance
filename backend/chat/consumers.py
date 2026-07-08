@@ -25,11 +25,19 @@ class ChatConsumer(AsyncWebsocketConsumer):
             return
         self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
         self.room_group_name = f"chat_{self.room_name}"
-        allowed_users = self.room_name.split("--")
-        if self.user.username not in allowed_users:
+        allowed_users = [u for u in self.room_name.split("--") if u]
+        if len(allowed_users) != 2 or allowed_users[0] == allowed_users[1] or self.user.username not in allowed_users:
             await self.close(code=4000)
             return
-        await self.channel_layer.group_add(self.room_group_name, self.channel_name)
+        other_user = next((u for u in allowed_users if u != self.user.username), None)
+        if self.user.username not in allowed_users:
+            # await self.accept()
+            await self.close(code=4000)
+            return
+        blocked = (
+            await self.user.blocked_users.filter(username=other_user).aexists()
+            or await self.user.blocked_by.filter(username=other_user).aexists()
+        )
         await self.accept()
         past_messages = ChatHistory.objects.filter(
             name=self.room_name
@@ -42,6 +50,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
             })
         for data in reversed(logs_retrieval):
             await self.send(text_data=json.dumps(data))
+        if blocked:
+            await self.close(code=4001)
+            return
+        await self.channel_layer.group_add(self.room_group_name, self.channel_name)
 
     async def disconnect(self, close_code):
         if self.room_group_name:
