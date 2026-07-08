@@ -251,9 +251,9 @@ def get_chatrooms(request):
         other_user = next((u for u in room.split("--") if u != username), None)
         last_msg = ChatHistory.objects.filter(name=room).order_by('-timestamp').first()
         res.append({
-            "room_name": chatroom_name,
+            "room_name": room,
             "other_user": other_user,
-            "last_message": last_msg if last_msg else None,
+            "last_message": last_msg.message if last_msg else None,
         })
     return Response(res)
 
