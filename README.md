@@ -219,7 +219,13 @@ Each developer worked on their own branch, created a Pull Request and merged int
 
 ### rribette
 
+- Designed the overall look of the website.
+- Wrote the frontend for most of the pages
 
+**Challenges faced:**
+- Get design to be reponsive including with growing lists ( FriendsList for example ) which included to create intermediate arrays
+- Choosing which variables would be responsible to refreshing the display
+- Understanding the values of 
 
 ### phillebr
 
