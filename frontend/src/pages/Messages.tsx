@@ -17,6 +17,7 @@ export default function ChatsList() {
 			if (!token)
 				navigate("/home");
 			async function getChats() {
+				ids.current.splice(0, ids.current.length);
 				const res = await fetch (`${BACKEND_URL}/api/all_user_chatrooms/`, {
 					credentials: 'omit',
 					headers: {

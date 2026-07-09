@@ -15,6 +15,7 @@ function FriendsList() {
 		useEffect(() => {
 			async function get_friends() {
 				let token = localStorage.getItem("access");
+				ids.current.splice(0, ids.current.length);
 				const response = await fetch (`${BACKEND_URL}/api/me/friends/`, {
 					method: 'GET',
 					credentials: 'omit',
