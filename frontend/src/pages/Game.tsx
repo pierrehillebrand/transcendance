@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import TopBar from './TopBar';
 import { useNavigate } from 'react-router';
 import { BACKEND_URL } from "../config";
-import { useParams } from 'react-router-dom'
 
 type User = {
   id: number
@@ -14,22 +13,30 @@ type User = {
   friends: Array<string>
 }
 
-function Invite({state, navigate, OnMainClick}){
+type InviteProps = {
+  state: string;
+  navigate: (path: string) => void;
+  OnMainClick: () => void;
+};
+
+function Invite({state, navigate, OnMainClick}: InviteProps){
 	let token = localStorage.getItem("access");
 	let logged = false;
 	const [friends, setFriends] = useState<Array<User> | null>(null)
 	if (token != null)
 		logged = true;
-	useEffect(() => {
-		fetch(`${BACKEND_URL}/api/me/friends`, {
-			headers: {
-				'Accept': 'application/json',
-				'Authorization': `Bearer ${token}`,
-			}
-		})
-		.then(response => response.json()) //convert to json
-		.then(data => setFriends(data))
-	}, [])
+	if (logged) {
+		useEffect(() => {
+			fetch(`${BACKEND_URL}/api/me/friends`, {
+				headers: {
+					'Accept': 'application/json',
+					'Authorization': `Bearer ${token}`,
+				}
+			})
+			.then(response => response.json()) //convert to json
+			.then(data => setFriends(data))
+		}, [])
+	}
 	if (state == "invite") {
 		if (!logged)
 			return <div className="flex h-20 w-full rounded-full justify-center items-center
