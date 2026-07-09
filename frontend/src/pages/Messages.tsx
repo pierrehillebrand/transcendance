@@ -98,7 +98,6 @@ export default function ChatsList() {
 						}
 					}
 					get_user()
-					console.log(isOnline);
 					setMsg(data.current[index].last_message);
 				}
 			}, [data]);
