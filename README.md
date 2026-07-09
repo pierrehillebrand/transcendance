@@ -181,10 +181,8 @@ Each developer worked on their own branch, created a Pull Request and merged int
 | WEB — Implement real-time features using WebSockets or similar technology. | Major | 2 | Django Channels + Redis | Lusavign, Rribette
 | WEB — Allow users to interact with other users. | Major | 2 | Django Channels + Redis | Lusavign |
 | WEB — Use an ORM for the database | Minor | 1 | Django ORM| gougier |
-| Accessibility and Internationalization — Support for multiple languages (at least 3 languages)| Minor | 1 | | Lusavign |
 | Accessibility and Internationalization — Support for additional browsers.| Minor | 1 | | gougier, Lusavign, Rribette, Phillebr |
 | User Management — Standard user management and authentication | Major | 2 | Custom user model, JWT| gougier, Rribette, Lusavign |
-| User Management — Game statistics and match history  | Minor | 1 | Track user game statistics  | Lusavign |
 | User Management — Implement remote authentication with OAuth 2.0 | Minor | 1 | 42 (manual authorization-code exchange) & Google OAuth (via django-allauth)| gougier |
 | Artificial Intelligence — Introduce an AI Opponent for games | Major | 2 | The AI must be challenging and able to win occasionally. | phillebr |
 | Gaming and user experience — Implement a complete web-based game where users can play against each other | Major | 2 | | phillebr |
