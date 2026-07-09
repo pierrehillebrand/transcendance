@@ -47,6 +47,8 @@ export default function ChatsList() {
 			const [ name, setName ] = useState("");
 			const [ msg, setMsg ] = useState("");
 			const [ isOnline, setIsOnline ] = useState(false);
+			const id = useRef(0);
+			const username = useRef("");
 	
 			function Button() {
 				return (
@@ -59,6 +61,9 @@ export default function ChatsList() {
 			}
 
 			useEffect(() => {
+				const token = localStorage.getItem('access');
+				if (!token)
+					navigate("/home");
 				if (data.current && data.current.length > index) {
 					async function get_user() {
 						const response = await fetch (`${BACKEND_URL}/api/users/${data.current[index].other_user}/`, 
@@ -71,19 +76,42 @@ export default function ChatsList() {
 							const resp = await response.json();
 							setName(resp.display_name);
 							setAvatar(resp.avatar);
-							setIsOnline(resp.isOnline);
+							setIsOnline(resp.is_online);
+							username.current = resp.username;
+							id.current = resp.id;
+
+							const res = await fetch (`${BACKEND_URL}/api/blocked_status/${id.current}`, {
+								headers: {
+									'Accept': 'application/json',
+									'Authorization': `Bearer ${token}`,
+								},
+							});
+							if (res.ok){
+								const resj = await res.json();
+								if (resj.is_blocked) 
+									setIsOnline(false);
+							}
+							else {
+								if ( await refresh())
+									get_user();
+							}
 						}
 					}
 					get_user()
+					console.log(isOnline);
 					setMsg(data.current[index].last_message);
 				}
 			}, [data]);
 
 			return (
 				<div className="flex flex-row bg-slate-300 w-9/10 h-10 justify-center rounded-full">
-					<img src={avatar} className="rounded-full h-9/10 aspect-square mx-2 justify-center items-center self-center"/>
-					<div className="flex justify-center items-center mr-2"> {name} </div>
-					<span className={"justify-center self-center mr-20 " + (isOnline ? "text-green-500" : "text-gray-400")}>●</span>
+					<button className="flex flex-row w-50 rounded-full mr-10 
+					hover:scale-95 hover:bg-slate-200" 
+					onClick={() => navigate(`/users/${username.current}`)}>	
+						<img src={avatar} className="rounded-full h-9/10 aspect-square mx-2 justify-center items-center self-center"/>
+						<div className="flex justify-center items-center mr-2"> {name} </div>
+						<span className={"justify-center self-center  " + (isOnline ? "text-green-500" : "text-gray-400")}>●</span>
+					</button>
 					<div className="flex justify-left w-full items-center" > {msg} </div> 
 					<Button />
 				</div>
