@@ -108,7 +108,7 @@ export default function ChatsList() {
       return (
 	<>
 	<div className="w-dvw h-dvh flex items-center justify-center bg-slate-300">
-        <div className="flex flex-col h-240 w-200 gap-5 justify-around rounded-4xl items-center shadow-md bg-slate-200">
+        <div className="flex flex-col h-dvh w-200 gap-5 justify-around rounded-4xl items-center shadow-md bg-slate-200">
         <FriendsList_without_add />
 			<button className="flex relative bg-slate-400 w-40 h-10 rounded-full justify-center items-center shadow-md bg-slate-400
               transition-all
