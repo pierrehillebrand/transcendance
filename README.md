@@ -190,7 +190,7 @@ Each developer worked on their own branch, created a Pull Request and merged int
 | Gaming and user experience — Advanced chat features | Major | 2 | WebSockets via Django Channels + Redis | Lusavign |
 
 
-**Total points: 21**
+**Total points: 19**
 
 ### Module justifications
 
