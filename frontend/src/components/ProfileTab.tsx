@@ -58,6 +58,13 @@ function ProfileTab({ logged }) {
 			get_me();
 		}, []);
 
+	useEffect(() =>{
+	if (icon){
+		const img = new Image();
+		img.src = icon;
+	}
+	}, [icon]);
+
 		if (clicked) {
 			return (
 				<>

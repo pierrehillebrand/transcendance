@@ -1,6 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import TopBar from './pages/TopBar.tsx'
-import MainBody from './pages/MainBody.tsx'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import LogPage from './pages/LogPage.tsx'
 import FrontPage from './pages/FrontPage.tsx'
 import Register from './pages/Register.tsx'
@@ -13,11 +11,11 @@ import Chatroom from './pages/Chat.tsx'
 import Game from './pages/SoloGame.tsx'
 import Select from './pages/Game.tsx'
 import GameRoom from './pages/GameRoom.tsx'
-import ChatsList from './pages/ChatsList.tsx'
+import ChatsList from './pages/Messages.tsx'
 import { useEffect } from 'react'
+import {Navigate} from 'react-router'
 
 import "./index.css"
-import Privacy from './pages/Privacy_Policy.tsx'
 
 function App() {
 	function resetApp()
