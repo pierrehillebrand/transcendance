@@ -83,10 +83,10 @@ make fclean
 
 | Member | Login | Role(s) | Responsibilities |
 |--------|-------|---------|------------------|
-| phillebr | [Tech Lead / Developer] | [Game implementation] | Write code for assigned features, participate in code reviews, test implementations, document work.
-| lusavign | [Product Owner/ Tech Lead/ Developer] | [Backend API, chat, Accessibility and Internationalization] | Validates completed work, Makes decisions on features and priorities.
-| rribette | [Product Owner/ Tech Lead/ Developer] | Frontend UI/UX | Makes decisions on features and priorities, Validates completed work
-| gougier | [Project Manager/ Tech Lead / Developer] | [Authentication, backend API, infrastructure] | Organizes team meetings and planning sessions. Tracks progress and deadlines. Ensures team communication. Manages risks and blockers.
+| phillebr | [Developer] | [Game implementation] | Write code for assigned features, participate in code reviews, test implementations, document work.
+| lusavign | [Tech Lead/ Developer] | [Backend API, chat, Accessibility and Internationalization] | Validates completed work, Makes decisions on features and priorities.
+| rribette | [Product Owner/ Developer] | Frontend UI/UX | Makes decisions on features and priorities, Validates completed work
+| gougier | [Project Manager/ Developer] | [Authentication, backend API, infrastructure] | Organizes team meetings and planning sessions. Tracks progress and deadlines. Ensures team communication. Manages risks and blockers.
 
 ## Project Management
 
