@@ -59,9 +59,8 @@ export default function ChatRoom() {
 
 
   useEffect(() => {
-    if (!otherId) 
-      return;
-    
+    // if (!otherId) 
+    //   return;
     const allowedusers = roomName?.split("--").filter(Boolean);
     if (!allowedusers?.includes(selfusername ?? "")) {
       navigate("/home");
