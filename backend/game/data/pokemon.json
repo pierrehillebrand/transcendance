@@ -326,17 +326,6 @@
         "max_pp": 40
       },
       {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "strength",
         "type": "normal",
         "power": 80,
@@ -520,17 +509,6 @@
         "flavor_text": "Reduces the foe's ATTACK.",
         "category": "status",
         "max_pp": 40
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "hyper-beam",
@@ -972,17 +950,6 @@
         "flavor_text": "Reduces the foe's ATTACK.",
         "category": "status",
         "max_pp": 40
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       }
     ],
     "hp": 58,
@@ -1327,17 +1294,6 @@
         "max_pp": 25
       },
       {
-        "name": "mist",
-        "type": "ice",
-        "power": null,
-        "accuracy": null,
-        "pp": 30,
-        "effect": "Pokemon on the user's side of the field are immune to stat-lowering effects for five turns. guard swap, heart swap, and power swap may still be used. defog used by an opponent will end this effect.",
-        "flavor_text": "Prevents stat reduction.",
-        "category": "status",
-        "max_pp": 30
-      },
-      {
         "name": "water-gun",
         "type": "water",
         "power": 40,
@@ -1523,17 +1479,6 @@
         "flavor_text": "An attack that may cause flinching.",
         "category": "physical",
         "max_pp": 25
-      },
-      {
-        "name": "mist",
-        "type": "ice",
-        "power": null,
-        "accuracy": null,
-        "pp": 30,
-        "effect": "Pokemon on the user's side of the field are immune to stat-lowering effects for five turns. guard swap, heart swap, and power swap may still be used. defog used by an opponent will end this effect.",
-        "flavor_text": "Prevents stat reduction.",
-        "category": "status",
-        "max_pp": 30
       },
       {
         "name": "water-gun",
@@ -1723,28 +1668,6 @@
         "max_pp": 25
       },
       {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
-        "name": "mist",
-        "type": "ice",
-        "power": null,
-        "accuracy": null,
-        "pp": 30,
-        "effect": "Pokemon on the user's side of the field are immune to stat-lowering effects for five turns. guard swap, heart swap, and power swap may still be used. defog used by an opponent will end this effect.",
-        "flavor_text": "Prevents stat reduction.",
-        "category": "status",
-        "max_pp": 30
-      },
-      {
         "name": "water-gun",
         "type": "water",
         "power": 40,
@@ -1856,7 +1779,7 @@
           "stat": "defense",
           "stages": 1
         },
-        "flavor_text": "Stiffens the body\u2019s muscles to raise DEFENSE.",
+        "flavor_text": "Stiffens the body's muscles to raise DEFENSE.",
         "category": "status",
         "max_pp": 30
       }
@@ -1897,17 +1820,6 @@
         "flavor_text": "Whips up a strong gust of wind.",
         "category": "special",
         "max_pp": 35
-      },
-      {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "headbutt",
@@ -2139,7 +2051,7 @@
           "stat": "defense",
           "stages": 1
         },
-        "flavor_text": "Stiffens the body\u2019s muscles to raise DEFENSE.",
+        "flavor_text": "Stiffens the body's muscles to raise DEFENSE.",
         "category": "status",
         "max_pp": 30
       }
@@ -2388,17 +2300,6 @@
         "max_pp": 35
       },
       {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "fly",
         "type": "flying",
         "power": 90,
@@ -2518,17 +2419,6 @@
         "flavor_text": "Raises ATTACK if the user is hit.",
         "category": "physical",
         "max_pp": 20
-      },
-      {
-        "name": "mimic",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 10,
-        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5. If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail. This effect vanishes when the user leaves the field. If chatter, metronome, mimic, sketch, or struggle is selected, this move will fail. This move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
-        "flavor_text": "Copies a move used by the foe.",
-        "category": "status",
-        "max_pp": 10
       }
     ],
     "hp": 40,
@@ -2580,17 +2470,6 @@
         "max_pp": 35
       },
       {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "fly",
         "type": "flying",
         "power": 90,
@@ -2710,17 +2589,6 @@
         "flavor_text": "Raises ATTACK if the user is hit.",
         "category": "physical",
         "max_pp": 20
-      },
-      {
-        "name": "mimic",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 10,
-        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5. If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail. This effect vanishes when the user leaves the field. If chatter, metronome, mimic, sketch, or struggle is selected, this move will fail. This move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
-        "flavor_text": "Copies a move used by the foe.",
-        "category": "status",
-        "max_pp": 10
       }
     ],
     "hp": 63,
@@ -2770,17 +2638,6 @@
         "flavor_text": "Strikes the target with wings.",
         "category": "physical",
         "max_pp": 35
-      },
-      {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "fly",
@@ -3251,17 +3108,6 @@
         "max_pp": 25
       },
       {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "water-gun",
         "type": "water",
         "power": 40,
@@ -3363,17 +3209,6 @@
         "flavor_text": "Strikes the target with wings.",
         "category": "physical",
         "max_pp": 35
-      },
-      {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "fly",
@@ -3558,17 +3393,6 @@
         "flavor_text": "Strikes the target with wings.",
         "category": "physical",
         "max_pp": 35
-      },
-      {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "fly",
@@ -6188,17 +6012,6 @@
         "max_pp": 30
       },
       {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "disable",
         "type": "normal",
         "power": null,
@@ -6388,17 +6201,6 @@
         "flavor_text": "Lowers the foe's DEFENSE.",
         "category": "status",
         "max_pp": 30
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "disable",
@@ -6948,17 +6750,6 @@
         "max_pp": 35
       },
       {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "fly",
         "type": "flying",
         "power": 90,
@@ -7142,17 +6933,6 @@
         "flavor_text": "Strikes the target with wings.",
         "category": "physical",
         "max_pp": 35
-      },
-      {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "fly",
@@ -8521,17 +8301,6 @@
         "max_pp": 35
       },
       {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "headbutt",
         "type": "normal",
         "power": 70,
@@ -9407,17 +9176,6 @@
         "flavor_text": "Reduces the foe's ATTACK.",
         "category": "status",
         "max_pp": 40
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "water-gun",
@@ -10385,17 +10143,6 @@
         "max_pp": 25
       },
       {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "ember",
         "type": "fire",
         "power": 40,
@@ -10559,17 +10306,6 @@
         "flavor_text": "An attack that may cause flinching.",
         "category": "physical",
         "max_pp": 25
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "ember",
@@ -10751,17 +10487,6 @@
         "flavor_text": "A tackle that also hurts the user.",
         "category": "physical",
         "max_pp": 15
-      },
-      {
-        "name": "mist",
-        "type": "ice",
-        "power": null,
-        "accuracy": null,
-        "pp": 30,
-        "effect": "Pokemon on the user's side of the field are immune to stat-lowering effects for five turns. guard swap, heart swap, and power swap may still be used. defog used by an opponent will end this effect.",
-        "flavor_text": "Prevents stat reduction.",
-        "category": "status",
-        "max_pp": 30
       },
       {
         "name": "water-gun",
@@ -10988,17 +10713,6 @@
         "max_pp": 15
       },
       {
-        "name": "mist",
-        "type": "ice",
-        "power": null,
-        "accuracy": null,
-        "pp": 30,
-        "effect": "Pokemon on the user's side of the field are immune to stat-lowering effects for five turns. guard swap, heart swap, and power swap may still be used. defog used by an opponent will end this effect.",
-        "flavor_text": "Prevents stat reduction.",
-        "category": "status",
-        "max_pp": 30
-      },
-      {
         "name": "water-gun",
         "type": "water",
         "power": 40,
@@ -11182,17 +10896,6 @@
         "flavor_text": "A tackle that also hurts the user.",
         "category": "physical",
         "max_pp": 15
-      },
-      {
-        "name": "mist",
-        "type": "ice",
-        "power": null,
-        "accuracy": null,
-        "pp": 30,
-        "effect": "Pokemon on the user's side of the field are immune to stat-lowering effects for five turns. guard swap, heart swap, and power swap may still be used. defog used by an opponent will end this effect.",
-        "flavor_text": "Prevents stat reduction.",
-        "category": "status",
-        "max_pp": 30
       },
       {
         "name": "water-gun",
@@ -13998,17 +13701,6 @@
         "max_pp": 15
       },
       {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "flamethrower",
         "type": "fire",
         "power": 90,
@@ -15031,28 +14723,6 @@
         "max_pp": 20
       },
       {
-        "name": "teleport",
-        "type": "psychic",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Does nothing. Wild battles end immediately.",
-        "flavor_text": "A move for fleeing from battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
-        "name": "mimic",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 10,
-        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5. If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail. This effect vanishes when the user leaves the field. If chatter, metronome, mimic, sketch, or struggle is selected, this move will fail. This move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
-        "flavor_text": "Copies a move used by the foe.",
-        "category": "status",
-        "max_pp": 10
-      },
-      {
         "name": "screech",
         "type": "normal",
         "power": null,
@@ -15242,28 +14912,6 @@
         "flavor_text": "Raises ATTACK if the user is hit.",
         "category": "physical",
         "max_pp": 20
-      },
-      {
-        "name": "teleport",
-        "type": "psychic",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Does nothing. Wild battles end immediately.",
-        "flavor_text": "A move for fleeing from battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
-        "name": "mimic",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 10,
-        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5. If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail. This effect vanishes when the user leaves the field. If chatter, metronome, mimic, sketch, or struggle is selected, this move will fail. This move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
-        "flavor_text": "Copies a move used by the foe.",
-        "category": "status",
-        "max_pp": 10
       }
     ],
     "hp": 50,
@@ -15305,17 +14953,6 @@
         "flavor_text": "Strikes the target with wings.",
         "category": "physical",
         "max_pp": 35
-      },
-      {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "fly",
@@ -15503,17 +15140,6 @@
         "flavor_text": "Strikes the target with wings.",
         "category": "physical",
         "max_pp": 35
-      },
-      {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "fly",
@@ -17066,17 +16692,6 @@
         "max_pp": 15
       },
       {
-        "name": "mimic",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 10,
-        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5. If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail. This effect vanishes when the user leaves the field. If chatter, metronome, mimic, sketch, or struggle is selected, this move will fail. This move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
-        "flavor_text": "Copies a move used by the foe.",
-        "category": "status",
-        "max_pp": 10
-      },
-      {
         "name": "double-team",
         "type": "normal",
         "power": null,
@@ -17263,17 +16878,6 @@
         "flavor_text": "The user's level equals damage HP.",
         "category": "special",
         "max_pp": 15
-      },
-      {
-        "name": "mimic",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 10,
-        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5. If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail. This effect vanishes when the user leaves the field. If chatter, metronome, mimic, sketch, or struggle is selected, this move will fail. This move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
-        "flavor_text": "Copies a move used by the foe.",
-        "category": "status",
-        "max_pp": 10
       },
       {
         "name": "double-team",
@@ -17596,17 +17200,6 @@
         "flavor_text": "A tackle that also hurts the user.",
         "category": "physical",
         "max_pp": 15
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "strength",
@@ -18655,28 +18248,6 @@
         "max_pp": 20
       },
       {
-        "name": "teleport",
-        "type": "psychic",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Does nothing. Wild battles end immediately.",
-        "flavor_text": "A move for fleeing from battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
-        "name": "mimic",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 10,
-        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5. If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail. This effect vanishes when the user leaves the field. If chatter, metronome, mimic, sketch, or struggle is selected, this move will fail. This move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
-        "flavor_text": "Copies a move used by the foe.",
-        "category": "status",
-        "max_pp": 10
-      },
-      {
         "name": "screech",
         "type": "normal",
         "power": null,
@@ -18866,28 +18437,6 @@
         "flavor_text": "Raises ATTACK if the user is hit.",
         "category": "physical",
         "max_pp": 20
-      },
-      {
-        "name": "teleport",
-        "type": "psychic",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Does nothing. Wild battles end immediately.",
-        "flavor_text": "A move for fleeing from battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
-        "name": "mimic",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 10,
-        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5. If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail. This effect vanishes when the user leaves the field. If chatter, metronome, mimic, sketch, or struggle is selected, this move will fail. This move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
-        "flavor_text": "Copies a move used by the foe.",
-        "category": "status",
-        "max_pp": 10
       }
     ],
     "hp": 60,
@@ -20451,17 +20000,6 @@
         "max_pp": 20
       },
       {
-        "name": "mimic",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 10,
-        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5. If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail. This effect vanishes when the user leaves the field. If chatter, metronome, mimic, sketch, or struggle is selected, this move will fail. This move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
-        "flavor_text": "Copies a move used by the foe.",
-        "category": "status",
-        "max_pp": 10
-      },
-      {
         "name": "screech",
         "type": "normal",
         "power": null,
@@ -20669,17 +20207,6 @@
         "flavor_text": "Raises ATTACK if the user is hit.",
         "category": "physical",
         "max_pp": 20
-      },
-      {
-        "name": "mimic",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 10,
-        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5. If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail. This effect vanishes when the user leaves the field. If chatter, metronome, mimic, sketch, or struggle is selected, this move will fail. This move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
-        "flavor_text": "Copies a move used by the foe.",
-        "category": "status",
-        "max_pp": 10
       },
       {
         "name": "screech",
@@ -20913,17 +20440,6 @@
         "flavor_text": "Reduces the foe's DEFENSE.",
         "category": "status",
         "max_pp": 30
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       }
     ],
     "hp": 80,
@@ -23128,17 +22644,6 @@
         "flavor_text": "Raises ATTACK if the user is hit.",
         "category": "physical",
         "max_pp": 20
-      },
-      {
-        "name": "mimic",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 10,
-        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5. If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail. This effect vanishes when the user leaves the field. If chatter, metronome, mimic, sketch, or struggle is selected, this move will fail. This move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
-        "flavor_text": "Copies a move used by the foe.",
-        "category": "status",
-        "max_pp": 10
       }
     ],
     "hp": 70,
@@ -23682,17 +23187,6 @@
         "flavor_text": "Reduces the foe's DEFENSE.",
         "category": "status",
         "max_pp": 30
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "ember",
@@ -24313,17 +23807,6 @@
         "max_pp": 25
       },
       {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "flamethrower",
         "type": "fire",
         "power": 90,
@@ -24476,17 +23959,6 @@
         "max_pp": 40
       },
       {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "sing",
         "type": "normal",
         "power": null,
@@ -24498,17 +23970,6 @@
         "flavor_text": "May cause the foe to fall asleep.",
         "category": "status",
         "max_pp": 15
-      },
-      {
-        "name": "mist",
-        "type": "ice",
-        "power": null,
-        "accuracy": null,
-        "pp": 30,
-        "effect": "Pokemon on the user's side of the field are immune to stat-lowering effects for five turns. guard swap, heart swap, and power swap may still be used. defog used by an opponent will end this effect.",
-        "flavor_text": "Prevents stat reduction.",
-        "category": "status",
-        "max_pp": 30
       },
       {
         "name": "water-gun",
@@ -24767,17 +24228,6 @@
         "max_pp": 40
       },
       {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "dig",
         "type": "ground",
         "power": 80,
@@ -24967,28 +24417,6 @@
         "max_pp": 40
       },
       {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
-        "name": "mist",
-        "type": "ice",
-        "power": null,
-        "accuracy": null,
-        "pp": 30,
-        "effect": "Pokemon on the user's side of the field are immune to stat-lowering effects for five turns. guard swap, heart swap, and power swap may still be used. defog used by an opponent will end this effect.",
-        "flavor_text": "Prevents stat reduction.",
-        "category": "status",
-        "max_pp": 30
-      },
-      {
         "name": "water-gun",
         "type": "water",
         "power": 40,
@@ -25174,17 +24602,6 @@
         "flavor_text": "Reduces the foe's ATTACK.",
         "category": "status",
         "max_pp": 40
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "hyper-beam",
@@ -25375,17 +24792,6 @@
         "flavor_text": "Reduces the foe's ATTACK.",
         "category": "status",
         "max_pp": 40
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "ember",
@@ -26468,17 +25874,6 @@
         "max_pp": 35
       },
       {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "fly",
         "type": "flying",
         "power": 90,
@@ -26538,17 +25933,6 @@
         "flavor_text": "An attack that may cause flinching.",
         "category": "physical",
         "max_pp": 25
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "supersonic",
@@ -26701,17 +26085,6 @@
         "max_pp": 15
       },
       {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "mega-kick",
         "type": "normal",
         "power": 120,
@@ -26861,17 +26234,6 @@
         "max_pp": 35
       },
       {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "fly",
         "type": "flying",
         "power": 90,
@@ -26929,28 +26291,6 @@
           "stages": -1
         },
         "flavor_text": "Reduces the foe's DEFENSE.",
-        "category": "status",
-        "max_pp": 30
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
-        "name": "mist",
-        "type": "ice",
-        "power": null,
-        "accuracy": null,
-        "pp": 30,
-        "effect": "Pokemon on the user's side of the field are immune to stat-lowering effects for five turns. guard swap, heart swap, and power swap may still be used. defog used by an opponent will end this effect.",
-        "flavor_text": "Prevents stat reduction.",
         "category": "status",
         "max_pp": 30
       },
@@ -27047,17 +26387,6 @@
         "max_pp": 10
       },
       {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "fly",
         "type": "flying",
         "power": 90,
@@ -27117,17 +26446,6 @@
         "flavor_text": "Reduces the foe's DEFENSE.",
         "category": "status",
         "max_pp": 30
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "hyper-beam",
@@ -27267,17 +26585,6 @@
         "max_pp": 35
       },
       {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
-      },
-      {
         "name": "fly",
         "type": "flying",
         "power": 90,
@@ -27337,17 +26644,6 @@
         "flavor_text": "Reduces the foe's DEFENSE.",
         "category": "status",
         "max_pp": 30
-      },
-      {
-        "name": "roar",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Scares wild foes to end battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "ember",
@@ -27548,17 +26844,6 @@
         "flavor_text": "An attack that may inflict a burn.",
         "category": "special",
         "max_pp": 15
-      },
-      {
-        "name": "mist",
-        "type": "ice",
-        "power": null,
-        "accuracy": null,
-        "pp": 30,
-        "effect": "Pokemon on the user's side of the field are immune to stat-lowering effects for five turns. guard swap, heart swap, and power swap may still be used. defog used by an opponent will end this effect.",
-        "flavor_text": "Prevents stat reduction.",
-        "category": "status",
-        "max_pp": 30
       },
       {
         "name": "water-gun",
@@ -28167,17 +27452,6 @@
         "max_pp": 15
       },
       {
-        "name": "mist",
-        "type": "ice",
-        "power": null,
-        "accuracy": null,
-        "pp": 30,
-        "effect": "Pokemon on the user's side of the field are immune to stat-lowering effects for five turns. guard swap, heart swap, and power swap may still be used. defog used by an opponent will end this effect.",
-        "flavor_text": "Prevents stat reduction.",
-        "category": "status",
-        "max_pp": 30
-      },
-      {
         "name": "water-gun",
         "type": "water",
         "power": 40,
@@ -28327,17 +27601,6 @@
         "flavor_text": "Cuts using claws, scythes, etc.",
         "category": "physical",
         "max_pp": 30
-      },
-      {
-        "name": "whirlwind",
-        "type": "normal",
-        "power": null,
-        "accuracy": null,
-        "pp": 20,
-        "effect": "Switches the target out for another of its trainer's Pokemon selected at random. Wild battles end immediately. Doesn't affect Pokemon with suction cups or under the effect of ingrain.",
-        "flavor_text": "Blows away the foe & ends battle.",
-        "category": "status",
-        "max_pp": 20
       },
       {
         "name": "fly",
