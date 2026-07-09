@@ -1,5 +1,6 @@
 import json
 import os
+import copy
 from channels.generic.websocket import AsyncWebsocketConsumer
 from game.models import Pokemon, Move
 from urllib.parse import parse_qs
@@ -107,6 +108,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 			)
 
 	async def disconnect(self, code):
+		self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
 		room = ROOMS.get(self.room_name)
 		if room:
 			room["players"].pop(self.username, None)
@@ -205,10 +207,10 @@ class GameConsumer(AsyncWebsocketConsumer):
 
 
 	def hit(self, attacking, move, defending):
-		accuracy = move["precision"]
+		accuracy = move["accuracy"]
 		if (attacking["accuracy_modifier"] < 0):
 			accuracy / (1 + (0.5 * abs(attacking["accuracy_modifier"])))
-		if (defending["evasiveness"] > 0):
+		if (defending["evasiveness_modifier"] > 0):
 			accuracy / (1 + (0.5 * defending["evasiveness_modifier"]))
 		if (randint(1, 100) <= accuracy):
 			return (True)
@@ -248,6 +250,8 @@ class GameConsumer(AsyncWebsocketConsumer):
 
 
 	def get_affinity(self, move, defending):
+		if ((not move["type"]) or (not move["power"])):
+			return 1
 		type_table = {"normal": {"normal": 1, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 1, "rock": 0.5, "ghost": 0, "dragon": 1},
 				"fire": {"normal": 1, "fire": 0.5, "water": 0.5, "grass": 2, "electric": 1, "ice": 2, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 2, "rock": 0.5, "ghost": 1, "dragon": 0.5},
 				"water": {"normal": 1, "fire": 2, "water": 0.5, "grass": 0.5, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 2, "flying": 1, "psy": 1, "bug": 1, "rock": 2, "ghost": 1, "dragon": 0.5},
@@ -266,8 +270,9 @@ class GameConsumer(AsyncWebsocketConsumer):
 		}
 		multiplier = 1
 		for type in defending["type"]:
-			multiplier *= type_table[move["type"][type]]
+			multiplier *= type_table[move["type"]][type]
 		return multiplier
+
 
 	def calculate_damage(self, attacking, move, defending):
 		attack = attacking["attack"]
@@ -297,13 +302,29 @@ class GameConsumer(AsyncWebsocketConsumer):
 		defending["hp"] = max(0, defending["hp"] - (self.get_affinity(move, defending) * move["power"] * special_atk / special_def))
 
 
+	def pokecopy(self, attacking, defending):
+		attacking["id"] = defending["id"]
+		attacking["type"] = copy.copy(defending["type"])
+		attacking["moves"] = copy.copy(defending["moves"])
+		attacking["attack"] = defending["attack"]
+		attacking["defense"] = defending["defense"]
+		attacking["special"] = defending["special"]
+		attacking["speed"] = defending["speed"]
+		attacking["attack_modifier"] = defending["attack_modifier"]
+		attacking["defense_modifier"] = defending["defense_modifier"]
+		attacking["speed_modifier"] = defending["speed_modifier"]
+		attacking["special_modifier"] = defending["special_modifier"]
+		attacking["accuracy_modifier"] = defending["accuracy_modifier"]
+		attacking["evasiveness_modifier"] = defending["evasiveness_modifier"]
+
+
 	def resolve_attack(self, attacking, move, defending, user):
 		base_msg = f"{attacking["name"]} used {move["name"]}"
 		multi = self.get_affinity(move, defending)
 		affinity_msg = ""
 		if (multi > 1):
 			affinity_msg = ";it is very effective"
-		elif (multi < 0):
+		elif (multi < 1):
 			affinity_msg = ";it is not very effective"
 		elif (multi == 0):
 			affinity_msg = ";but it failed"
@@ -317,6 +338,8 @@ class GameConsumer(AsyncWebsocketConsumer):
 						return (f"{attacking["name"]} is deep asleep", f"enemy {attacking["name"]} is deep asleep")
 				elif (attacking["status"] == "freeze"):
 					return (f"{attacking["name"]} is frozen", f"enemy {attacking["name"]} is frozen")
+				elif (attacking["is_stunned"]):
+					return (f"{attacking["name"]} flinched", f"enemy {attacking["name"]} flinched")
 				elif (attacking["status"] == "paralysis" and randint(1, 100) <= 25):
 					return (f"{attacking["name"]} is paralyzed", f"enemy {attacking["name"]} is paralyzed")
 				elif (attacking["status"] == "confused"):
@@ -335,24 +358,27 @@ class GameConsumer(AsyncWebsocketConsumer):
 							defense = defense / (1 + 0.5 * abs(attacking["defense_modifier"]))
 						attacking["hp"] = max(0, attacking["hp"] - (40 * attack / defense))
 						return (f"{attacking["name"]} hurt himself in his confusion", f"enemy {attacking["name"]} hurt himself in his confusion")
-				if (move["precision"] and self.hit(attacking, move, defending)):
+				if (move["accuracy"] and self.hit(attacking, move, defending)):
 					if (move["category"] == "physical"):
 						self.calculate_damage(attacking, move, defending)
 					elif (move["category"] == "special"):
 						self.calculate_special_damage(attacking, move, defending)
 					if ("chance" in move["effect"] and randint(1, 100) <= (move["effect"]["chance"] * 100)):
 						if ("stat" in move["effect"]):
-							self.change_modifier(attacking, move, defending)
+							return (self.change_modifier(attacking, move, defending))
 						else:
 							if (move["effect"]["statusCondition"] == "flinch"):
 								defending["is_stunned"] = True
 							else:
 								defending["status"] = move["effect"]["statusCondition"]
 								return (base_msg + f"{affinity_msg}" + f"; enemy {defending["name"]} is {move["effect"]["statusCondition"]}", f"enemy " + base_msg + f"{affinity_msg}" + f";{defending["name"]} is {move["effect"]["statusCondition"]}")
-					elif ("stat" in move["effect"]):
-						self.change_modifier(attacking, move, defending)
+					elif (move["category"] == "status"):
+						return (self.change_modifier(attacking, move, defending))
 					return (base_msg + f"{affinity_msg}", f"enemy " + base_msg + f"{affinity_msg}")
-				elif (not move["accuracy"]):
+				elif (move["name"] == "transform"):
+					self.pokecopy(attacking, defending)
+					return (base_msg + f";{attacking["name"]} transformed into {defending["name"]}", "enemy " + base_msg + f";enemy {attacking["name"]} transformed into {defending["name"]}")
+				elif ((not move["accuracy"]) and ("stat" in move["effect"])):
 					return (self.change_modifier(attacking, move, defending))
 				else:
 					return (base_msg + " and missed", f"enemy " + base_msg + " and missed")
@@ -404,9 +430,9 @@ class GameConsumer(AsyncWebsocketConsumer):
 				result_msg_1 += ";" + msg_status_p1
 				result_msg_2 += ";enemy " + msg_status_p1
 			msg_2 , msg_1 = self.resolve_attack(p2_current, m2, p1_current, p2)
-			if (msg_2.length() > 1):
+			if (len(msg_2) > 1):
 				result_msg_2 += ";" + msg_2
-			if (msg_1.length() > 1):
+			if (len(msg_1) > 1):
 				result_msg_1 += ";" + msg_1
 			if (p2_current["status"] == "burn" or p2_current["status"] == "poison" or p2_current["status"] == "badly poison"):
 				p2_current["hp"] -= p2_current["max_hp"] / 16
@@ -419,9 +445,9 @@ class GameConsumer(AsyncWebsocketConsumer):
 				result_msg_1 += ";enemy " + msg_status_p2
 				result_msg_2 += ";" + msg_status_p2
 			msg_1 , msg_2 = self.resolve_attack(p1_current, m1, p2_current, p1)
-			if (msg_2.length() > 1):
+			if (len(msg_2) > 1):
 				result_msg_2 += ";" + msg_2
-			if (msg_1.length() > 1):
+			if (len(msg_1) > 1):
 				result_msg_1 += ";" + msg_1
 			if (p1_current["status"] == "burn" or p1_current["status"] == "poison" or p1_current["status"] == "badly poison"):
 				p1_current["hp"] -= p1_current["max_hp"] / 16
@@ -429,6 +455,8 @@ class GameConsumer(AsyncWebsocketConsumer):
 				result_msg_2 += ";enemy " + msg_status_p1
 
 
+		p1_current["is_stunned"] = False
+		p2_current["is_stunned"] = False
 		for move in p1_current["moves"]:
 			if move["name"] == m1["name"]:
 				move["pp"] = max(0, move["pp"] - 1)
@@ -646,7 +674,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 		p2_current = p2_team["team"][p2_team["current"]]
 
 		result_msg_1, result_msg_2 = f"go {p1_current["name"]}!", f"{p1} sent {p1_current["name"]}"
-		msg_1, msg_2 = result_msg_1 + f"  {p2} sent {p2_current["name"]}", result_msg_2 + f"  go {p2_current["name"]}!"
+		msg_1, msg_2 = result_msg_1 + f";{p2} sent {p2_current["name"]}", result_msg_2 + f";go {p2_current["name"]}!"
 		await self.channel_layer.send(
 			room["players"][p1],
 			{

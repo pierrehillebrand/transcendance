@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BACKEND_URL } from '../config.ts';
 import { useParams, useNavigate } from "react-router";
 import TopBar from './TopBar';
 import LifeBar from "../components/LifeBar";
@@ -54,6 +55,11 @@ function GameRoom() {
 	const [pokemonList, setPokemonList] = useState<Array<Pokemon>>([])
 	const [selectedPokemon, setSelectedPokemon] = useState<Pokemon | null>(null)
 	const socketRef = useRef<WebSocket | null>(null);
+	// const selfid = parseInt(localStorage.getItem("id") ?? "0");
+	// const selfusername = localStorage.getItem("username");
+	// const otherusername = roomName?.split("--").find(x => x != selfusername);
+	// const [otherId, setOtherId] = useState<number | null>(null);
+	// const [isBlocked, setIsBlocked] = useState(false);
 
 	const [gameState, setGameState] = useState<GameState>("connecting");
 	const [log, setLog] = useState<string[]>([]);
@@ -64,6 +70,57 @@ function GameRoom() {
 	let logged = false;
 	if (token != null)
 		logged = true;
+
+	// useEffect(() => {
+	// 	if (!otherusername) return;
+	// 	fetch(`${BACKEND_URL}/api/users/${otherusername}/`, {
+	// 	  headers: { 'Accept': 'application/json' },
+	// 	})
+	// 	  .then(res => res.json())
+	// 	  .then(data => { if (data?.id) setOtherId(data.id); })
+	// 	  .catch(() => {});
+	// }, [otherusername]);
+
+	// useEffect(() => {
+	// 	if (!otherId) 
+	// 	return;
+	// 	async function checkBlocked() {
+	// 		const res = await fetch(`${BACKEND_URL}/api/blocked_status/${otherId}`, {
+	// 			headers: {
+	// 			'Accept': 'application/json',
+	// 			'Authorization': `Bearer ${localStorage.getItem('access')}`,
+	// 			},
+	// 		});
+	// 		if (res.ok) {
+	// 			const data = await res.json();
+	// 			setIsBlocked(data.is_blocked);
+	// 		}
+    // 	}
+	// 	checkBlocked();
+	// 	const interval = setInterval(checkBlocked, 5000);
+	// 	return () => clearInterval(interval);
+	// }, [otherId]);
+
+	// useEffect(() => {
+	// 	const allowedusers = roomName?.split("--").filter(Boolean);
+	// 	if (!allowedusers?.includes(selfusername ?? "")) {
+	// 		navigate("/home");
+	// 		return;
+	// 	}
+	// 	const isValidRoom = allowedusers?.length === 2 && 
+	// 	allowedusers[0] !== allowedusers[1] && 
+	// 	allowedusers.includes(selfusername ?? "");
+	// 	if (!isValidRoom) {
+	// 		navigate("/home");
+	// 		return;
+	// 	}
+	// 	const RealRoomName = selfid < otherId
+	// 	? [selfusername, otherusername].join("--")
+	// 	: [otherusername, selfusername].join("--");
+	// 	if (RealRoomName !== roomName) {
+	// 		navigate(`/gameRoom/${RealRoomName}`);
+	// 	}
+    // }, [roomName, selfid, selfusername, otherId, otherusername, roomName, navigate]);
 
 	function sendMove(move: Moves) {
 		if (!socketRef.current) return;
@@ -128,6 +185,14 @@ function GameRoom() {
 		);
 
 		setSelectedMove(tempMoves);
+	}
+
+	function removePokemon(toRemove: Pokemon) {
+		let tempTeam: Array<Pokemon> = team.filter(
+			(pokemon) => pokemon !== toRemove
+		);
+
+		setTeam(tempTeam);
 	}
 
 	function addPokemon()
@@ -359,8 +424,27 @@ function GameRoom() {
 
 				{gameState === "choosing_pokemon" && (
 					<div className='flex flex-box'>
+						{team.length > 0 && (
+							<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25 justify-center'>
+								<p className="flex justify-center">Your team</p>
+								{team.map((pokemon: Pokemon, index) => (
+									<button 
+										key={index}
+										className="flex h-20 w-full rounded-full justify-center items-center
+										text-slate-700 bg-blue-500
+										transition-all duration-300
+										hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+										onClick={() => (removePokemon(pokemon))}
+									>
+										<img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`}/>
+										{pokemon.name}
+									</button>
+
+								))}
+							</div>
+						)}
 						<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25'>
-							<p>List of pokemon</p>
+							<p className="flex justify-center">List of pokemon</p>
 							{pokemonList.map((pokemon: Pokemon) => (
 								selectedPokemon !== pokemon ? (
 									<button
@@ -385,12 +469,12 @@ function GameRoom() {
 										{pokemon.name}
 									</button>
 								)
-								))}
+							))}
 						</div>
 						{selectedPokemon !== null && (
 							<div className='flex flex-col gap-5'>
 								<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25'>
-									<p>Allowed moves</p>
+									<p className="flex justify-center">Allowed moves</p>
 									{selectedPokemon.moves.map((moves: Moves) => (
 										!selectedMove.includes(moves)	&& (
 											<button
@@ -421,7 +505,7 @@ function GameRoom() {
 						)}
 						{(selectedMove?.length > 0) && (
 							<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25'>
-								<p></p>
+								<p className="flex justify-center">Currently selected moves</p>
 								{selectedMove.map((moves: Moves) => (
 									<button
 										key={moves.name}
