@@ -11,7 +11,7 @@ import Chatroom from './pages/Chat.tsx'
 import Game from './pages/SoloGame.tsx'
 import Select from './pages/Game.tsx'
 import GameRoom from './pages/GameRoom.tsx'
-import ChatsList from './pages/ChatsList.tsx'
+import ChatsList from './pages/Messages.tsx'
 import { useEffect } from 'react'
 import {Navigate} from 'react-router'
 

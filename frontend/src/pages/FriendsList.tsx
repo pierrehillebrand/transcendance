@@ -15,6 +15,7 @@ function FriendsList() {
 		useEffect(() => {
 			async function get_friends() {
 				let token = localStorage.getItem("access");
+				ids.current.splice(0, ids.current.length);
 				const response = await fetch (`${BACKEND_URL}/api/me/friends/`, {
 					method: 'GET',
 					credentials: 'omit',
@@ -211,7 +212,9 @@ function FriendsList() {
 
 	return (
 		<>
-			<div className="flex flex-col h-full border-t-50 w-1/20 min-w-15 hover:w-1/10 hover:min-w-30 border-slate-300 bg-slate-200 justify-between shadow-lg"
+			<div className="flex flex-col h-full min-h-100 border-t-50 w-1/20 min-w-15
+			hover:w-1/10 hover:min-w-30 bo
+			rder-slate-300 bg-slate-200 justify-between shadow-lg"
 				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
 				<List />
 				<ButtonAdd />
