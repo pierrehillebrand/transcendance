@@ -64,6 +64,7 @@ services:
     command: >
       sh -c "python manage.py migrate &&
             python manage.py shell < setup_google_app.py &&
+            python manage.py load_pokemon &&
             python manage.py runserver 0.0.0.0:8000"
 
   frontend:
