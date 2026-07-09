@@ -4,7 +4,7 @@ import pokemonData from "./pokemonData";
 import TopBar from './TopBar';
 import type {Pokemon} from "./pokemonData";
 import type {Attack} from "./pokemonData";
-
+import LifeBar from '../components/LifeBar';
 
 function Game() {
 	const [playerPokemon, setPlayerPokemon] = useState<Pokemon | null>(null)
@@ -166,7 +166,7 @@ function Game() {
 								<h3>{playerPokemon?.name}</h3>
 								<img src={playerPokemon?.sprite}
 								alt={playerPokemon?.name}></img>
-								{renderLifeBar(playerPokemon?.hp, playerPokemon?.maxHp)} <p>HP:{playerPokemon?.hp}</p>
+								<LifeBar hp={playerPokemon?.hp} maxHp={playerPokemon?.maxHp} />
 							</div>
 							<div>
 								<h3>{opponentPokemon?.name}</h3>

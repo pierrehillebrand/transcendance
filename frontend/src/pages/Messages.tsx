@@ -71,7 +71,7 @@ export default function ChatsList() {
 							const resp = await response.json();
 							setName(resp.display_name);
 							setAvatar(resp.avatar);
-							setIsOnline(resp.isOnline);
+							setIsOnline(resp.is_online);
 						}
 					}
 					get_user()
