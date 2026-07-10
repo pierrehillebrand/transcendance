@@ -251,60 +251,75 @@ function GameRoom() {
 
 		socket.onmessage = (e) => {
 			const data = JSON.parse(e.data);
+			let msg = [""]
+			if (data.message)
+			{
+				msg = data.message.split(";")
+			}
 
 			console.log(data)
 			switch (data.type) {
-		case "battle_start":
-			setGameState("choosing_move");
-			break;
+				case "battle_start":
+					setGameState("choosing_move");
+					break;
 
-		case "game_state":
-			setLog((prev) => [...prev, data.message]);
-			console.log(data.state)
-			setGameState("choosing_move");
-			setTeam(data.state.your_team)
-			setSelectedPokemon(data.state.current_pokemon)
-			setEnemyPokemon(data.state.enemy)
-			break;
+				case "game_state":
+					for (let i = 0; i < msg.length; i++){
+						setLog((prev) => [...prev, msg[i]]);
+					}
+					console.log(data.state)
+					setGameState("choosing_move");
+					setTeam(data.state.your_team)
+					setSelectedPokemon(data.state.current_pokemon)
+					setEnemyPokemon(data.state.enemy)
+					break;
 
-		case "send_pokemon":
-			setLog((prev) => [...prev, data.message]);
-			console.log(data.state)
-			setGameState("send_pokemon");
-			setTeam(data.state.your_team)
-			setSelectedPokemon(data.state.current_pokemon)
-			setEnemyPokemon(data.state.enemy)
-			break;
+				case "send_pokemon":
+					for (let i = 0; i < msg.length; i++){
+						setLog((prev) => [...prev, msg[i]]);
+					}
+					console.log(data.state)
+					setGameState("send_pokemon");
+					setTeam(data.state.your_team)
+					setSelectedPokemon(data.state.current_pokemon)
+					setEnemyPokemon(data.state.enemy)
+					break;
 
-		case "choosing_pokemon":
-			setGameState("choosing_pokemon")
-			setPokemonList(data.pokemon.sort((a: Pokemon,b: Pokemon) => a.id - b.id))
-			console.log(data.pokemon)
-			break;
-				
-		case "wait":
-			setGameState("waiting_resolution");
-			setLog((prev) => [...prev, data.message]);
-			setEnemyPokemon(data.state.enemy)
-			break;
+				case "choosing_pokemon":
+					setGameState("choosing_pokemon")
+					setPokemonList(data.pokemon.sort((a: Pokemon,b: Pokemon) => a.id - b.id))
+					console.log(data.pokemon)
+					break;
+						
+				case "wait":
+					setGameState("waiting_resolution");
+					for (let i = 0; i < msg.length; i++){
+						setLog((prev) => [...prev, msg[i]]);
+					}
+					setEnemyPokemon(data.state.enemy)
+					break;
 
-		case "turn_result":
-			setLog((prev) => [...prev, data.message]);
-			console.log(data.state)
-			setGameState("choosing_move");
-			setTeam(data.state.your_team)
-			setSelectedPokemon(data.state.current_pokemon)
-			setEnemyPokemon(data.state.enemy)
-			break;
+				case "turn_result":
+					for (let i = 0; i < msg.length; i++){
+						setLog((prev) => [...prev, msg[i]]);
+					}
+					console.log(data.state)
+					setGameState("choosing_move");
+					setTeam(data.state.your_team)
+					setSelectedPokemon(data.state.current_pokemon)
+					setEnemyPokemon(data.state.enemy)
+					break;
 
-		case "battle_end":
-			setTeam(data.state.your_team)
-			setSelectedPokemon(data.state.current_pokemon)
-			setEnemyPokemon(data.state.enemy)
-			setGameState("battle_over");
-			setLog((prev) => [...prev, data.message]);
-			break;
-			}
+				case "battle_end":
+					setTeam(data.state.your_team)
+					setSelectedPokemon(data.state.current_pokemon)
+					setEnemyPokemon(data.state.enemy)
+					setGameState("battle_over");
+					for (let i = 0; i < msg.length; i++){
+						setLog((prev) => [...prev, msg[i]]);
+					}
+					break;
+					}
 		};
 
 		socket.onerror = console.error;
