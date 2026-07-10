@@ -250,7 +250,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 
 
 	def get_affinity(self, move, defending):
-		if ((not move["type"]) or (not move["power"])):
+		if (("type" not in move) or (not move["power"])):
 			return 1
 		type_table = {"normal": {"normal": 1, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 1, "rock": 0.5, "ghost": 0, "dragon": 1},
 				"fire": {"normal": 1, "fire": 0.5, "water": 0.5, "grass": 2, "electric": 1, "ice": 2, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 2, "rock": 0.5, "ghost": 1, "dragon": 0.5},
