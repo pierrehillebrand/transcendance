@@ -25,13 +25,41 @@ function App() {
 		localStorage.removeItem("data");
 	}
 
-	useEffect(() => {
-    const token = localStorage.getItem("access");
-    if (!token)
-		return;
-    const ws = new WebSocket(`wss://${window.location.host}/ws/presence/?token=${token}`);
-    return () => ws.close();
-  }, []);
+	// useEffect(() => {
+    // const token = localStorage.getItem("access");
+    // if (!token)
+	// 	return;
+    // const ws = new WebSocket(`wss://${window.location.host}/ws/presence/?token=${token}`);
+    // return () => ws.close();
+// 	const ws = new WebSocket(`wss://${window.location.host}/ws/presence/?token=${token}`);
+// 	ws.onmessage = (e) => {
+//     const data = JSON.parse(e.data);
+//     setUsers(prev => prev.map(u =>
+//         u.id === data.user_id ? { ...u, is_online: data.is_online } : u
+//     ));
+// };
+// return () => ws.close();
+//   }, []);
+
+	// useEffect(() => {
+	// 	fetch(`${BACKEND_URL}/api/me/friends`, {
+	// 		headers: {
+	// 			'Accept': 'application/json',
+	// 			'Authorization': `Bearer ${token}`,
+	// 		}
+	// 	})
+	// 	.then(response => response.json())
+	// 	.then(data => setFriends(data))
+
+	// 	const ws = new WebSocket(`wss://${window.location.host}/ws/presence/?token=${token}`);
+	// 	ws.onmessage = (e) => {
+	// 		const data = JSON.parse(e.data);
+	// 		setFriends(prev => prev ? prev.map(u =>
+	// 			u.id === data.user_id ? { ...u, is_online: data.is_online } : u
+	// 		) : prev);
+	// 	};
+	// 	return () => ws.close();
+	// }, [])
 
   return (
     <BrowserRouter>

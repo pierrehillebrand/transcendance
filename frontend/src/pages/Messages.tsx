@@ -49,7 +49,7 @@ export default function ChatsList() {
 			const [ isOnline, setIsOnline ] = useState(false);
 			const id = useRef(0);
 			const username = useRef("");
-	
+			const blocked = useRef(false)
 			function Button() {
 				return (
 						<button className="h-full w-40
@@ -88,8 +88,10 @@ export default function ChatsList() {
 							});
 							if (res.ok){
 								const resj = await res.json();
-								if (resj.is_blocked) 
+								if (resj.is_blocked){
+									blocked.current = true;
 									setIsOnline(false);
+								}
 							}
 							else {
 								if ( await refresh())
@@ -101,6 +103,19 @@ export default function ChatsList() {
 					setMsg(data.current[index].last_message);
 				}
 			}, [data]);
+
+			useEffect(() => {
+				const token = localStorage.getItem('access');
+				if (!token) return;
+				const ws = new WebSocket(`wss://${window.location.host}/ws/presence/?token=${token}`);
+				ws.onmessage = (e) => {
+					const event = JSON.parse(e.data);
+					if (event.user_id === id.current && !blocked.current)
+						setIsOnline(event.is_online);
+				};
+				return () => ws.close();
+			}, []);
+
 
 			return (
 				<div className="flex flex-row bg-slate-300 w-9/10 h-10 justify-center rounded-full">

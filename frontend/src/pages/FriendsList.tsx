@@ -9,8 +9,7 @@ function FriendsList() {
 	const [ hovered, setHovered ] = useState(false);
 	const [ size, setSize ] = useState(0);
 	const ids = useRef(new Array<number>());
-
-	const data = useRef(null);
+	const [data, setData] = useState(null);
 	
 		useEffect(() => {
 			async function get_friends() {
@@ -23,7 +22,7 @@ function FriendsList() {
 				});
 				if (response.ok){
 					const resp = await response.json();
-					data.current = resp;
+					setData(resp);
 					setSize(resp.length);
 					for (let i = 0; i < resp.length; i++)
 						ids.current.push(i)
@@ -36,7 +35,18 @@ function FriendsList() {
 				}
 			}
 			get_friends();
-		}, []);
+
+			const token = localStorage.getItem("access");
+				if (!token) return;
+				const ws = new WebSocket(`wss://${window.location.host}/ws/presence/?token=${token}`);
+				ws.onmessage = (e) => {
+					const event = JSON.parse(e.data);
+					setData(prev => prev ? prev.map(u =>
+						u.id === event.user_id ? { ...u, is_online: event.is_online } : u
+					) : prev);
+				};
+				return () => ws.close();
+			}, []);
 
 	function List() {
 		function Friend({index}){
@@ -45,11 +55,11 @@ function FriendsList() {
 			const [ username, setUsername ] = useState("");
 			const [ isOnline, setIsOnline ] = useState(false);
 			useEffect(() => {
-				if (data.current && data.current.length > index) {
-					setAvatar(data.current[index].avatar);
-					setDisplay(data.current[index].display_name);
-					setUsername(data.current[index].username);
-					setIsOnline(data.current[index].is_online);
+				if (data && data.length > index) {
+					setAvatar(data[index].avatar);
+					setDisplay(data[index].display_name);
+					setUsername(data[index].username);
+					setIsOnline(data[index].is_online);
 				}
 			}, [data]);
 			return (
@@ -127,9 +137,9 @@ function FriendsList() {
 					logOut();
 					return ;
 				}
-				for (let i = 0; i < data.current.length; i++)
+				for (let i = 0; i < data.length; i++)
 				{
-					if (id.current == data.current[i].id){
+					if (id.current == data[i].id){
 						setMsg("user is already friend");
 						return ;
 					}
