@@ -2,6 +2,7 @@ import json
 import os
 from channels.generic.websocket import AsyncWebsocketConsumer
 from game.models import Pokemon, Move
+from chat.models import ChatHistory
 from urllib.parse import parse_qs
 
 from channels.db import database_sync_to_async
@@ -18,6 +19,14 @@ temp = Pokemon.objects.prefetch_related("moves")
 def get_user_from_token(token):
 	access = AccessToken(token)  # Verifies signature and expiration
 	return User.objects.get(id=access["user_id"])
+
+@database_sync_to_async
+def save_chat_history(room_name, message, user_instance):
+    ChatHistory.objects.create(
+        name=room_name,
+        user=user_instance, 
+        message=message,
+    )
 
 pokemon = [
 	{
@@ -98,61 +107,6 @@ class GameConsumer(AsyncWebsocketConsumer):
 					"type": "choosing_pokemon"
 				}
 			)
-
-# class GameConsumer(AsyncWebsocketConsumer):
-
-# 	async def connect(self):
-# 		self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
-# 		self.room_group_name = f"game_{self.room_name}"
-# 		query_string = self.scope["query_string"].decode()
-# 		params = parse_qs(query_string)
-# 		token = params.get("token", [None])[0]
-# 		self.user = None
-		
-# 		if token:
-# 			try:
-# 				access_token = AccessToken(token)
-# 				user_id = access_token["user_id"]
-# 				self.user = await User.objects.aget(id=user_id)
-# 			except Exception:
-# 				pass
-
-# 		await self.channel_layer.group_add(
-# 			self.room_group_name,
-# 			self.channel_name
-# 		)
-
-# 		await self.accept()
-
-# 		if self.room_name not in ROOMS:
-# 			ROOMS[self.room_name] = {
-# 				"players": set(),
-# 				"moves": {}
-# 			}
-
-# 		room = ROOMS[self.room_name]
-# 		room["players"].add(self.channel_name)
-
-# 		if len(room["players"]) == 2:
-# 			await self.channel_layer.group_send(self.room_group_name,
-# 				{
-# 					"type": "battle_start"
-# 				}
-# 			)
-# 			await self.channel_layer.group_send(
-# 				f"chat_{self.room_name}",
-# 				{
-# 					"type": "chat.message",
-# 					"message": "The game has started.",
-# 					"user": self.user.username if self.user else "System"
-# 				}
-# 			)
-# 			if self.user:
-# 				await ChatHistory.objects.acreate(
-# 					name=self.room_name,
-# 					user=self.user,
-# 					message="The game has ended."
-# 				)
 
 	async def disconnect(self, code):
 		room = ROOMS.get(self.room_name)
@@ -333,6 +287,13 @@ class GameConsumer(AsyncWebsocketConsumer):
 				break
 
 		if (is_dead_1 == 6 or is_dead_2 == 6):
+			end_message = message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
+			system_text = f"The game has ended. {end_message}"
+			await self.channel_layer.group_send(
+				f"chat_{self.room_name}",
+				{"type": "chat.message", "message": system_text, "user": "System"},
+			)
+			await save_chat_history(self.room_name, system_text, self.user)
 			await self.channel_layer.send(
 				room["players"][p1],
 				{
@@ -347,7 +308,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 							"max_hp": p2_current["max_hp"]
 						}
 					},
-					"message": message[(is_dead_1 == 6) + (is_dead_2 == 6 * 2) - 1]
+					"message": message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
 				})
 			await self.channel_layer.send(
 				room["players"][p2],
