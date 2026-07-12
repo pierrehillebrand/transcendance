@@ -12,5 +12,3 @@ export default function Header({username}: {username: string}) {
     </header>
   )
 }
-
-// localStorage.getItem('access')

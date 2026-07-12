@@ -196,6 +196,10 @@ Each developer worked on their own branch, created a Pull Request and merged int
 
 - **Standard user management + OAuth**: implemented a custom Django user model extending `AbstractUser`, JWT authentication via simplejwt, and OAuth flows for both 42 (manual authorization-code exchange) and Google (via django-allauth). Users are uniquely identified by email, allowing the same account across login methods.
 
+- **Allow users to interact with each other**: Because the whole project relies on the game section and the ability to play with other users, allowing users to have profiles and interact with one another felt like an important addition to the website.
+
+- **Advanced chat features**: To make the website feel more organic for users, we thought adding features such as chat history persistence or abilities to block users was crucial. Allowing users to directly access other's profiles and invite them to play via chatrooms also makes the website easier to navigate.
+
 ## Individual Contributions
 
 ### gougier
@@ -213,6 +217,17 @@ Each developer worked on their own branch, created a Pull Request and merged int
 
 ### lusavign
 
+- Set up a basic profile system for users to view information such as username, display name,...
+- Handled the backend friend system so users could add or remove each other via requests, then created a friendlist.
+- Added the option to block users, preventing them to send game invitations, friend requests or messages.
+- Implemented (both in backend and frontend) a private chatroom system that allows logged users to send each other messages. From a chatroom page, users can send each other game invitations and directly access another user's profile page.
+- Added a chat history feature so even after leaving a chatroom, previous messages are pulled from the database and are visible after accessing that chatroom again.
+- Set up a typing indicator and read receipts in chatrooms.
+
+
+**Challenges faced:**
+- Exploiting Django Channels to create a system more akin to an actual private message system than a public chatroom one. Setting it up required a lot of testing to avoid room duplicates, unauthorized accesses and such.
+- Introducing real-time effects to blocking a user, as blocked users were still able to send messages and invites if they didn't refresh the page.
 
 
 ### rribette
@@ -239,6 +254,8 @@ Each developer worked on their own branch, created a Pull Request and merged int
 - [42 API — Web Application Flow](https://api.intra.42.fr/apidoc/guides/web_application_flow)
 - [Google Identity / OAuth 2.0](https://developers.google.com/identity/protocols/oauth2 https://www.oauth.com/ https://api.intra.42.fr/apidoc/guides/specification https://api.intra.42.fr/apidoc/2.0/users/me.html https://dj-rest-auth.readthedocs.io/en/latest/getting-started/installation/#4-run-migrations https://github.com/iMerica/dj-rest-auth https://www.toptal.com/developers/django/integrate-oauth-2-into-django-drf-back-end)
 - [Nginx documentation](https://nginx.org/en/docs/)
+- [Django Channels documentation](https://channels.readthedocs.io/en/stable/index.html)
+
 
 ### Use of AI
 
