@@ -187,10 +187,10 @@ Each developer worked on their own branch, created a Pull Request and merged int
 | Artificial Intelligence — Introduce an AI Opponent for games | Major | 2 | The AI must be challenging and able to win occasionally. | phillebr |
 | Gaming and user experience — Implement a complete web-based game where users can play against each other | Major | 2 | | phillebr |
 | Gaming and user experience —  Remote players | Major | 2 | Provide a smooth user experience for remote gameplay. | phillebr |
-| Gaming and user experience — Advanced chat features | Major | 2 | WebSockets via Django Channels + Redis | Lusavign |
+| Gaming and user experience — Advanced chat features | Minor | 1 | WebSockets via Django Channels + Redis | Lusavign |
 
 
-**Total points: 19**
+**Total points: 18**
 
 ### Module justifications
 
