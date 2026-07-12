@@ -78,7 +78,7 @@ function App() {
 			<Route path="/auth/google/callback" element={<LogPage />} />
 			<Route path="/auth/42/callback" element={<LogPage />} />
 			<Route path="/game" element={<Select />} />
-			<Route path="/soloGame" element={<Game />} />
+			<Route path="/soloGame/:roomName" element={<Game />} />
 			<Route path="/gameRoom/:roomName" element={<GameRoom />} />
 			<Route path="/messages" element={<ChatsList />} />
 		</Routes>

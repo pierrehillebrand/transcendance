@@ -87,10 +87,10 @@ async function startGame(user: User, navigate: any){
 		const selfid = parseInt(localStorage.getItem("id") ?? "0");
 		const selfusername = localStorage.getItem("username");
 
-		const chatname = selfid < user.id 
+		const gamename = selfid < user.id 
 		? [selfusername, user.username].join("--")
 		: [user.username, selfusername].join("--");
-		navigate(`/gameRoom/${chatname}/`)
+		navigate(`/gameRoom/${gamename}/`)
 		return
 	}
 }
@@ -98,6 +98,7 @@ async function startGame(user: User, navigate: any){
 export default function Select() {
 	const [state, SetState] = useState<string>("default");
 	let navigate = useNavigate();
+	const selfusername = localStorage.getItem("username");
 	let token = localStorage.getItem("access");
 	let logged = false;
 	if (token != null)
@@ -132,14 +133,25 @@ export default function Select() {
 		<div className="flex h-dvh w-dvw bg-slate-300">
 			<TopBar logged={logged}/>
 			<div className='flex flex-box w-full items-center'>
-				<button className="
-					flex h-20 w-full rounded-full justify-center items-center
-					text-slate-700 bg-blue-500
-					transition-all duration-300
-					hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800
-					active:scale-80" onClick={() => navigate("/soloGame")}>
-					Vs AI
-				</button>
+				{logged ? (
+					<button className="
+						flex h-20 w-full rounded-full justify-center items-center
+						text-slate-700 bg-blue-500
+						transition-all duration-300
+						hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800
+						active:scale-80" onClick={() => navigate(`/soloGame/${selfusername}`)}>
+						Vs AI
+					</button>
+				) : (
+					<button className="
+						flex h-20 w-full rounded-full justify-center items-center
+						text-slate-700 bg-blue-500
+						transition-all duration-300
+						hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800
+						active:scale-80" onClick={() => navigate("/login")}>
+						Log in to play vs AI
+					</button>
+				)}
 				<Invite state={state} navigate={navigate} OnMainClick={() => changeState('invite')}/>
 			</div>
 		</div>

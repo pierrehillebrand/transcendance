@@ -10,7 +10,7 @@ from channels.db import database_sync_to_async
 from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.tokens import AccessToken
 from rest_framework_simplejwt.exceptions import TokenError
-from random import choice, randint
+from random import choice, randint, sample
 
 ROOMS = {}
 User = get_user_model()
@@ -161,6 +161,45 @@ class GameConsumer(AsyncWebsocketConsumer):
 			}
 			await self.send_switch(username)
 
+		elif data["type"] == "random":
+			room["teams"][self.username] = {
+				"team": self.generate_team(),
+				"current": 0
+			}
+			if (len(room["teams"]) == 2):
+				await self.send_start()
+
+
+	def generate_team(self):
+		team = []
+
+		for p in sample(pokemon, 6):
+			pokemon_copy = copy.deepcopy(p)
+
+			available_moves = pokemon_copy["moves"]
+
+			if len(available_moves) >= 4:
+				pokemon_copy["moves"] = sample(available_moves, 4)
+			else:
+				pokemon_copy["moves"] = available_moves
+
+				while len(pokemon_copy["moves"]) < 4:
+					pokemon_copy["moves"].append({
+						"name": None,
+						"type": None,
+						"power": 0,
+						"accuracy": 0,
+						"pp": 0,
+						"max_pp": 0,
+						"category": None,
+						"effect": {},
+						"flavor_text": ""
+					})
+
+			team.append(pokemon_copy)
+
+		return team
+
 
 	async def send_switch(self, username):
 		room = ROOMS[self.room_name]
@@ -219,9 +258,9 @@ class GameConsumer(AsyncWebsocketConsumer):
 	def hit(self, attacking, move, defending):
 		accuracy = move["accuracy"]
 		if (attacking["accuracy_modifier"] < 0):
-			accuracy / (1 + (0.5 * abs(attacking["accuracy_modifier"])))
+			accuracy /= (1 + (0.5 * abs(attacking["accuracy_modifier"])))
 		if (defending["evasiveness_modifier"] > 0):
-			accuracy / (1 + (0.5 * defending["evasiveness_modifier"]))
+			accuracy /= (1 + (0.5 * defending["evasiveness_modifier"]))
 		if (randint(1, 100) <= accuracy):
 			return (True)
 		return (False)
@@ -234,7 +273,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 		affinity_msg = ""
 		if (multi > 1):
 			affinity_msg = ";it is very effective"
-		elif (multi < 0):
+		elif (multi < 1):
 			affinity_msg = ";it is not very effective"
 		elif (multi == 0):
 			affinity_msg = ";but it failed"
@@ -262,21 +301,21 @@ class GameConsumer(AsyncWebsocketConsumer):
 	def get_affinity(self, move, defending):
 		if (("type" not in move) or (not move["power"])):
 			return 1
-		type_table = {"normal": {"normal": 1, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 1, "rock": 0.5, "ghost": 0, "dragon": 1},
-				"fire": {"normal": 1, "fire": 0.5, "water": 0.5, "grass": 2, "electric": 1, "ice": 2, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 2, "rock": 0.5, "ghost": 1, "dragon": 0.5},
-				"water": {"normal": 1, "fire": 2, "water": 0.5, "grass": 0.5, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 2, "flying": 1, "psy": 1, "bug": 1, "rock": 2, "ghost": 1, "dragon": 0.5},
-				"grass": {"normal": 1, "fire": 0.5, "water": 2, "grass": 0.5, "electric": 1, "ice": 1, "fighting": 1, "poison": 0.5, "ground": 2, "flying": 0.5, "psy": 1, "bug": 0.5, "rock": 2, "ghost": 1, "dragon": 0.5},
-				"electric": {"normal": 1, "fire": 1, "water": 2, "grass": 0.5, "electric": 0.5, "ice": 1, "fighting": 1, "poison": 1, "ground": 0, "flying": 2, "psy": 1, "bug": 1, "rock": 1, "ghost": 1, "dragon": 0.5},
-				"ice": {"normal": 1, "fire": 1, "water": 0.5, "grass": 2, "electric": 1, "ice": 0.5, "fighting": 1, "poison": 1, "ground": 2, "flying": 2, "psy": 1, "bug": 1, "rock": 1, "ghost": 1, "dragon": 2},
-				"fighting": {"normal": 2, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 2, "fighting": 1, "poison": 0.5, "ground": 1, "flying": 0.5, "psy": 0.5, "bug": 0.5, "rock": 2, "ghost": 0, "dragon": 1},
-				"poison": {"normal": 1, "fire": 1, "water": 1, "grass": 2, "electric": 1, "ice": 1, "fighting": 1, "poison": 0.5, "ground": 0.5, "flying": 1, "psy": 1, "bug": 2, "rock": 0.5, "ghost": 0.5, "dragon": 1},
-				"ground": {"normal": 1, "fire": 2, "water": 1, "grass": 0.5, "electric": 2, "ice": 1, "fighting": 1, "poison": 2, "ground": 1, "flying": 0, "psy": 1, "bug": 0.5, "rock": 2, "ghost": 1, "dragon": 1},
-				"flying": {"normal": 1, "fire": 1, "water": 1, "grass": 2, "electric": 1, "ice": 1, "fighting": 2, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 2, "rock": 0.5, "ghost": 1, "dragon": 1},
-				"psy": {"normal": 1, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 2, "poison": 2, "ground": 1, "flying": 1, "psy": 0.5, "bug": 1, "rock": 1, "ghost": 1, "dragon": 1},
-				"bug": {"normal": 1, "fire": 0.5, "water": 1, "grass": 2, "electric": 1, "ice": 1, "fighting": 0.5, "poison": 2, "ground": 1, "flying": 0.5, "psy": 2, "bug": 1, "rock": 1, "ghost": 0.5, "dragon": 1},
-				"rock": {"normal": 1, "fire": 2, "water": 1, "grass": 1, "electric": 1, "ice": 2, "fighting": 0.5, "poison": 1, "ground": 0.5, "flying": 2, "psy": 1, "bug": 2, "rock": 1, "ghost": 1, "dragon": 1},
-				"ghost": {"normal": 0, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 0, "bug": 1, "rock": 1, "ghost": 0, "dragon": 1},
-				"dragon": {"normal": 1, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 1, "rock": 1, "ghost": 1, "dragon": 2}
+		type_table = {"normal": {"normal": 1, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psychic": 1, "bug": 1, "rock": 0.5, "ghost": 0, "dragon": 1},
+				"fire": {"normal": 1, "fire": 0.5, "water": 0.5, "grass": 2, "electric": 1, "ice": 2, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psychic": 1, "bug": 2, "rock": 0.5, "ghost": 1, "dragon": 0.5},
+				"water": {"normal": 1, "fire": 2, "water": 0.5, "grass": 0.5, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 2, "flying": 1, "psychic": 1, "bug": 1, "rock": 2, "ghost": 1, "dragon": 0.5},
+				"grass": {"normal": 1, "fire": 0.5, "water": 2, "grass": 0.5, "electric": 1, "ice": 1, "fighting": 1, "poison": 0.5, "ground": 2, "flying": 0.5, "psychic": 1, "bug": 0.5, "rock": 2, "ghost": 1, "dragon": 0.5},
+				"electric": {"normal": 1, "fire": 1, "water": 2, "grass": 0.5, "electric": 0.5, "ice": 1, "fighting": 1, "poison": 1, "ground": 0, "flying": 2, "psychic": 1, "bug": 1, "rock": 1, "ghost": 1, "dragon": 0.5},
+				"ice": {"normal": 1, "fire": 1, "water": 0.5, "grass": 2, "electric": 1, "ice": 0.5, "fighting": 1, "poison": 1, "ground": 2, "flying": 2, "psychic": 1, "bug": 1, "rock": 1, "ghost": 1, "dragon": 2},
+				"fighting": {"normal": 2, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 2, "fighting": 1, "poison": 0.5, "ground": 1, "flying": 0.5, "psychic": 0.5, "bug": 0.5, "rock": 2, "ghost": 0, "dragon": 1},
+				"poison": {"normal": 1, "fire": 1, "water": 1, "grass": 2, "electric": 1, "ice": 1, "fighting": 1, "poison": 0.5, "ground": 0.5, "flying": 1, "psychic": 1, "bug": 2, "rock": 0.5, "ghost": 0.5, "dragon": 1},
+				"ground": {"normal": 1, "fire": 2, "water": 1, "grass": 0.5, "electric": 2, "ice": 1, "fighting": 1, "poison": 2, "ground": 1, "flying": 0, "psychic": 1, "bug": 0.5, "rock": 2, "ghost": 1, "dragon": 1},
+				"flying": {"normal": 1, "fire": 1, "water": 1, "grass": 2, "electric": 1, "ice": 1, "fighting": 2, "poison": 1, "ground": 1, "flying": 1, "psychic": 1, "bug": 2, "rock": 0.5, "ghost": 1, "dragon": 1},
+				"psychic": {"normal": 1, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 2, "poison": 2, "ground": 1, "flying": 1, "psychic": 0.5, "bug": 1, "rock": 1, "ghost": 1, "dragon": 1},
+				"bug": {"normal": 1, "fire": 0.5, "water": 1, "grass": 2, "electric": 1, "ice": 1, "fighting": 0.5, "poison": 2, "ground": 1, "flying": 0.5, "psychic": 2, "bug": 1, "rock": 1, "ghost": 0.5, "dragon": 1},
+				"rock": {"normal": 1, "fire": 2, "water": 1, "grass": 1, "electric": 1, "ice": 2, "fighting": 0.5, "poison": 1, "ground": 0.5, "flying": 2, "psychic": 1, "bug": 2, "rock": 1, "ghost": 1, "dragon": 1},
+				"ghost": {"normal": 0, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psychic": 0, "bug": 1, "rock": 1, "ghost": 0, "dragon": 1},
+				"dragon": {"normal": 1, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psychic": 1, "bug": 1, "rock": 1, "ghost": 1, "dragon": 2}
 		}
 		multiplier = 1
 		for type in defending["type"]:
@@ -285,6 +324,9 @@ class GameConsumer(AsyncWebsocketConsumer):
 
 
 	def calculate_damage(self, attacking, move, defending):
+		power = move["power"] 
+		if (not move["power"]):
+			power = 1
 		attack = attacking["attack"]
 		if (attacking["attack_modifier"] > 0):
 			attack = attack * (1 + 0.5 * attacking["attack_modifier"])
@@ -295,10 +337,13 @@ class GameConsumer(AsyncWebsocketConsumer):
 			defense = defense * (1 + 0.5 * defending["defense_modifier"])
 		elif (defending["defense_modifier"] < 0):
 			defense = defense / (1 + 0.5 * abs(defending["defense_modifier"]))
-		defending["hp"] = max(0, defending["hp"] - (self.get_affinity(move, defending) * move["power"] * attack / defense))
+		defending["hp"] = max(0, defending["hp"] - (self.get_affinity(move, defending) * power * attack / defense))
 
 
 	def calculate_special_damage(self, attacking, move, defending):
+		power = move["power"] 
+		if (not move["power"]):
+			power = 1
 		special_atk = attacking["special"]
 		if (attacking["special_modifier"] > 0):
 			special_atk = special_atk * (1 + 0.5 * attacking["special_modifier"])
@@ -309,7 +354,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 			special_def = special_def * (1 + 0.5 * defending["special_modifier"])
 		elif (defending["special_modifier"] < 0):
 			special_def = special_def / (1 + 0.5 * abs(defending["special_modifier"]))
-		defending["hp"] = max(0, defending["hp"] - (self.get_affinity(move, defending) * move["power"] * special_atk / special_def))
+		defending["hp"] = max(0, defending["hp"] - (self.get_affinity(move, defending) * power * special_atk / special_def))
 
 
 	def pokecopy(self, attacking, defending):
@@ -383,7 +428,9 @@ class GameConsumer(AsyncWebsocketConsumer):
 								defending["status"] = move["effect"]["statusCondition"]
 								return (base_msg + f"{affinity_msg}" + f"; enemy {defending["name"]} is {move["effect"]["statusCondition"]}", f"enemy " + base_msg + f"{affinity_msg}" + f";{defending["name"]} is {move["effect"]["statusCondition"]}")
 					elif (move["category"] == "status"):
-						return (self.change_modifier(attacking, move, defending))
+						if ("stat" in move["effect"]):
+							return (self.change_modifier(attacking, move, defending))
+						return (base_msg + f"{affinity_msg}" + f"; enemy {defending["name"]} is {move["effect"]["statusCondition"]}", f"enemy " + base_msg + f"{affinity_msg}" + f";{defending["name"]} is {move["effect"]["statusCondition"]}")
 					return (base_msg + f"{affinity_msg}", f"enemy " + base_msg + f"{affinity_msg}")
 				elif (move["name"] == "transform"):
 					self.pokecopy(attacking, defending)
@@ -475,13 +522,20 @@ class GameConsumer(AsyncWebsocketConsumer):
 			if move["name"] == m2["name"]:
 				move["pp"] = max(0, move["pp"] - 1)
 
-		if (await self.check_end(p1_team, p2_team)):
+		if (p1_current["hp"] == 0):
+			result_msg_1 += ";" + f"{p1_current["name"]} fainted"
+			result_msg_2 += ";" + f"enemy {p1_current["name"]} fainted"
+		if (p2_current["hp"] == 0):
+			result_msg_1 += ";" + f"enemy {p2_current["name"]} fainted"
+			result_msg_2 += ";" + f"{p2_current["name"]} fainted"
+
+		if (await self.check_end(p1_team, p2_team, result_msg_1, result_msg_2)):
 			return
 
 		await self.send_result_turn(result_msg_1, result_msg_2)
 
 
-	async def check_end(self, p1_team, p2_team):
+	async def check_end(self, p1_team, p2_team, msg_1, msg_2):
 		is_dead_1 = 0
 		room = ROOMS[self.room_name]
 		usernames = list(room["players"].keys())
@@ -501,7 +555,10 @@ class GameConsumer(AsyncWebsocketConsumer):
 			else:
 				break
 
+
 		msg = message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
+		msg_1 += ";" + msg
+		msg_2 += ";" + msg
 		if (is_dead_1 == 6 or is_dead_2 == 6):
 			end_message = message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
 			system_text = f"The game has ended. {end_message}"
@@ -525,7 +582,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 							"max_hp": p2_current["max_hp"]
 						}
 					},
-					"message": message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
+					"message": msg_1
 				})
 			await self.channel_layer.send(
 				room["players"][p2],
@@ -542,10 +599,10 @@ class GameConsumer(AsyncWebsocketConsumer):
 							"max_hp": p1_current["max_hp"]
 						}
 					},
-					"message": msg
+					"message": msg_2
 				})
-			room["teams"].pop(self.username, None)
-			room["moves"].pop(self.username, None)
+			room["teams"] = {}
+			room["moves"] = {}
 			return 1
 		return 0
 
