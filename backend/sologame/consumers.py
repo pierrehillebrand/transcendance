@@ -337,7 +337,7 @@ class SoloGameConsumer(AsyncWebsocketConsumer):
 
 	def calculate_damage(self, attacking, move, defending):
 		power = move["power"] 
-		if (move["power"] == 0):
+		if (not move["power"]):
 			power = 1
 		attack = attacking["attack"]
 		if (attacking["attack_modifier"] > 0):
@@ -354,7 +354,7 @@ class SoloGameConsumer(AsyncWebsocketConsumer):
 
 	def calculate_special_damage(self, attacking, move, defending):
 		power = move["power"] 
-		if (move["power"] == 0):
+		if (not move["power"]):
 			power = 1
 		special_atk = attacking["special"]
 		if (attacking["special_modifier"] > 0):
