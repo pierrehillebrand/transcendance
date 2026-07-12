@@ -136,7 +136,7 @@ export default function ChatsList() {
 		}
 
 		const list = ids.current.map(id => <Row key={id} index={id} />);
-		console.log(ids);
+		// console.log(ids);
 		return (
 			<>
 				<div className="flex flex-col h-8/10 pt-13 overflow-scroll items-center w-7/10 gap-5 rounded-4xl shadow-lg">
