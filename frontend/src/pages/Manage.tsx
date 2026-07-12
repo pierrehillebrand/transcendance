@@ -12,6 +12,7 @@ function ManagePage() {
 	const [ display, setDisplay ] = useState('');
 	const [ email, setEmail ] = useState('');
 	const [ username,  setUsername ] = useState('');
+	const [error, setError] = useState("");
 	const inputFile = useRef<HTMLInputElement>(null);
 	let token = localStorage.getItem("access");
 	let logged = false;
@@ -56,16 +57,19 @@ function ManagePage() {
 			headers: {'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json',},
 			body: JSON.stringify({ [field]: value}),
 		});
-		if (response.ok) {
+		if (response.status == 401) {
+			if (await refresh())
+				return save_field(field, value);
+			return ;
+			}
+		const data = await response.json();
+		if (data.success){
 			if (field === 'bio') setBio(value);
 			if (field === 'display_name') setDisplay(value);
+			setError("");
 		}
-		else {
-			if (response.status == 401) {
-				if (await refresh())
-					get_me();
-			}
-		}
+		else
+			setError(data.errors[field][0]);
 	}
 
 	async function get_me() {
