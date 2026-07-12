@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BACKEND_URL } from '../config.ts';
 import { useParams, useNavigate } from "react-router";
 import TopBar from './TopBar';
 import LifeBar from "../components/LifeBar";
@@ -54,6 +55,11 @@ function GameRoom() {
 	const [pokemonList, setPokemonList] = useState<Array<Pokemon>>([])
 	const [selectedPokemon, setSelectedPokemon] = useState<Pokemon | null>(null)
 	const socketRef = useRef<WebSocket | null>(null);
+	// const selfid = parseInt(localStorage.getItem("id") ?? "0");
+	// const selfusername = localStorage.getItem("username");
+	// const otherusername = roomName?.split("--").find(x => x != selfusername);
+	// const [otherId, setOtherId] = useState<number | null>(null);
+	// const [isBlocked, setIsBlocked] = useState(false);
 
 	const [gameState, setGameState] = useState<GameState>("connecting");
 	const [log, setLog] = useState<string[]>([]);
@@ -64,6 +70,57 @@ function GameRoom() {
 	let logged = false;
 	if (token != null)
 		logged = true;
+
+	// useEffect(() => {
+	// 	if (!otherusername) return;
+	// 	fetch(`${BACKEND_URL}/api/users/${otherusername}/`, {
+	// 	  headers: { 'Accept': 'application/json' },
+	// 	})
+	// 	  .then(res => res.json())
+	// 	  .then(data => { if (data?.id) setOtherId(data.id); })
+	// 	  .catch(() => {});
+	// }, [otherusername]);
+
+	// useEffect(() => {
+	// 	if (!otherId) 
+	// 	return;
+	// 	async function checkBlocked() {
+	// 		const res = await fetch(`${BACKEND_URL}/api/blocked_status/${otherId}`, {
+	// 			headers: {
+	// 			'Accept': 'application/json',
+	// 			'Authorization': `Bearer ${localStorage.getItem('access')}`,
+	// 			},
+	// 		});
+	// 		if (res.ok) {
+	// 			const data = await res.json();
+	// 			setIsBlocked(data.is_blocked);
+	// 		}
+    // 	}
+	// 	checkBlocked();
+	// 	const interval = setInterval(checkBlocked, 5000);
+	// 	return () => clearInterval(interval);
+	// }, [otherId]);
+
+	// useEffect(() => {
+	// 	const allowedusers = roomName?.split("--").filter(Boolean);
+	// 	if (!allowedusers?.includes(selfusername ?? "")) {
+	// 		navigate("/home");
+	// 		return;
+	// 	}
+	// 	const isValidRoom = allowedusers?.length === 2 && 
+	// 	allowedusers[0] !== allowedusers[1] && 
+	// 	allowedusers.includes(selfusername ?? "");
+	// 	if (!isValidRoom) {
+	// 		navigate("/home");
+	// 		return;
+	// 	}
+	// 	const RealRoomName = selfid < otherId
+	// 	? [selfusername, otherusername].join("--")
+	// 	: [otherusername, selfusername].join("--");
+	// 	if (RealRoomName !== roomName) {
+	// 		navigate(`/gameRoom/${RealRoomName}`);
+	// 	}
+    // }, [roomName, selfid, selfusername, otherId, otherusername, roomName, navigate]);
 
 	function sendMove(move: Moves) {
 		if (!socketRef.current) return;
@@ -130,6 +187,14 @@ function GameRoom() {
 		setSelectedMove(tempMoves);
 	}
 
+	function removePokemon(toRemove: Pokemon) {
+		let tempTeam: Array<Pokemon> = team.filter(
+			(pokemon) => pokemon !== toRemove
+		);
+
+		setTeam(tempTeam);
+	}
+
 	function addPokemon()
 	{
 		if (!selectedPokemon || !team)
@@ -186,60 +251,75 @@ function GameRoom() {
 
 		socket.onmessage = (e) => {
 			const data = JSON.parse(e.data);
+			let msg = [""]
+			if (data.message)
+			{
+				msg = data.message.split(";")
+			}
 
 			console.log(data)
 			switch (data.type) {
-		case "battle_start":
-			setGameState("choosing_move");
-			break;
+				case "battle_start":
+					setGameState("choosing_move");
+					break;
 
-		case "game_state":
-			setLog((prev) => [...prev, data.message]);
-			console.log(data.state)
-			setGameState("choosing_move");
-			setTeam(data.state.your_team)
-			setSelectedPokemon(data.state.current_pokemon)
-			setEnemyPokemon(data.state.enemy)
-			break;
+				case "game_state":
+					for (let i = 0; i < msg.length; i++){
+						setLog((prev) => [...prev, msg[i]]);
+					}
+					console.log(data.state)
+					setGameState("choosing_move");
+					setTeam(data.state.your_team)
+					setSelectedPokemon(data.state.current_pokemon)
+					setEnemyPokemon(data.state.enemy)
+					break;
 
-		case "send_pokemon":
-			setLog((prev) => [...prev, data.message]);
-			console.log(data.state)
-			setGameState("send_pokemon");
-			setTeam(data.state.your_team)
-			setSelectedPokemon(data.state.current_pokemon)
-			setEnemyPokemon(data.state.enemy)
-			break;
+				case "send_pokemon":
+					for (let i = 0; i < msg.length; i++){
+						setLog((prev) => [...prev, msg[i]]);
+					}
+					console.log(data.state)
+					setGameState("send_pokemon");
+					setTeam(data.state.your_team)
+					setSelectedPokemon(data.state.current_pokemon)
+					setEnemyPokemon(data.state.enemy)
+					break;
 
-		case "choosing_pokemon":
-			setGameState("choosing_pokemon")
-			setPokemonList(data.pokemon.sort((a: Pokemon,b: Pokemon) => a.id - b.id))
-			console.log(data.pokemon)
-			break;
-				
-		case "wait":
-			setGameState("waiting_resolution");
-			setLog((prev) => [...prev, data.message]);
-			setEnemyPokemon(data.state.enemy)
-			break;
+				case "choosing_pokemon":
+					setGameState("choosing_pokemon")
+					setPokemonList(data.pokemon.sort((a: Pokemon,b: Pokemon) => a.id - b.id))
+					console.log(data.pokemon)
+					break;
+						
+				case "wait":
+					setGameState("waiting_resolution");
+					for (let i = 0; i < msg.length; i++){
+						setLog((prev) => [...prev, msg[i]]);
+					}
+					setEnemyPokemon(data.state.enemy)
+					break;
 
-		case "turn_result":
-			setLog((prev) => [...prev, data.message]);
-			console.log(data.state)
-			setGameState("choosing_move");
-			setTeam(data.state.your_team)
-			setSelectedPokemon(data.state.current_pokemon)
-			setEnemyPokemon(data.state.enemy)
-			break;
+				case "turn_result":
+					for (let i = 0; i < msg.length; i++){
+						setLog((prev) => [...prev, msg[i]]);
+					}
+					console.log(data.state)
+					setGameState("choosing_move");
+					setTeam(data.state.your_team)
+					setSelectedPokemon(data.state.current_pokemon)
+					setEnemyPokemon(data.state.enemy)
+					break;
 
-		case "battle_end":
-			setTeam(data.state.your_team)
-			setSelectedPokemon(data.state.current_pokemon)
-			setEnemyPokemon(data.state.enemy)
-			setGameState("battle_over");
-			setLog((prev) => [...prev, data.message]);
-			break;
-			}
+				case "battle_end":
+					setTeam(data.state.your_team)
+					setSelectedPokemon(data.state.current_pokemon)
+					setEnemyPokemon(data.state.enemy)
+					setGameState("battle_over");
+					for (let i = 0; i < msg.length; i++){
+						setLog((prev) => [...prev, msg[i]]);
+					}
+					break;
+					}
 		};
 
 		socket.onerror = console.error;
@@ -252,6 +332,7 @@ function GameRoom() {
 		return () => socket.close();
 	}, [roomName]);
 	return (
+	<>
 		<div className="flex flex-row bg-slate-300 justify-center">
 			<TopBar logged={logged}/>
 			{display() && selectedPokemon && (
@@ -260,7 +341,7 @@ function GameRoom() {
 					<LifeBar hp={selectedPokemon.hp} maxHp={selectedPokemon.max_hp} />
 				</div>
 			)}
-			<div className="flex flex-col items-center justify-center h-screen gap-4 p-25">
+			<div className="flex flex-col items-center justify-center h-dvh w-dvw gap-4 p-25">
 				{/* STATUS */}
 				{gameState === "waiting_for_opponent" && (
 					<h1>Waiting for opponent...</h1>
@@ -274,7 +355,7 @@ function GameRoom() {
 				{gameState !== "choosing_pokemon" && (
 				<div className="w-96 h-48 justify-center border p-2 overflow-y-auto">
 					{log.map((l, i) => (
-						<div key={i}>{l}</div>
+						<div className={(i % 2) ? "bg-slate-300" : "bg-slate-200"} key={i}>{l}</div>
 					))}
 				</div>
 					)}
@@ -358,84 +439,107 @@ function GameRoom() {
 				)}
 
 				{gameState === "choosing_pokemon" && (
-					<div className='flex flex-box'>
-						<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25'>
-							<p>List of pokemon</p>
-							{pokemonList.map((pokemon: Pokemon) => (
-								selectedPokemon !== pokemon ? (
-									<button
-									key={pokemon.id}
-									className="flex h-20 w-full rounded-full justify-center items-center
-									text-slate-700 bg-blue-500
-									transition-all duration-300
-									hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
-									onClick={() => (setSelectedPokemon(pokemon), setSelectedMove([]))}
-									>
-									<img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`}/>
-										{pokemon.name}
-									</button>
-								) : (
-									<button
-										key={pokemon.id}
-										className="flex h-20 w-full rounded-full justify-center items-center
-										text-slate-700 bg-slate-500"
-										onClick={() => (setSelectedPokemon(pokemon), setSelectedMove([]))}
+					<div className='flex flex-col h-full w-full'>
+						{team.length > 0 && (
+							<div className="flex flex-col gap-0 w-full h-20 items-center overflow-y-none">
+							<p className="flex">Your team</p>
+							<div className='flex flex-row gap-2 h-30 w-full overflow justify-center'>
+								{team.map((pokemon: Pokemon, index) => (
+									<button 
+										key={index}
+										className="flex h-20 w-60 rounded-full justify-center items-center
+										text-slate-700 bg-blue-500
+										transition-all duration-300
+										hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+										onClick={() => (removePokemon(pokemon))}
 									>
 										<img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`}/>
 										{pokemon.name}
 									</button>
-								)
+
 								))}
-						</div>
-						{selectedPokemon !== null && (
-							<div className='flex flex-col gap-5'>
-								<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25'>
-									<p>Allowed moves</p>
-									{selectedPokemon.moves.map((moves: Moves) => (
-										!selectedMove.includes(moves)	&& (
-											<button
-										key={moves.name}
+							</div>
+							</div>
+						)}
+						<div className="flex flex-row gap-2 w-full justify-start items-center pt-25 h-full">
+							<div className='flex flex-col gap-2 h-full w-1/3 overflow-y-auto'>
+								<p className="flex justify-center">List of pokemon</p>
+								{pokemonList.map((pokemon: Pokemon) => (
+									selectedPokemon !== pokemon ? (
+										<button
+										key={pokemon.id}
 										className="flex h-20 w-full rounded-full justify-center items-center
 										text-slate-700 bg-blue-500
 										transition-all duration-300
 										hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
-										disabled={selectedMove.length>3}
-										onClick={() => addMove(moves)}
-											>
-										{moves.name}
-											</button>)
-									))}
+										onClick={() => (setSelectedPokemon(pokemon), setSelectedMove([]))}
+										>
+										<img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`}/>
+											{pokemon.name}
+										</button>
+									) : (
+										<button
+											key={pokemon.id}
+											className="flex h-20 w-full rounded-full justify-center items-center
+											text-slate-700 bg-slate-500"
+											onClick={() => (setSelectedPokemon(pokemon), setSelectedMove([]))}
+										>
+											<img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`}/>
+											{pokemon.name}
+										</button>
+									)
+								))}
+							</div>
+							{selectedPokemon !== null && (
+								<div className='flex flex-col gap-5 h-full w-1/3'>
+									<div className='flex flex-col gap-2 h-full overflow-y-auto'>
+										<p className="flex justify-center">Allowed moves</p>
+										{selectedPokemon.moves.map((moves: Moves) => (
+											!selectedMove.includes(moves)	&& (
+												<button
+											key={moves.name}
+											className="flex h-10 w-40 rounded-full justify-center items-center
+											text-slate-700 bg-blue-500
+											transition-all duration-300
+											hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+											disabled={selectedMove.length>3}
+											onClick={() => addMove(moves)}
+												>
+											{moves.name}
+												</button>)
+										))}
+									</div>
+									{(selectedMove.length == 4 || selectedMove.length == selectedPokemon.moves.length) && (
+										<button
+											className="flex h-20 w-full rounded-full justify-center items-center
+											text-slate-700 bg-blue-500
+											transition-all duration-300
+											hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+											onClick={() => addPokemon()}
+										>
+											Add pokemon to team
+										</button>
+									)}
 								</div>
-								{(selectedMove.length == 4 || selectedMove.length == selectedPokemon.moves.length) && (
-									<button
-										className="flex h-20 w-full rounded-full justify-center items-center
-										text-slate-700 bg-blue-500
-										transition-all duration-300
-										hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
-										onClick={() => addPokemon()}
-									>
-										Add pokemon to team
-									</button>
-								)}
-							</div>
-						)}
-						{(selectedMove?.length > 0) && (
-							<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25'>
-								<p></p>
-								{selectedMove.map((moves: Moves) => (
-									<button
-										key={moves.name}
-										className="flex h-20 w-full rounded-full justify-center items-center
-										text-slate-700 bg-blue-500
-										transition-all duration-300
-										hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
-										onClick={() => removeMove(moves)}
-									>
-										{moves.name}
-									</button>)
-								)}
-							</div>
-						)}
+							)}
+							{(selectedMove?.length > 0) && (
+								<div className='flex flex-col gap-2 h-full overflow-y-auto w-1/3'>
+									<p className="flex justify-center">Currently selected moves</p>
+									{selectedMove.map((moves: Moves) => (
+										<button
+											key={moves.name}
+											className="flex h-20 w-full rounded-full justify-center items-center
+											text-slate-700 bg-blue-500
+											transition-all duration-300
+											hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+											onClick={() => removeMove(moves)}
+										>
+											{moves.name}
+										</button>)
+									)}
+								</div>
+							)}
+						</div>
 					</div>
 				)}
 				{/* WAIT SCREEN */}
@@ -450,6 +554,7 @@ function GameRoom() {
 				</div>
 			)}
 		</div>
+	</>
 	);
 }
 

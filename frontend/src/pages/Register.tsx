@@ -144,7 +144,7 @@ function Register() {
 				<label className="flex flex-col items-center">
 					Password: 
 					<div className="flex flex-row items-center w-50 h-full">
-							<input type={passFlag && "password"} className="bg-white border w-17/20 outline-black" onChange={e => setPassword(e.target.value)} />
+							<input type={passFlag ? "password" : ""} className="bg-white border w-17/20 outline-black" onChange={e => setPassword(e.target.value)} />
 							<PassButton />
 					</div>
 					<p className="text-red-800"> {msgPass} </p>

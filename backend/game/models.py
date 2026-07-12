@@ -24,7 +24,7 @@ class Move(models.Model):
     max_pp = models.IntegerField(null=True, blank=True)
 
     category = models.TextField(null=True, blank=True)
-    effect = models.TextField(null=True, blank=True)
+    effect = models.JSONField(null=True, blank=True)
     flavor_text = models.TextField(null=True, blank=True)
 
     def __str__(self):

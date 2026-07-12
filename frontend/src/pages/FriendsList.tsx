@@ -68,7 +68,7 @@ function FriendsList() {
 					hover:shadow-lg hover:scale-95 hover:bg-slate-300" onClick={() => navigate(`/users/${username}`)}>
 					{hovered ? 
 						<div className="flex flex-row justify-center gap-5 items-center">
-							<p> {display} </p>
+							<p className="w-35 overflow-hidden"> {display} </p>
 							<img src={avatar} className="h-12 aspect-square rounded-full"/>
 							<span className={isOnline ? "text-green-500" : "text-gray-400"}>●</span>
 						</div> :
@@ -223,7 +223,7 @@ function FriendsList() {
 	return (
 		<>
 			<div className="flex flex-col h-full min-h-100 border-t-50 w-1/20 min-w-15
-			hover:w-1/10 hover:min-w-30 bo
+			hover:w-1/10 hover:min-w-70
 			rder-slate-300 bg-slate-200 justify-between shadow-lg"
 				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
 				<List />

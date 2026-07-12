@@ -151,7 +151,7 @@ def accept_friend_request(request, requestID):
         friend_request.delete()
         return HttpResponse ('Friend request accepted')
     else:
-        friend_request.delete() #necessary??
+        friend_request.delete()
         return HttpResponse('Friend request rejected')
 
 @api_view(['POST'])
@@ -204,7 +204,7 @@ def unblock_user(request, userID):
     if requester == to_unblock:
         return HttpResponse('Cannot unblock yourself', status=400)
     if not requester.blocked_users.filter(id=to_unblock.id).exists():
-        return HttpResponse('Not blocked', status=400) # need to add the status 400 to other places
+        return HttpResponse('Not blocked', status=400)
     requester.blocked_users.remove(to_unblock)
     to_unblock.blocked_by.remove(requester)
     return HttpResponse('User unblocked')
@@ -218,8 +218,6 @@ def get_friend_requests(request):
     data = [{'id': req.id, 'from_username': req.from_user.username} for req in requests]
     return Response(data)
 
-#permet de savoir l etat a travers la mavigation, et pour qu il  yai persistance( le front demandera les infos d ici avec un fetch
-# et saura si il faut afficher send a friend request ou si elle a deja ete send et ou acceptee)
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_friend_request_status(request, userID):

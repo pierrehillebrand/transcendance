@@ -13,10 +13,10 @@ export default function ChatsList() {
 	const [size, setSize] = useState(0);
 
 		useEffect(() => {
-			const token = localStorage.getItem('access');
-			if (!token)
-				navigate("/home");
 			async function getChats() {
+				const token = localStorage.getItem('access');
+				if (!token)
+					navigate("/home");
 				ids.current.splice(0, ids.current.length);
 				const res = await fetch (`${BACKEND_URL}/api/all_user_chatrooms/`, {
 					credentials: 'omit',
@@ -100,7 +100,10 @@ export default function ChatsList() {
 						}
 					}
 					get_user()
-					setMsg(data.current[index].last_message);
+					if (data.current[index].last_message.length < 8)
+						setMsg(data.current[index].last_message);
+					else 
+						setMsg(data.current[index].last_message.substr(0,8) + "...");
 				}
 			}, [data]);
 
@@ -119,11 +122,11 @@ export default function ChatsList() {
 
 			return (
 				<div className="flex flex-row bg-slate-300 w-9/10 h-10 justify-center rounded-full">
-					<button className="flex flex-row w-50 rounded-full mr-10 
+					<button className="flex flex-row w-4/10 rounded-full mr-10 
 					hover:scale-95 hover:bg-slate-200" 
 					onClick={() => navigate(`/users/${username.current}`)}>	
 						<img src={avatar} className="rounded-full h-9/10 aspect-square mx-2 justify-center items-center self-center"/>
-						<div className="flex justify-center items-center mr-2"> {name} </div>
+						<div className="flex justify-center items-center w-4/10 overflow-hidden mr-2"> {name} </div>
 						<span className={"justify-center self-center  " + (isOnline ? "text-green-500" : "text-gray-400")}>●</span>
 					</button>
 					<div className="flex justify-left w-full items-center" > {msg} </div> 
@@ -133,6 +136,7 @@ export default function ChatsList() {
 		}
 
 		const list = ids.current.map(id => <Row key={id} index={id} />);
+		console.log(ids);
 		return (
 			<>
 				<div className="flex flex-col h-8/10 pt-13 overflow-scroll items-center w-7/10 gap-5 rounded-4xl shadow-lg">
