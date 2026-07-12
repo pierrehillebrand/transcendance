@@ -46,7 +46,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         async for logs in past_messages:
             logs_retrieval.append({
                 "message": logs.message,
-                "user": logs.user.username,
+                "user": logs.user.username if logs.user else "System",
             })
         for data in reversed(logs_retrieval):
             await self.send(text_data=json.dumps(data))

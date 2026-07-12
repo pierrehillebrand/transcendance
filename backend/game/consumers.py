@@ -509,7 +509,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 				f"chat_{self.room_name}",
 				{"type": "chat.message", "message": system_text, "user": "System"},
 			)
-			await save_chat_history(self.room_name, system_text, self.user)
+			await save_chat_history(self.room_name, system_text, None)
 			await self.channel_layer.send(
 				room["players"][p1],
 				{
@@ -691,7 +691,13 @@ class GameConsumer(AsyncWebsocketConsumer):
 		p2_current = p2_team["team"][p2_team["current"]]
 
 		result_msg_1, result_msg_2 = f"go {p1_current["name"]}!", f"{p1} sent {p1_current["name"]}"
-		msg_1, msg_2 = result_msg_1 + f";{p2} sent {p2_current["name"]}", result_msg_2 + f";go {p2_current["name"]}!"
+		msg_1, msg_2 = result_msg_1 + f"  {p2} sent {p2_current["name"]}", result_msg_2 + f"  go {p2_current["name"]}!"
+		system_text = f"The game has started."
+		await self.channel_layer.group_send(
+			f"chat_{self.room_name}",
+			{"type": "chat.message", "message": system_text, "user": "System"},
+		)
+		await save_chat_history(self.room_name, system_text, None)
 		await self.channel_layer.send(
 			room["players"][p1],
 			{
