@@ -1,3 +1,5 @@
+import "../game.css"
+
 type LifeBarProps = {
   hp: number;
   maxHp: number;

@@ -453,32 +453,36 @@ function GameRoom() {
 				)}
 
 				{gameState === "choosing_pokemon" && (
-					<div className='flex flex-box'>
+					<div className='flex flex-col h-full w-full'>
 						{team.length > 0 ? (
-							<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25 justify-center'>
-								<p className="flex justify-center">Your team</p>
-								{team.map((pokemon: Pokemon, index) => (
-									<button 
-										key={index}
-										className="flex h-20 w-60 rounded-full justify-center items-center
+							<div className="flex flex-col gap-0 w-full h-20 items-center overflow-y-none">
+								<p className="flex">Your team</p>
+								<div className='flex flex-row gap-2 h-30 w-full overflow justify-center'>
+									{team.map((pokemon: Pokemon, index) => (
+										<button 
+											key={index}
+											className="flex h-20 w-60 rounded-full justify-center items-center
+											text-slate-700 bg-blue-500
+											transition-all duration-300
+											hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+											onClick={() => (removePokemon(pokemon))}
+										>
+											<img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`}/>
+											{pokemon.name}
+										</button>
+
+									))}
+								</div>
+							</div>
+						) : (
+							<div className="flex flex-col gap-0 w-full h-20 items-center overflow-y-none">
+								<button className="flex h-20 w-full rounded-full justify-center items-center
 										text-slate-700 bg-blue-500
 										transition-all duration-300
 										hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
-										onClick={() => (removePokemon(pokemon))}
-									>
-										<img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`}/>
-										{pokemon.name}
-									</button>
-
-								))}
+										onClick={() => (sendRandom())}
+										>Generate random team</button>
 							</div>
-						) : (
-							<button className="flex h-20 w-full rounded-full justify-center items-center
-									text-slate-700 bg-blue-500
-									transition-all duration-300
-									hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
-									onClick={() => (sendRandom())}
-									>Generate random team</button>
 						)}
 						<div className="flex flex-row gap-2 w-full justify-start items-center pt-25 h-full">
 							<div className='flex flex-col gap-2 h-full w-1/3 overflow-y-auto'>
@@ -511,7 +515,7 @@ function GameRoom() {
 							</div>
 							{selectedPokemon !== null && (
 								<div className='flex flex-col gap-5 h-full w-1/3'>
-									<div className='flex flex-col gap-2 h-full overflow-y-auto'>
+									<div className='flex flex-col gap-2 h-full overflow-y-auto items-center'>
 										<p className="flex justify-center">Allowed moves</p>
 										{selectedPokemon.moves.map((moves: Moves) => (
 											!selectedMove.includes(moves)	&& (
