@@ -107,11 +107,11 @@ export default function ChatsList() {
 
 			return (
 				<div className="flex flex-row bg-slate-300 w-9/10 h-10 justify-center rounded-full">
-					<button className="flex flex-row w-fit rounded-full mr-10 
+					<button className="flex flex-row w-4/10 rounded-full mr-10 
 					hover:scale-95 hover:bg-slate-200" 
 					onClick={() => navigate(`/users/${username.current}`)}>	
 						<img src={avatar} className="rounded-full h-9/10 aspect-square mx-2 justify-center items-center self-center"/>
-						<div className="flex justify-center items-center mr-2"> {name} </div>
+						<div className="flex justify-center items-center w-4/10 overflow-hidden mr-2"> {name} </div>
 						<span className={"justify-center self-center  " + (isOnline ? "text-green-500" : "text-gray-400")}>●</span>
 					</button>
 					<div className="flex justify-left w-full items-center" > {msg} </div> 
