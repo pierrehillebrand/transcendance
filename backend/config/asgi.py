@@ -14,9 +14,10 @@ from channels.auth import AuthMiddlewareStack
 from channels.routing import ProtocolTypeRouter, URLRouter
 from chat.routing import websocket_urlpatterns as chat_routes
 from game.routing import websocket_urlpatterns as game_routes
+from sologame.routing import websocket_urlpatterns as sologame_routes
 from is_online.routing import websocket_urlpatterns as presence_routes
 
-websocket_urlpatterns = chat_routes + game_routes + presence_routes
+websocket_urlpatterns = chat_routes + game_routes + presence_routes + sologame_routes
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 

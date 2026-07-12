@@ -9,7 +9,7 @@ from channels.db import database_sync_to_async
 from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.tokens import AccessToken
 from rest_framework_simplejwt.exceptions import TokenError
-from random import choice, randint
+from random import choice, randint, sample
 
 ROOMS = {}
 User = get_user_model()
@@ -151,6 +151,45 @@ class GameConsumer(AsyncWebsocketConsumer):
 			}
 			await self.send_switch(username)
 
+		elif data["type"] == "random":
+			room["teams"][self.username] = {
+				"team": self.generate_team(),
+				"current": 0
+			}
+			if (len(room["teams"]) == 2):
+				await self.send_start()
+
+
+	def generate_team(self):
+		team = []
+
+		for p in sample(pokemon, 6):
+			pokemon_copy = copy.deepcopy(p)
+
+			available_moves = pokemon_copy["moves"]
+
+			if len(available_moves) >= 4:
+				pokemon_copy["moves"] = sample(available_moves, 4)
+			else:
+				pokemon_copy["moves"] = available_moves
+
+				while len(pokemon_copy["moves"]) < 4:
+					pokemon_copy["moves"].append({
+						"name": None,
+						"type": None,
+						"power": 0,
+						"accuracy": 0,
+						"pp": 0,
+						"max_pp": 0,
+						"category": None,
+						"effect": {},
+						"flavor_text": ""
+					})
+
+			team.append(pokemon_copy)
+
+		return team
+
 
 	async def send_switch(self, username):
 		room = ROOMS[self.room_name]
@@ -209,9 +248,9 @@ class GameConsumer(AsyncWebsocketConsumer):
 	def hit(self, attacking, move, defending):
 		accuracy = move["accuracy"]
 		if (attacking["accuracy_modifier"] < 0):
-			accuracy / (1 + (0.5 * abs(attacking["accuracy_modifier"])))
+			accuracy /= (1 + (0.5 * abs(attacking["accuracy_modifier"])))
 		if (defending["evasiveness_modifier"] > 0):
-			accuracy / (1 + (0.5 * defending["evasiveness_modifier"]))
+			accuracy /= (1 + (0.5 * defending["evasiveness_modifier"]))
 		if (randint(1, 100) <= accuracy):
 			return (True)
 		return (False)
@@ -224,7 +263,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 		affinity_msg = ""
 		if (multi > 1):
 			affinity_msg = ";it is very effective"
-		elif (multi < 0):
+		elif (multi < 1):
 			affinity_msg = ";it is not very effective"
 		elif (multi == 0):
 			affinity_msg = ";but it failed"
@@ -465,13 +504,20 @@ class GameConsumer(AsyncWebsocketConsumer):
 			if move["name"] == m2["name"]:
 				move["pp"] = max(0, move["pp"] - 1)
 
-		if (await self.check_end(p1_team, p2_team)):
+		if (p1_current["hp"] == 0):
+			result_msg_1 += ";" + f"{p1_current["name"]} fainted"
+			result_msg_2 += ";" + f"enemy {p1_current["name"]} fainted"
+		if (p2_current["hp"] == 0):
+			result_msg_1 += ";" + f"enemy {p2_current["name"]} fainted"
+			result_msg_1 += ";" + f"{p2_current["name"]} fainted"
+
+		if (await self.check_end(p1_team, p2_team, result_msg_1, result_msg_2)):
 			return
 
 		await self.send_result_turn(result_msg_1, result_msg_2)
 
 
-	async def check_end(self, p1_team, p2_team):
+	async def check_end(self, p1_team, p2_team, msg_1, msg_2):
 		is_dead_1 = 0
 		room = ROOMS[self.room_name]
 		usernames = list(room["players"].keys())
@@ -491,7 +537,10 @@ class GameConsumer(AsyncWebsocketConsumer):
 			else:
 				break
 
+
 		msg = message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
+		msg_1 += ";" + msg
+		msg_2 += ";" + msg
 		if (is_dead_1 == 6 or is_dead_2 == 6):
 			await self.channel_layer.send(
 				room["players"][p1],
@@ -508,7 +557,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 							"max_hp": p2_current["max_hp"]
 						}
 					},
-					"message": msg
+					"message": msg_1
 				})
 			await self.channel_layer.send(
 				room["players"][p2],
@@ -525,7 +574,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 							"max_hp": p1_current["max_hp"]
 						}
 					},
-					"message": msg
+					"message": msg_2
 				})
 			room["teams"].pop(self.username, None)
 			room["moves"].pop(self.username, None)

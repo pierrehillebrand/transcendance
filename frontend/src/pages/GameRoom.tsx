@@ -173,6 +173,20 @@ function GameRoom() {
 		setGameState("waiting_resolution");
 	}
 
+	function sendRandom() {
+		if (!socketRef.current) return;
+
+		setSelectedPokemon(null)
+		setSelectedMove([])
+		socketRef.current.send(
+			JSON.stringify({
+				type: "random",
+			})
+		);
+
+		setGameState("waiting_for_opponent");
+	}
+
 	function addMove(move: Moves) {
 		if (selectedMove.includes(move) || selectedMove.length == 4)
 			return 
@@ -439,7 +453,7 @@ function GameRoom() {
 
 				{gameState === "choosing_pokemon" && (
 					<div className='flex flex-box'>
-						{team.length > 0 && (
+						{team.length > 0 ? (
 							<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25 justify-center'>
 								<p className="flex justify-center">Your team</p>
 								{team.map((pokemon: Pokemon, index) => (
@@ -457,6 +471,13 @@ function GameRoom() {
 
 								))}
 							</div>
+						) : (
+							<button className="flex h-20 w-full rounded-full justify-center items-center
+									text-slate-700 bg-blue-500
+									transition-all duration-300
+									hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+									onClick={() => (sendRandom())}
+									>Generate random team</button>
 						)}
 						<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25'>
 							<p className="flex justify-center">List of pokemon</p>
