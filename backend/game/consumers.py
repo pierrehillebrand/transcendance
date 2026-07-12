@@ -1,5 +1,6 @@
 import json
 import os
+import copy
 from channels.generic.websocket import AsyncWebsocketConsumer
 from game.models import Pokemon, Move
 from urllib.parse import parse_qs
@@ -30,6 +31,14 @@ pokemon = [
 		"defense": p.defense,
 		"speed": p.speed,
 		"special": p.special,
+		"attack_modifier": 0,
+		"defense_modifier": 0,
+		"speed_modifier": 0,
+		"evasiveness_modifier": 0,
+		"accuracy_modifier": 0,
+		"special_modifier": 0,
+		"is_stunned": False,
+		"status": None,
 		"moves": list(p.moves.values(
 				"name",
 				"type",
@@ -99,6 +108,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 			)
 
 	async def disconnect(self, code):
+		self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
 		room = ROOMS.get(self.room_name)
 		if room:
 			room["players"].pop(self.username, None)
@@ -165,6 +175,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 					"your_team": p1_team["team"],
 					"current_pokemon": p1_current,
 					"enemy": {
+						"status": p2_current["status"],
 						"name": p2_current["name"],
 						"id": p2_current["id"],
 						"hp": p2_current["hp"],
@@ -183,6 +194,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 					"your_team": p2_team["team"],
 					"current_pokemon": p2_current,
 					"enemy": {
+						"status": p1_current["status"],
 						"name": p1_current["name"],
 						"id": p1_current["id"],
 						"hp": p1_current["hp"],
@@ -194,21 +206,205 @@ class GameConsumer(AsyncWebsocketConsumer):
 		)
 
 
-	def calculate_damage(self, attacking, move, defending, user):
+	def hit(self, attacking, move, defending):
+		accuracy = move["accuracy"]
+		if (attacking["accuracy_modifier"] < 0):
+			accuracy / (1 + (0.5 * abs(attacking["accuracy_modifier"])))
+		if (defending["evasiveness_modifier"] > 0):
+			accuracy / (1 + (0.5 * defending["evasiveness_modifier"]))
+		if (randint(1, 100) <= accuracy):
+			return (True)
+		return (False)
+
+
+	def change_modifier(self, attacking, move, defending):
+		modifier_name = f"{move["effect"]["stat"]}_modifier"
+		modifier = move["effect"]["stages"]
+		multi = self.get_affinity(move, defending)
+		affinity_msg = ""
+		if (multi > 1):
+			affinity_msg = ";it is very effective"
+		elif (multi < 0):
+			affinity_msg = ";it is not very effective"
+		elif (multi == 0):
+			affinity_msg = ";but it failed"
+		if (modifier < 0):
+			defending[modifier_name] += modifier
+			msg = f"{attacking["name"]} used {move["name"]}{affinity_msg};{defending["name"]}'s {move["effect"]["stat"]} "
+			if (defending[modifier_name] < -6):
+				defending[modifier_name] = -6
+				return (msg + "cannot go lower", f"enemy " + msg + "cannot go lower")
+			elif (modifier == -1):
+				return (msg + "fell", f"enemy " + msg + "fell")
+			else:
+				return (msg + "fell sharply", f"enemy " + msg + "fell sharply")
+		msg = f"{attacking["name"]} used {move["name"]};{attacking["name"]}'s {move["effect"]["stat"]} "
+		attacking[modifier_name] += modifier
+		if (attacking[modifier_name] > 6):
+			attacking[modifier_name] = 6
+			return (msg + "is already maxed", f"enemy " + msg + "is already maxed")
+		elif (modifier == 1):
+			return (msg + "rose", f"enemy " + msg + "rose")
+		else:
+			return (msg + "rose sharply", f"enemy " + msg + "rose sharply")
+
+
+	def get_affinity(self, move, defending):
+		if (("type" not in move) or (not move["power"])):
+			return 1
+		type_table = {"normal": {"normal": 1, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 1, "rock": 0.5, "ghost": 0, "dragon": 1},
+				"fire": {"normal": 1, "fire": 0.5, "water": 0.5, "grass": 2, "electric": 1, "ice": 2, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 2, "rock": 0.5, "ghost": 1, "dragon": 0.5},
+				"water": {"normal": 1, "fire": 2, "water": 0.5, "grass": 0.5, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 2, "flying": 1, "psy": 1, "bug": 1, "rock": 2, "ghost": 1, "dragon": 0.5},
+				"grass": {"normal": 1, "fire": 0.5, "water": 2, "grass": 0.5, "electric": 1, "ice": 1, "fighting": 1, "poison": 0.5, "ground": 2, "flying": 0.5, "psy": 1, "bug": 0.5, "rock": 2, "ghost": 1, "dragon": 0.5},
+				"electric": {"normal": 1, "fire": 1, "water": 2, "grass": 0.5, "electric": 0.5, "ice": 1, "fighting": 1, "poison": 1, "ground": 0, "flying": 2, "psy": 1, "bug": 1, "rock": 1, "ghost": 1, "dragon": 0.5},
+				"ice": {"normal": 1, "fire": 1, "water": 0.5, "grass": 2, "electric": 1, "ice": 0.5, "fighting": 1, "poison": 1, "ground": 2, "flying": 2, "psy": 1, "bug": 1, "rock": 1, "ghost": 1, "dragon": 2},
+				"fighting": {"normal": 2, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 2, "fighting": 1, "poison": 0.5, "ground": 1, "flying": 0.5, "psy": 0.5, "bug": 0.5, "rock": 2, "ghost": 0, "dragon": 1},
+				"poison": {"normal": 1, "fire": 1, "water": 1, "grass": 2, "electric": 1, "ice": 1, "fighting": 1, "poison": 0.5, "ground": 0.5, "flying": 1, "psy": 1, "bug": 2, "rock": 0.5, "ghost": 0.5, "dragon": 1},
+				"ground": {"normal": 1, "fire": 2, "water": 1, "grass": 0.5, "electric": 2, "ice": 1, "fighting": 1, "poison": 2, "ground": 1, "flying": 0, "psy": 1, "bug": 0.5, "rock": 2, "ghost": 1, "dragon": 1},
+				"flying": {"normal": 1, "fire": 1, "water": 1, "grass": 2, "electric": 1, "ice": 1, "fighting": 2, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 2, "rock": 0.5, "ghost": 1, "dragon": 1},
+				"psy": {"normal": 1, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 2, "poison": 2, "ground": 1, "flying": 1, "psy": 0.5, "bug": 1, "rock": 1, "ghost": 1, "dragon": 1},
+				"bug": {"normal": 1, "fire": 0.5, "water": 1, "grass": 2, "electric": 1, "ice": 1, "fighting": 0.5, "poison": 2, "ground": 1, "flying": 0.5, "psy": 2, "bug": 1, "rock": 1, "ghost": 0.5, "dragon": 1},
+				"rock": {"normal": 1, "fire": 2, "water": 1, "grass": 1, "electric": 1, "ice": 2, "fighting": 0.5, "poison": 1, "ground": 0.5, "flying": 2, "psy": 1, "bug": 2, "rock": 1, "ghost": 1, "dragon": 1},
+				"ghost": {"normal": 0, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 0, "bug": 1, "rock": 1, "ghost": 0, "dragon": 1},
+				"dragon": {"normal": 1, "fire": 1, "water": 1, "grass": 1, "electric": 1, "ice": 1, "fighting": 1, "poison": 1, "ground": 1, "flying": 1, "psy": 1, "bug": 1, "rock": 1, "ghost": 1, "dragon": 2}
+		}
+		multiplier = 1
+		for type in defending["type"]:
+			multiplier *= type_table[move["type"]][type]
+		return multiplier
+
+
+	def calculate_damage(self, attacking, move, defending):
+		attack = attacking["attack"]
+		if (attacking["attack_modifier"] > 0):
+			attack = attack * (1 + 0.5 * attacking["attack_modifier"])
+		elif (attacking["attack_modifier"] < 0):
+			attack = attack / (1 + 0.5 * abs(attacking["attack_modifier"]))
+		defense = defending["defense"]
+		if (defending["defense_modifier"] > 0):
+			defense = defense * (1 + 0.5 * defending["defense_modifier"])
+		elif (defending["defense_modifier"] < 0):
+			defense = defense / (1 + 0.5 * abs(defending["defense_modifier"]))
+		defending["hp"] = max(0, defending["hp"] - (self.get_affinity(move, defending) * move["power"] * attack / defense))
+
+
+	def calculate_special_damage(self, attacking, move, defending):
+		special_atk = attacking["special"]
+		if (attacking["special_modifier"] > 0):
+			special_atk = special_atk * (1 + 0.5 * attacking["special_modifier"])
+		elif (attacking["special_modifier"] < 0):
+			special_atk = special_atk / (1 + 0.5 * abs(attacking["special_modifier"]))
+		special_def = defending["special"]
+		if (defending["special_modifier"] > 0):
+			special_def = special_def * (1 + 0.5 * defending["special_modifier"])
+		elif (defending["special_modifier"] < 0):
+			special_def = special_def / (1 + 0.5 * abs(defending["special_modifier"]))
+		defending["hp"] = max(0, defending["hp"] - (self.get_affinity(move, defending) * move["power"] * special_atk / special_def))
+
+
+	def pokecopy(self, attacking, defending):
+		attacking["id"] = defending["id"]
+		attacking["type"] = copy.copy(defending["type"])
+		attacking["moves"] = copy.copy(defending["moves"])
+		attacking["attack"] = defending["attack"]
+		attacking["defense"] = defending["defense"]
+		attacking["special"] = defending["special"]
+		attacking["speed"] = defending["speed"]
+		attacking["attack_modifier"] = defending["attack_modifier"]
+		attacking["defense_modifier"] = defending["defense_modifier"]
+		attacking["speed_modifier"] = defending["speed_modifier"]
+		attacking["special_modifier"] = defending["special_modifier"]
+		attacking["accuracy_modifier"] = defending["accuracy_modifier"]
+		attacking["evasiveness_modifier"] = defending["evasiveness_modifier"]
+
+
+	def resolve_attack(self, attacking, move, defending, user):
+		base_msg = f"{attacking["name"]} used {move["name"]}"
+		multi = self.get_affinity(move, defending)
+		affinity_msg = ""
+		if (multi > 1):
+			affinity_msg = ";it is very effective"
+		elif (multi < 1):
+			affinity_msg = ";it is not very effective"
+		elif (multi == 0):
+			affinity_msg = ";but it failed"
 		if ('category' in move):
 			if (attacking["hp"] != 0):
-				if (move["accuracy"] and randint(1, 100) <= move["accuracy"]):
+				if (attacking["status"] == "sleep"):
+					if (randint(1, 100) <= 25):
+						attacking["status"] = None
+						return (f"{attacking["name"]} woke up", f"enemy {attacking["name"]} woke up")
+					else:
+						return (f"{attacking["name"]} is deep asleep", f"enemy {attacking["name"]} is deep asleep")
+				elif (attacking["status"] == "freeze"):
+					return (f"{attacking["name"]} is frozen", f"enemy {attacking["name"]} is frozen")
+				elif (attacking["is_stunned"]):
+					return (f"{attacking["name"]} flinched", f"enemy {attacking["name"]} flinched")
+				elif (attacking["status"] == "paralysis" and randint(1, 100) <= 25):
+					return (f"{attacking["name"]} is paralyzed", f"enemy {attacking["name"]} is paralyzed")
+				elif (attacking["status"] == "confused"):
+					if (randint(1, 100) <= 25):
+						return (f"{attacking["name"]} is no longer confused", f"enemy {attacking["name"]} is no longer confused")
+					if (randint(1, 100) <= 50):
+						attack = attacking["attack"]
+						if (attacking["attack_modifier"] > 0):
+							attack = attack * (1 + 0.5 * attacking["attack_modifier"])
+						elif (attacking["attack_modifier"] < 0):
+							attack = attack / (1 + 0.5 * abs(attacking["attack_modifier"]))
+						defense = attacking["defense"]
+						if (attacking["defense_modifier"] > 0):
+							defense = defense * (1 + 0.5 * attacking["defense_modifier"])
+						elif (attacking["defense_modifier"] < 0):
+							defense = defense / (1 + 0.5 * abs(attacking["defense_modifier"]))
+						attacking["hp"] = max(0, attacking["hp"] - (40 * attack / defense))
+						return (f"{attacking["name"]} hurt himself in his confusion", f"enemy {attacking["name"]} hurt himself in his confusion")
+				if (move["accuracy"] and self.hit(attacking, move, defending)):
 					if (move["category"] == "physical"):
-						defending["hp"] = max(0, defending["hp"] - move["power"] * attacking["attack"] / defending["defense"])
+						self.calculate_damage(attacking, move, defending)
 					elif (move["category"] == "special"):
-						defending["hp"] = max(0, defending["hp"] - move["power"] * attacking["special"] / defending["special"])
-					return (f"{attacking["name"]} used {move["name"]}", f"enemy {attacking["name"]} used {move["name"]}")
+						self.calculate_special_damage(attacking, move, defending)
+					if ("chance" in move["effect"] and randint(1, 100) <= (move["effect"]["chance"] * 100)):
+						if ("stat" in move["effect"]):
+							return (self.change_modifier(attacking, move, defending))
+						else:
+							if (move["effect"]["statusCondition"] == "flinch"):
+								defending["is_stunned"] = True
+							else:
+								defending["status"] = move["effect"]["statusCondition"]
+								return (base_msg + f"{affinity_msg}" + f"; enemy {defending["name"]} is {move["effect"]["statusCondition"]}", f"enemy " + base_msg + f"{affinity_msg}" + f";{defending["name"]} is {move["effect"]["statusCondition"]}")
+					elif (move["category"] == "status"):
+						return (self.change_modifier(attacking, move, defending))
+					return (base_msg + f"{affinity_msg}", f"enemy " + base_msg + f"{affinity_msg}")
+				elif (move["name"] == "transform"):
+					self.pokecopy(attacking, defending)
+					return (base_msg + f";{attacking["name"]} transformed into {defending["name"]}", "enemy " + base_msg + f";enemy {attacking["name"]} transformed into {defending["name"]}")
+				elif ((not move["accuracy"]) and ("stat" in move["effect"])):
+					return (self.change_modifier(attacking, move, defending))
 				else:
-					return (f"{attacking["name"]} used {move["name"]} and missed", f"enemy {attacking["name"]} used {move["name"]} and missed")
+					return (base_msg + " and missed", f"enemy " + base_msg + " and missed")
 			else:
-				return (f"{attacking["name"]} fainted", f"enemy {attacking["name"]} fainted")
+				return ("", "")
 		return (f"go {attacking["name"]}", f"{user} sent out {attacking["name"]}")
 
+
+	def get_order(self, first, second):
+		speed_first = first["speed"]
+		speed_second = second["speed"]
+		if (first["speed_modifier"] > 1):
+			speed_first *= (1 + (0.5 * first["speed_modifier"]))
+		elif (first["speed_modifier"] < 0):
+			speed_first /= (1 + (0.5 * abs(first["speed_modifier"])))
+		if (first["status"] == "paralysis"):
+			speed_first /= 4
+		if (second["speed_modifier"] > 1):
+			speed_second *= (1 + (0.5 * second["speed_modifier"]))
+		elif (second["speed_modifier"] < 0):
+			speed_second /= (1 + (0.5 * abs(second["speed_modifier"])))
+		if (second["status"] == "paralysis"):
+			speed_second /= 4
+		if (speed_first > speed_second):
+			return True
+		return False
 
 	async def resolve_turn(self):
 		room = ROOMS[self.room_name]
@@ -223,25 +419,44 @@ class GameConsumer(AsyncWebsocketConsumer):
 		p1_current = p1_team["team"][p1_team["current"]]
 		p2_current = p2_team["team"][p2_team["current"]]
 
-		if (p1_current["speed"] > p2_current["speed"] or "category" not in m1):
-			order = True
-		elif (p1_current["speed"] < p2_current["speed"] or "category" not in m2):
-			order = False
-		else:
-			order = choice([True, False])
-				
-		
-		if (order):
-			result_msg_1 , result_msg_2 = self.calculate_damage(p1_current, m1, p2_current, p1)
-			msg_2 , msg_1 = self.calculate_damage(p2_current, m2, p1_current, p2)
-			result_msg_2 += "\n" + msg_2
-			result_msg_1 += "\n" + msg_1
-		else:
-			result_msg_2 , result_msg_1 = self.calculate_damage(p2_current, m2, p1_current, p2)
-			msg_1 , msg_2 = self.calculate_damage(p1_current, m1, p2_current, p1)
-			result_msg_2 += "\n" + msg_2
-			result_msg_1 += "\n" + msg_1
+		order = self.get_order(p1_current, p2_current)
 
+		if (order):
+			msg_status_p1 = f"{p1_current["name"]} took damage from {p1_current["status"]}"
+			msg_status_p2 = f"{p2_current["name"]} took damage from {p2_current["status"]}"
+			result_msg_1 , result_msg_2 = self.resolve_attack(p1_current, m1, p2_current, p1)
+			if (p1_current["status"] == "burn" or p1_current["status"] == "poison" or p1_current["status"] == "badly poison"):
+				p1_current["hp"] -= p1_current["max_hp"] / 16
+				result_msg_1 += ";" + msg_status_p1
+				result_msg_2 += ";enemy " + msg_status_p1
+			msg_2 , msg_1 = self.resolve_attack(p2_current, m2, p1_current, p2)
+			if (len(msg_2) > 1):
+				result_msg_2 += ";" + msg_2
+			if (len(msg_1) > 1):
+				result_msg_1 += ";" + msg_1
+			if (p2_current["status"] == "burn" or p2_current["status"] == "poison" or p2_current["status"] == "badly poison"):
+				p2_current["hp"] -= p2_current["max_hp"] / 16
+				result_msg_1 += ";enemy " + msg_status_p2
+				result_msg_2 += ";" + msg_status_p2
+		else:
+			result_msg_2 , result_msg_1 = self.resolve_attack(p2_current, m2, p1_current, p2)
+			if (p2_current["status"] == "burn" or p2_current["status"] == "poison" or p2_current["status"] == "badly poison"):
+				p2_current["hp"] -= p2_current["max_hp"] / 16
+				result_msg_1 += ";enemy " + msg_status_p2
+				result_msg_2 += ";" + msg_status_p2
+			msg_1 , msg_2 = self.resolve_attack(p1_current, m1, p2_current, p1)
+			if (len(msg_2) > 1):
+				result_msg_2 += ";" + msg_2
+			if (len(msg_1) > 1):
+				result_msg_1 += ";" + msg_1
+			if (p1_current["status"] == "burn" or p1_current["status"] == "poison" or p1_current["status"] == "badly poison"):
+				p1_current["hp"] -= p1_current["max_hp"] / 16
+				result_msg_1 += ";" + msg_status_p1
+				result_msg_2 += ";enemy " + msg_status_p1
+
+
+		p1_current["is_stunned"] = False
+		p2_current["is_stunned"] = False
 		for move in p1_current["moves"]:
 			if move["name"] == m1["name"]:
 				move["pp"] = max(0, move["pp"] - 1)
@@ -276,6 +491,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 			else:
 				break
 
+		msg = message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
 		if (is_dead_1 == 6 or is_dead_2 == 6):
 			await self.channel_layer.send(
 				room["players"][p1],
@@ -285,13 +501,14 @@ class GameConsumer(AsyncWebsocketConsumer):
 						"your_team": p1_team["team"],
 						"current_pokemon": p1_current,
 						"enemy": {
+							"status": p2_current["status"],
 							"name": p2_current["name"],
 							"id": p2_current["id"],
 							"hp": p2_current["hp"],
 							"max_hp": p2_current["max_hp"]
 						}
 					},
-					"message": message[(is_dead_1 == 6) + (is_dead_2 == 6 * 2) - 1]
+					"message": msg
 				})
 			await self.channel_layer.send(
 				room["players"][p2],
@@ -301,14 +518,17 @@ class GameConsumer(AsyncWebsocketConsumer):
 						"your_team": p2_team["team"],
 						"current_pokemon": p2_current,
 						"enemy": {
+							"status": p1_current["status"],
 							"name": p1_current["name"],
 							"id": p1_current["id"],
 							"hp": p1_current["hp"],
 							"max_hp": p1_current["max_hp"]
 						}
 					},
-					"message": message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
+					"message": msg
 				})
+			room["teams"].pop(self.username, None)
+			room["moves"].pop(self.username, None)
 			return 1
 		return 0
 
@@ -334,6 +554,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 						"your_team": p1_team["team"],
 						"current_pokemon": p1_current,
 						"enemy": {
+							"status": p2_current["status"],
 							"name": p2_current["name"],
 							"id": p2_current["id"],
 							"hp": p2_current["hp"],
@@ -352,6 +573,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 						"your_team": p2_team["team"],
 						"current_pokemon": p2_current,
 						"enemy": {
+							"status": p1_current["status"],
 							"name": p1_current["name"],
 							"id": p1_current["id"],
 							"hp": p1_current["hp"],
@@ -370,6 +592,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 						"your_team": p1_team["team"],
 						"current_pokemon": p1_current,
 						"enemy": {
+							"status": p2_current["status"],
 							"name": p2_current["name"],
 							"id": p2_current["id"],
 							"hp": p2_current["hp"],
@@ -388,6 +611,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 						"your_team": p2_team["team"],
 						"current_pokemon": p2_current,
 						"enemy": {
+							"status": p1_current["status"],
 							"name": p1_current["name"],
 							"id": p1_current["id"],
 							"hp": p1_current["hp"],
@@ -406,6 +630,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 						"your_team": p1_team["team"],
 						"current_pokemon": p1_current,
 						"enemy": {
+							"status": p2_current["status"],
 							"name": p2_current["name"],
 							"id": p2_current["id"],
 							"hp": p2_current["hp"],
@@ -424,6 +649,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 						"your_team": p2_team["team"],
 						"current_pokemon": p2_current,
 						"enemy": {
+							"status": p1_current["status"],
 							"name": p1_current["name"],
 							"id": p1_current["id"],
 							"hp": p1_current["hp"],
@@ -448,7 +674,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 		p2_current = p2_team["team"][p2_team["current"]]
 
 		result_msg_1, result_msg_2 = f"go {p1_current["name"]}!", f"{p1} sent {p1_current["name"]}"
-		msg_1, msg_2 = result_msg_1 + f"  {p2} sent {p2_current["name"]}", result_msg_2 + f"  go {p2_current["name"]}!"
+		msg_1, msg_2 = result_msg_1 + f";{p2} sent {p2_current["name"]}", result_msg_2 + f";go {p2_current["name"]}!"
 		await self.channel_layer.send(
 			room["players"][p1],
 			{
@@ -457,6 +683,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 					"your_team": p1_team["team"],
 					"current_pokemon": p1_current,
 					"enemy": {
+						"status": p2_current["status"],
 						"name": p2_current["name"],
 						"id": p2_current["id"],
 						"hp": p2_current["hp"],
@@ -475,6 +702,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 					"your_team": p2_team["team"],
 					"current_pokemon": p2_current,
 					"enemy": {
+						"status": p1_current["status"],
 						"name": p1_current["name"],
 						"id": p1_current["id"],
 						"hp": p1_current["hp"],
