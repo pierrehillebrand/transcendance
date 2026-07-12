@@ -194,7 +194,7 @@ Each developer worked on their own branch, created a Pull Request and merged int
 
 ### Module justifications
 
-- **Standard user management + OAuth**: implemented a custom Django user model extending `AbstractUser`, JWT authentication via simplejwt, and OAuth flows for both 42 (manual authorization-code exchange) and Google (via django-allauth). Users are uniquely identified by email, allowing the same account across login methods.
+- **Standard user management + OAuth**: implemented a custom Django user model extending `AbstractUser`. We needed this because we wanted some fields that are not in the basic function. JWT authentication via simplejwt, witch is usefull because it is a pre made library, and OAuth flows for both 42 (manual authorization-code exchange)( because the code exists in 42 doc exemple in java and had to adapt it in python) and Google (via django-allauth). Users are uniquely identified by email, allowing the same account across login methods. Is online status with websockets was usefull to know if a user logged out or not.
 
 - **Allow users to interact with each other**: Because the whole project relies on the game section and the ability to play with other users, allowing users to have profiles and interact with one another felt like an important addition to the website.
 

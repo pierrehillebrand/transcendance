@@ -72,7 +72,13 @@ class MeView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     def get_object(self):
-        return self.request.user
+        return self.request.user    
+    def update(self, request, *args, **kwargs):
+        ser = self.get_serializer(self.get_object(), data=request.data, partial=True)
+        if not ser.is_valid():
+            return Response({'success': False, 'errors': ser.errors})
+        ser.save()
+        return Response({'success': True, 'user': ser.data})
 
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]

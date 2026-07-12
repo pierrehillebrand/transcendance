@@ -37,7 +37,7 @@ export default function ChatButton() {
     }
 
 	async function startChat() {
-		const id = localStorage.getItem("id");
+		const id = parseInt(localStorage.getItem("id") ?? "0");
 		const username = localStorage.getItem("username");
 		if (!id || !username)
 			navigate('/login');
@@ -51,7 +51,6 @@ export default function ChatButton() {
 		if (data.exists){
 			const other_id = data.id;
 			const other_name = data.username;
-			console.log(other_id, other_name);
 			if (id == other_id) 
 				setMsg("cant chat yourself");
 			else {
