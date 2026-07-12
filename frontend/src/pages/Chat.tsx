@@ -10,6 +10,7 @@ export default function ChatRoom() {
   const [messages, setMessages] = useState<message[]>([]);
   const [isTyping, setIsTyping] = useState('');
   const [isBlocked, setIsBlocked] = useState(false);
+  const [roomReady, setRoomReady] = useState(false);
   const [otherId, setOtherId] = useState<number | null>(null);
   const { roomName } = useParams<{ roomName: string }>();
   const selfusername = localStorage.getItem("username");
@@ -19,15 +20,15 @@ export default function ChatRoom() {
   const inputRef = useRef<HTMLInputElement>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const selfid = parseInt(localStorage.getItem("id") ?? "0");
+  
   let token = localStorage.getItem("access");
 	let logged = false;
-	
   if (token != null)
 		logged = true;
 
-
   useEffect(() => {
-    if (!otherusername) return;
+    if (!otherusername) 
+      return;
     fetch(`${BACKEND_URL}/api/users/${otherusername}/`, {
       headers: { 'Accept': 'application/json' },
     })
@@ -59,41 +60,43 @@ export default function ChatRoom() {
 
 
   useEffect(() => {
-    // if (!otherId) 
-    //   return;
+    setRoomReady(false);
     const allowedusers = roomName?.split("--").filter(Boolean);
-    if (!allowedusers?.includes(selfusername ?? "")) {
+    if (!allowedusers || allowedusers.length !== 2 || allowedusers[0] === allowedusers[1] || !allowedusers.includes(selfusername ?? "")) {
       navigate("/home");
-      return;
     }
-    const isValidRoom = allowedusers?.length === 2 && 
-    allowedusers[0] !== allowedusers[1] && 
-    allowedusers.includes(selfusername ?? "");
-    if (!isValidRoom) {
-      navigate("/home");
-      return;
-    }
-    const RealRoomName = selfid < otherId
-    ? [selfusername, otherusername].join("--")
-    : [otherusername, selfusername].join("--");
-    if (RealRoomName !== roomName) {
-      navigate(`/chatroom/${RealRoomName}`);
-    }
-    }, [roomName, selfid, selfusername, otherId, otherusername, roomName, navigate]);
-
+  }, [roomName, selfusername, navigate]);
 
   useEffect(() => {
+    if (!otherId) 
+      return;
+    const allowedusers = roomName?.split("--").filter(Boolean);
+    const isValidRoom = allowedusers?.length === 2 &&
+      allowedusers[0] !== allowedusers[1] &&
+      allowedusers.includes(selfusername ?? "");
+    if (!isValidRoom) 
+      return;
+
+    const RealRoomName = selfid < otherId
+      ? [selfusername, otherusername].join("--")
+      : [otherusername, selfusername].join("--");
+
+    if (RealRoomName !== roomName) {
+      navigate(`/chatroom/${RealRoomName}`);
+    } else {
+      setRoomReady(true);
+    }
+  }, [roomName, selfid, otherId, otherusername, selfusername, navigate]);
+
+  useEffect(() => {
+    if (!roomReady) return;
     const chatSocket = new WebSocket('wss://' + window.location.host + '/ws/chat/' + roomName + '/?token=' + token);
     socketRef.current = chatSocket;
     chatSocket.onopen = () => console.log('Socket opened');
     chatSocket.onclose = (e) => {
       console.log('Socket closed:', e.code, e.reason);
-      if (e.code === 4000) {
-        navigate("/home");
-      }
-      else if (e.code === 4001) {
-        setIsBlocked(true);
-      }
+      if (e.code === 4000) navigate("/home");
+      else if (e.code === 4001) setIsBlocked(true);
     };
     chatSocket.onerror = (e) => console.log('Socket error:', e);
     chatSocket.onmessage = function(e: MessageEvent) {
@@ -101,19 +104,21 @@ export default function ChatRoom() {
       if (data.message) {
         setMessages((prev) => [...prev, { user: data.user, text: data.message }]);
       } else if ('typing' in data) {
-        setIsTyping(data.typing ? `${data.user} is typing...`: '')
+        setIsTyping(data.typing ? `${data.user} is typing...` : '');
       } else if ('read' in data) {
         setReadBy(data.user);
       }
     };
     return () => chatSocket.close();
-  }, [roomName]);
+  }, [roomReady, roomName]);
 
 
   useEffect(() => {
     const last = messages[messages.length - 1];
-    if (!last || last.user === selfusername) return;
-    if (socketRef.current?.readyState !== WebSocket.OPEN) return;
+    if (!last || last.user === selfusername) 
+      return;
+    if (socketRef.current?.readyState !== WebSocket.OPEN) 
+      return;
     const sendRead = () => {
       socketRef.current?.send(JSON.stringify({ read: true }));
     };
@@ -181,6 +186,7 @@ export default function ChatRoom() {
   }, []);
 
   const typingUser = isTyping?.split(" ")[0]
+  
   return (
     <div className="flex-box"><TopBar logged={logged}/>
       <div className="flex flex-col h-dvh w-dvw bg-slate-300 items-center justify-center">

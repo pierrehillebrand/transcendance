@@ -44,6 +44,7 @@ pokemon = [
 	}
 	for p in temp
 ]
+
 class GameConsumer(AsyncWebsocketConsumer):
 
 	async def connect(self):
@@ -97,6 +98,61 @@ class GameConsumer(AsyncWebsocketConsumer):
 					"type": "choosing_pokemon"
 				}
 			)
+
+# class GameConsumer(AsyncWebsocketConsumer):
+
+# 	async def connect(self):
+# 		self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
+# 		self.room_group_name = f"game_{self.room_name}"
+# 		query_string = self.scope["query_string"].decode()
+# 		params = parse_qs(query_string)
+# 		token = params.get("token", [None])[0]
+# 		self.user = None
+		
+# 		if token:
+# 			try:
+# 				access_token = AccessToken(token)
+# 				user_id = access_token["user_id"]
+# 				self.user = await User.objects.aget(id=user_id)
+# 			except Exception:
+# 				pass
+
+# 		await self.channel_layer.group_add(
+# 			self.room_group_name,
+# 			self.channel_name
+# 		)
+
+# 		await self.accept()
+
+# 		if self.room_name not in ROOMS:
+# 			ROOMS[self.room_name] = {
+# 				"players": set(),
+# 				"moves": {}
+# 			}
+
+# 		room = ROOMS[self.room_name]
+# 		room["players"].add(self.channel_name)
+
+# 		if len(room["players"]) == 2:
+# 			await self.channel_layer.group_send(self.room_group_name,
+# 				{
+# 					"type": "battle_start"
+# 				}
+# 			)
+# 			await self.channel_layer.group_send(
+# 				f"chat_{self.room_name}",
+# 				{
+# 					"type": "chat.message",
+# 					"message": "The game has started.",
+# 					"user": self.user.username if self.user else "System"
+# 				}
+# 			)
+# 			if self.user:
+# 				await ChatHistory.objects.acreate(
+# 					name=self.room_name,
+# 					user=self.user,
+# 					message="The game has ended."
+# 				)
 
 	async def disconnect(self, code):
 		room = ROOMS.get(self.room_name)
