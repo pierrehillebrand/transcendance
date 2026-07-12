@@ -119,6 +119,13 @@ function ManagePage() {
 	get_me();
 	}, []);
 
+	useEffect(() =>{
+	if (avatar){
+		const img = new Image();
+		img.src = avatar;
+	}
+	}, [avatar]);
+
 	
 	function change_avatar() {
 		inputFile.current.click();

@@ -22,13 +22,7 @@ export default function NotificationIcon() {
         }
         fetchRequests();
     }, []);
-    let style = {
-        width: 24,
-        height: 24,
-        backgroundImage: `url(${fq && fq.length > 0 ? BellOn : BellOff})`,
-        backgroundSize: 'cover',
-        backgroundRepeat: 'no-repeat',
-    };
+    const icon = fq && fq.length > 0 ? BellOn : BellOff;
     async function notificationState() {
         navigate('/notification')
         return
@@ -37,7 +31,9 @@ export default function NotificationIcon() {
     return (
 		<>
         <div className="flex justify-center items-center">
-       	 <button style={style} className="hover:scale-90" onClick={notificationState}></button>
+       	<button className="hover:scale-90" onClick={notificationState}>
+          <img src={icon} alt="Notifications" width={24} height={24} />
+        </button>
         </div>
 		</>
     )

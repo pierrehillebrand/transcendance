@@ -61,7 +61,7 @@ function FriendsList_without_add() {
 					const selfid = parseInt(localStorage.getItem("id") ?? "0");
 					const friendid = data.current[index].id;
 					const chatname = selfid < friendid
-						? [selfusername, username].join("--")
+						? [selfusername, friendUsername].join("--")
 						: [username, selfusername].join("--");
 					const res = await fetch (`${BACKEND_URL}/api/last_message/${chatname}/`, {
 					method: 'GET',
@@ -76,6 +76,13 @@ function FriendsList_without_add() {
 		}
 		loadFriend();
 		}, [data]);
+
+	// useEffect(() =>{
+	// if (avatar){
+	// 	const img = new Image();
+	// 	img.src = avatar;
+	// }
+	// }, [avatar]);
 
         function startChat(){
             const token = localStorage.getItem("access");
