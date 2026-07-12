@@ -9,12 +9,12 @@ function FriendsList() {
 	const [ hovered, setHovered ] = useState(false);
 	const [ size, setSize ] = useState(0);
 	const ids = useRef(new Array<number>());
-
-	const data = useRef(null);
+	const [data, setData] = useState(null);
 	
 		useEffect(() => {
 			async function get_friends() {
 				let token = localStorage.getItem("access");
+				ids.current.splice(0, ids.current.length);
 				const response = await fetch (`${BACKEND_URL}/api/me/friends/`, {
 					method: 'GET',
 					credentials: 'omit',
@@ -22,7 +22,7 @@ function FriendsList() {
 				});
 				if (response.ok){
 					const resp = await response.json();
-					data.current = resp;
+					setData(resp);
 					setSize(resp.length);
 					for (let i = 0; i < resp.length; i++)
 						ids.current.push(i)
@@ -35,7 +35,18 @@ function FriendsList() {
 				}
 			}
 			get_friends();
-		}, []);
+
+			const token = localStorage.getItem("access");
+				if (!token) return;
+				const ws = new WebSocket(`wss://${window.location.host}/ws/presence/?token=${token}`);
+				ws.onmessage = (e) => {
+					const event = JSON.parse(e.data);
+					setData(prev => prev ? prev.map(u =>
+						u.id === event.user_id ? { ...u, is_online: event.is_online } : u
+					) : prev);
+				};
+				return () => ws.close();
+			}, []);
 
 	function List() {
 		function Friend({index}){
@@ -44,11 +55,11 @@ function FriendsList() {
 			const [ username, setUsername ] = useState("");
 			const [ isOnline, setIsOnline ] = useState(false);
 			useEffect(() => {
-				if (data.current && data.current.length > index) {
-					setAvatar(data.current[index].avatar);
-					setDisplay(data.current[index].display_name);
-					setUsername(data.current[index].username);
-					setIsOnline(data.current[index].is_online);
+				if (data && data.length > index) {
+					setAvatar(data[index].avatar);
+					setDisplay(data[index].display_name);
+					setUsername(data[index].username);
+					setIsOnline(data[index].is_online);
 				}
 			}, [data]);
 			return (
@@ -57,7 +68,7 @@ function FriendsList() {
 					hover:shadow-lg hover:scale-95 hover:bg-slate-300" onClick={() => navigate(`/users/${username}`)}>
 					{hovered ? 
 						<div className="flex flex-row justify-center gap-5 items-center">
-							<p> {display} </p>
+							<p className="w-35 overflow-hidden"> {display} </p>
 							<img src={avatar} className="h-12 aspect-square rounded-full"/>
 							<span className={isOnline ? "text-green-500" : "text-gray-400"}>●</span>
 						</div> :
@@ -126,9 +137,9 @@ function FriendsList() {
 					logOut();
 					return ;
 				}
-				for (let i = 0; i < data.current.length; i++)
+				for (let i = 0; i < data.length; i++)
 				{
-					if (id.current == data.current[i].id){
+					if (id.current == data[i].id){
 						setMsg("user is already friend");
 						return ;
 					}
@@ -211,7 +222,9 @@ function FriendsList() {
 
 	return (
 		<>
-			<div className="flex flex-col h-full border-t-50 w-1/20 min-w-15 hover:w-1/10 hover:min-w-30 border-slate-300 bg-slate-200 justify-between shadow-lg"
+			<div className="flex flex-col h-full min-h-100 border-t-50 w-1/20 min-w-15
+			hover:w-1/10 hover:min-w-70
+			rder-slate-300 bg-slate-200 justify-between shadow-lg"
 				onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
 				<List />
 				<ButtonAdd />

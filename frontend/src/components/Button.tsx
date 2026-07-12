@@ -96,17 +96,3 @@ export default function FriendRequest({receiver_id, isBlocked}: {receiver_id: nu
         </button>
 );
 }
-//     return (
-//         <button
-//             onClick={isFriend ? removeFriend : sendRequest}
-//             disabled={sent && !isFriend} // permet que rien ne se passe quand on clique dessus
-//             className="align:center p-4 rounded-full shadow-md bg-slate-400
-//             transition-all
-//             hover:scale-95 hover:bg-blue-500 hover:bg-slate-500
-//             active:bg-slate-600"
-            
-//         >
-//             {isFriend ? "Remove friend" : sent ? "Request sent" : "Send a friend request"}
-//         </button>
-//     );
-// }

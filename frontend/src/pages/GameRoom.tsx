@@ -346,6 +346,7 @@ function GameRoom() {
 		return () => socket.close();
 	}, [roomName]);
 	return (
+	<>
 		<div className="flex flex-row bg-slate-300 justify-center">
 			<TopBar logged={logged}/>
 			{display() && selectedPokemon && (
@@ -354,7 +355,7 @@ function GameRoom() {
 					<LifeBar hp={selectedPokemon.hp} maxHp={selectedPokemon.max_hp} />
 				</div>
 			)}
-			<div className="flex flex-col items-center justify-center h-screen gap-4 p-25">
+			<div className="flex flex-col items-center justify-center h-dvh w-dvw gap-4 p-25">
 				{/* STATUS */}
 				{gameState === "waiting_for_opponent" && (
 					<h1>Waiting for opponent...</h1>
@@ -368,7 +369,7 @@ function GameRoom() {
 				{gameState !== "choosing_pokemon" && (
 				<div className="w-96 h-48 justify-center border p-2 overflow-y-auto">
 					{log.map((l, i) => (
-						<div key={i}>{l}</div>
+						<div className={(i % 2) ? "bg-slate-300" : "bg-slate-200"} key={i}>{l}</div>
 					))}
 				</div>
 					)}
@@ -459,7 +460,7 @@ function GameRoom() {
 								{team.map((pokemon: Pokemon, index) => (
 									<button 
 										key={index}
-										className="flex h-20 w-full rounded-full justify-center items-center
+										className="flex h-20 w-60 rounded-full justify-center items-center
 										text-slate-700 bg-blue-500
 										transition-all duration-300
 										hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
@@ -479,83 +480,85 @@ function GameRoom() {
 									onClick={() => (sendRandom())}
 									>Generate random team</button>
 						)}
-						<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25'>
-							<p className="flex justify-center">List of pokemon</p>
-							{pokemonList.map((pokemon: Pokemon) => (
-								selectedPokemon !== pokemon ? (
-									<button
-									key={pokemon.id}
-									className="flex h-20 w-full rounded-full justify-center items-center
-									text-slate-700 bg-blue-500
-									transition-all duration-300
-									hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
-									onClick={() => (setSelectedPokemon(pokemon), setSelectedMove([]))}
-									>
-									<img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`}/>
-										{pokemon.name}
-									</button>
-								) : (
-									<button
+						<div className="flex flex-row gap-2 w-full justify-start items-center pt-25 h-full">
+							<div className='flex flex-col gap-2 h-full w-1/3 overflow-y-auto'>
+								<p className="flex justify-center">List of pokemon</p>
+								{pokemonList.map((pokemon: Pokemon) => (
+									selectedPokemon !== pokemon ? (
+										<button
 										key={pokemon.id}
 										className="flex h-20 w-full rounded-full justify-center items-center
-										text-slate-700 bg-slate-500"
+										text-slate-700 bg-blue-500
+										transition-all duration-300
+										hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
 										onClick={() => (setSelectedPokemon(pokemon), setSelectedMove([]))}
-									>
+										>
 										<img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`}/>
-										{pokemon.name}
-									</button>
-								)
-							))}
-						</div>
-						{selectedPokemon !== null && (
-							<div className='flex flex-col gap-5'>
-								<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25'>
-									<p className="flex justify-center">Allowed moves</p>
-									{selectedPokemon.moves.map((moves: Moves) => (
-										!selectedMove.includes(moves)	&& (
-											<button
-										key={moves.name}
-										className="flex h-20 w-full rounded-full justify-center items-center
-										text-slate-700 bg-blue-500
-										transition-all duration-300
-										hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
-										disabled={selectedMove.length>3}
-										onClick={() => addMove(moves)}
-											>
-										{moves.name}
-											</button>)
-									))}
+											{pokemon.name}
+										</button>
+									) : (
+										<button
+											key={pokemon.id}
+											className="flex h-20 w-full rounded-full justify-center items-center
+											text-slate-700 bg-slate-500"
+											onClick={() => (setSelectedPokemon(pokemon), setSelectedMove([]))}
+										>
+											<img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`}/>
+											{pokemon.name}
+										</button>
+									)
+								))}
+							</div>
+							{selectedPokemon !== null && (
+								<div className='flex flex-col gap-5 h-full w-1/3'>
+									<div className='flex flex-col gap-2 h-full overflow-y-auto'>
+										<p className="flex justify-center">Allowed moves</p>
+										{selectedPokemon.moves.map((moves: Moves) => (
+											!selectedMove.includes(moves)	&& (
+												<button
+											key={moves.name}
+											className="flex h-10 w-40 rounded-full justify-center items-center
+											text-slate-700 bg-blue-500
+											transition-all duration-300
+											hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+											disabled={selectedMove.length>3}
+											onClick={() => addMove(moves)}
+												>
+											{moves.name}
+												</button>)
+										))}
+									</div>
+									{(selectedMove.length == 4 || selectedMove.length == selectedPokemon.moves.length) && (
+										<button
+											className="flex h-20 w-full rounded-full justify-center items-center
+											text-slate-700 bg-blue-500
+											transition-all duration-300
+											hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+											onClick={() => addPokemon()}
+										>
+											Add pokemon to team
+										</button>
+									)}
 								</div>
-								{(selectedMove.length == 4 || selectedMove.length == selectedPokemon.moves.length) && (
-									<button
-										className="flex h-20 w-full rounded-full justify-center items-center
-										text-slate-700 bg-blue-500
-										transition-all duration-300
-										hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
-										onClick={() => addPokemon()}
-									>
-										Add pokemon to team
-									</button>
-								)}
-							</div>
-						)}
-						{(selectedMove?.length > 0) && (
-							<div className='flex flex-col gap-2 max-h-96 overflow-y-auto p-25'>
-								<p className="flex justify-center">Currently selected moves</p>
-								{selectedMove.map((moves: Moves) => (
-									<button
-										key={moves.name}
-										className="flex h-20 w-full rounded-full justify-center items-center
-										text-slate-700 bg-blue-500
-										transition-all duration-300
-										hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
-										onClick={() => removeMove(moves)}
-									>
-										{moves.name}
-									</button>)
-								)}
-							</div>
-						)}
+							)}
+							{(selectedMove?.length > 0) && (
+								<div className='flex flex-col gap-2 h-full overflow-y-auto w-1/3'>
+									<p className="flex justify-center">Currently selected moves</p>
+									{selectedMove.map((moves: Moves) => (
+										<button
+											key={moves.name}
+											className="flex h-20 w-full rounded-full justify-center items-center
+											text-slate-700 bg-blue-500
+											transition-all duration-300
+											hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"
+											onClick={() => removeMove(moves)}
+										>
+											{moves.name}
+										</button>)
+									)}
+								</div>
+							)}
+						</div>
 					</div>
 				)}
 				{/* WAIT SCREEN */}
@@ -570,6 +573,7 @@ function GameRoom() {
 				</div>
 			)}
 		</div>
+	</>
 	);
 }
 
