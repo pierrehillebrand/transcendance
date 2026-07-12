@@ -9,8 +9,8 @@ export default function AcceptRequest({receiver_id}: {receiver_id: number}) {
 	async function sendacceptRequest(){
 		const token = localStorage.getItem('access');
 		if (!token) {
-			navigate('/login')
-			return
+			navigate('/login');
+			return;
 		}
 		const response = await fetch(`${BACKEND_URL}/api/accept_friend_request/${receiver_id}/`, {
 			method: 'POST',
@@ -20,12 +20,12 @@ export default function AcceptRequest({receiver_id}: {receiver_id: number}) {
 			},
 		});
 		if (response.status === 401) {
-			localStorage.removeItem('access')
-			navigate('/login')
-			return
+			localStorage.removeItem('access');
+			navigate('/login');
+			return;
 		}
 		if (response.ok)
-			setSent(true)
+			setSent(true);
 	}
 
 	return (
