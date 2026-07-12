@@ -12,7 +12,7 @@ function ManagePage() {
 	const [ display, setDisplay ] = useState('');
 	const [ email, setEmail ] = useState('');
 	const [ username,  setUsername ] = useState('');
-	const [error, setError] = useState("");
+	const [errorMsg, setError] = useState("");
 	const inputFile = useRef<HTMLInputElement>(null);
 	let token = localStorage.getItem("access");
 	let logged = false;
@@ -24,6 +24,7 @@ function ManagePage() {
 		const [ buffer, setBuffer ] = useState('');
 		function handleEdit()
 		{
+			setError("");
 			if (!flag){
 				setFlag(true);
 			}
@@ -159,6 +160,7 @@ function ManagePage() {
 						<Item  name="Biography" variable={bio ? bio : "start writing your bio"} edit={true} fieldname="bio" />
 						<div className="flex flex-row items-center justify-around w-full">
 							<Item  name="Email" variable={email} edit={false}/>
+							<p className="text-red-800"> {errorMsg}</p>
 							<Item  name="Username" variable={username} edit={false}/>
 						</div>
 					<button className=
