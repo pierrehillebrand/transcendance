@@ -293,7 +293,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 				f"chat_{self.room_name}",
 				{"type": "chat.message", "message": system_text, "user": "System"},
 			)
-			await save_chat_history(self.room_name, system_text, self.user)
+			await save_chat_history(self.room_name, system_text, None)
 			await self.channel_layer.send(
 				room["players"][p1],
 				{
@@ -471,7 +471,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 			f"chat_{self.room_name}",
 			{"type": "chat.message", "message": system_text, "user": "System"},
 		)
-		await save_chat_history(self.room_name, system_text, self.user)
+		await save_chat_history(self.room_name, system_text, None)
 		await self.channel_layer.send(
 			room["players"][p1],
 			{
