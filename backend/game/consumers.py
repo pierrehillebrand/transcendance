@@ -3,6 +3,7 @@ import os
 import copy
 from channels.generic.websocket import AsyncWebsocketConsumer
 from game.models import Pokemon, Move
+from chat.models import ChatHistory
 from urllib.parse import parse_qs
 
 from channels.db import database_sync_to_async
@@ -19,6 +20,14 @@ temp = Pokemon.objects.prefetch_related("moves")
 def get_user_from_token(token):
 	access = AccessToken(token)  # Verifies signature and expiration
 	return User.objects.get(id=access["user_id"])
+
+@database_sync_to_async
+def save_chat_history(room_name, message, user_instance):
+    ChatHistory.objects.create(
+        name=room_name,
+        user=user_instance, 
+        message=message,
+    )
 
 pokemon = [
 	{
@@ -53,6 +62,7 @@ pokemon = [
 	}
 	for p in temp
 ]
+
 class GameConsumer(AsyncWebsocketConsumer):
 
 	async def connect(self):
@@ -493,6 +503,13 @@ class GameConsumer(AsyncWebsocketConsumer):
 
 		msg = message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
 		if (is_dead_1 == 6 or is_dead_2 == 6):
+			end_message = message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
+			system_text = f"The game has ended. {end_message}"
+			await self.channel_layer.group_send(
+				f"chat_{self.room_name}",
+				{"type": "chat.message", "message": system_text, "user": "System"},
+			)
+			await save_chat_history(self.room_name, system_text, self.user)
 			await self.channel_layer.send(
 				room["players"][p1],
 				{
@@ -508,7 +525,7 @@ class GameConsumer(AsyncWebsocketConsumer):
 							"max_hp": p2_current["max_hp"]
 						}
 					},
-					"message": msg
+					"message": message[(is_dead_1 == 6) + ((is_dead_2 == 6) * 2) - 1]
 				})
 			await self.channel_layer.send(
 				room["players"][p2],
