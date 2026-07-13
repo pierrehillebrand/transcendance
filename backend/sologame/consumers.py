@@ -147,9 +147,9 @@ class SoloGameConsumer(AsyncWebsocketConsumer):
 		self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
 		room = ROOMS.get(self.room_name)
 		if room:
-			room["players"].pop(self.username, None)
-			room["teams"].pop(self.username, None)
-			room["moves"].pop(self.username, None)
+			room["players"] = {}
+			room["teams"] = {}
+			room["moves"] = {}
 			if not room["players"]:
 				del ROOMS[self.room_name]
 
@@ -736,14 +736,14 @@ class SoloGameConsumer(AsyncWebsocketConsumer):
 		}))
 
 	async def game_state(self, event):
-		await self.send(text_data=json.dumps({
+		await self.send(json.dumps({
 			"type": "game_state",
 			"state": event["state"],
 			"message": event["message"]
 		}))
 		
 	async def battle_end(self, event):
-		await self.send(text_data=json.dumps({
+		await self.send(json.dumps({
 			"type": "battle_end",
 			"state": event["state"],
 			"message": event["message"]
