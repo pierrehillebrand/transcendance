@@ -430,7 +430,7 @@ class SoloGameConsumer(AsyncWebsocketConsumer):
 						self.calculate_damage(attacking, move, defending)
 					elif (move["category"] == "special"):
 						self.calculate_special_damage(attacking, move, defending)
-					if ("chance" in move["effect"] and randint(1, 100) <= (move["effect"]["chance"] * 100)):
+					if ("probability" in move["effect"] and randint(1, 100) <= (move["effect"]["probability"] * 100)):
 						if ("stat" in move["effect"]):
 							return (self.change_modifier(attacking, move, defending))
 						else:
