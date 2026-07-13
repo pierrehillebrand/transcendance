@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from '../config';
 import { useState, useEffect } from "react";
-import { logOut } from "../utils.tsx";
+import { logOut, refresh } from "../utils.tsx";
 
 export default function FriendRequest({receiver_id, isBlocked}: {receiver_id: number, isBlocked: boolean}) {
     const navigate = useNavigate();
@@ -25,8 +25,11 @@ export default function FriendRequest({receiver_id, isBlocked}: {receiver_id: nu
                 setSent(data.sent);
                 setIsFriend(data.is_friend);
             }
+			else if (res.status == 401) {
+				if (refresh())
+					fetchRequests();
+			}
         }
-
         fetchRequests();
     }, [receiver_id]);
 
@@ -44,9 +47,8 @@ export default function FriendRequest({receiver_id, isBlocked}: {receiver_id: nu
             },
         });
         if (response.status === 401) {
-            localStorage.removeItem('access');
-            navigate('/login');
-            return;
+			if (refresh())
+				sendRequest();
         }
         if (response.ok) 
 			setSent(true);
@@ -66,9 +68,8 @@ export default function FriendRequest({receiver_id, isBlocked}: {receiver_id: nu
             },
         });
         if (response.status === 401) {
-            localStorage.removeItem('access');
-            navigate('/login');
-            return;
+			if (refresh())
+				removeFriend()
         }
         if (response.ok) {
             setIsFriend(false);
