@@ -193,7 +193,7 @@ function GameRoom() {
 	useEffect(() => {
 		const token = localStorage.getItem("access");
 
-		if (!isValidRoom)
+		if (isValidRoom == false)
 			return ;
 		const socket = new WebSocket(
 			"wss://" +
@@ -291,7 +291,7 @@ function GameRoom() {
 		};
 
 		return () => socket.close();
-	}, [roomName]);
+	}, [roomName, isValidRoom]);
 	return (
 	<>
 		<div className="flex flex-row bg-slate-300 justify-center">

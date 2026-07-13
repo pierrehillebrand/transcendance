@@ -114,12 +114,13 @@ function GameRoom() {
 	}, [roomName, selfid, otherId, otherusername, selfusername, navigate]);
 
 	function sendMove(move: Moves) {
-		if (!socketRef.current) return;
+		if (!socketRef.current)
+			return;
 
 		socketRef.current.send(
 			JSON.stringify({
-		type: "move",
-		move,
+				type: "move",
+				move,
 			})
 		);
 
@@ -239,8 +240,9 @@ function GameRoom() {
 	useEffect(() => {
 		const token = localStorage.getItem("access");
 
-		if (!roomReady)
+		if (roomReady == false) {
 			return ;
+		}
 		const socket = new WebSocket(
 			"wss://" +
 		window.location.host +
@@ -344,7 +346,7 @@ function GameRoom() {
 		};
 
 		return () => socket.close();
-	}, [roomName]);
+	}, [roomName, roomReady]);
 	return (
 	<>
 		<div className="flex flex-row bg-slate-300 justify-center">
