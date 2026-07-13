@@ -376,9 +376,9 @@ function GameRoom() {
 				{gameState === "choosing_move" && (
 					<div className="flex flex-box">
 						<div className="flex gap-2 flex-wrap">
-							{selectedPokemon?.moves.map((move) => (
+							{selectedPokemon?.moves.map((move, index) => (
 								<button
-									key={move.name}
+									key={index}
 									className={`flex h-20 w-full rounded-full justify-center items-center
 									text-slate-700 ${move.pp !== 0
 											? "bg-blue-500 transition-all duration-300 hover:bg-slate-300 hover:shadow-lg hover:scale-95 hover:text-slate-800"

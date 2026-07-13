@@ -295,7 +295,7 @@ All code was reviewed, understood, and adapted by the team. AI was used to help 
 
 ## Known Limitations
 
-- Google OAuth only works when accessing the app via `localhost` (Google rejects private IP redirect URIs).
+- Google OAuth only works when accessing the app via `localhost` (Google rejects private IP redirect URIs). Same thing for 42, the url callback being localhost and because we dont have a domain name, we couldnt put it. From the start we did not plan to turn this project in production mode so this is an assumed choice.
 - The SSL certificate is self-signed, triggering a browser warning.
 
 - The project has been created in dev mode settings and not production, wih full knowledge of the fact that the site purpose was not to be distributed and used by real clients.
