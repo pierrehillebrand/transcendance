@@ -295,6 +295,7 @@ function GameRoom() {
 					break;
 
 				case "choosing_pokemon":
+					setLog([])
 					setTeam([])
 					setSelectedPokemon(null)
 					setGameState("choosing_pokemon")
