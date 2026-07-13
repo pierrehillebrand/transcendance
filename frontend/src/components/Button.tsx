@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from '../config';
 import { useState, useEffect } from "react";
+import { logOut } from "../utils.tsx";
 
 export default function FriendRequest({receiver_id, isBlocked}: {receiver_id: number, isBlocked: boolean}) {
     const navigate = useNavigate();
@@ -9,7 +10,6 @@ export default function FriendRequest({receiver_id, isBlocked}: {receiver_id: nu
     const token = localStorage.getItem('access');
     
     if (!token) {
-        navigate('/login');
         return;
     }
     useEffect(() => {
