@@ -8,6 +8,9 @@ export default function BlockUser({receiver_id, isBlocked, setIsBlocked}:
 
     useEffect(() => {
         async function fetchRequests() {
+			const token = localStorage.getItem('access');
+			if (!token)
+				return;
             const res = await fetch(`${BACKEND_URL}/api/blocked_status/${receiver_id}`, {
                 headers: {
                     'Accept': 'application/json',

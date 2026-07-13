@@ -83,6 +83,9 @@ export default function Profile() {
   useEffect(() => {
     if (!user?.id) return;
     async function fetchBlockedStatus() {
+		const token = localStorage.getItem('access');
+		if (!token)
+			return;
       const res = await fetch(`${BACKEND_URL}/api/blocked_status/${user.id}`, {
         headers: {
           'Accept': 'application/json',
