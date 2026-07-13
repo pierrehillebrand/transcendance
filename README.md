@@ -194,11 +194,25 @@ Each developer worked on their own branch, created a Pull Request and merged int
 
 ### Module justifications
 
-- **Standard user management + OAuth**: implemented a custom Django user model extending `AbstractUser`. We needed this because we wanted some fields that are not in the basic function. JWT authentication via simplejwt, witch is usefull because it is a pre made library, and OAuth flows for both 42 (manual authorization-code exchange)( because the code exists in 42 doc exemple in java and had to adapt it in python) and Google (via django-allauth). Users are uniquely identified by email, allowing the same account across login methods. Is online status with websockets was usefull to know if a user logged out or not.
+- **Use a framework for both the frontend and backend:** Considering what we had planned for our website, it was necessary to have both a framework for the backend and frontend as we needed the website to have an appealing appearance and be interacted with by users, and store data in the backend.
 
-- **Allow users to interact with each other**: Because the whole project relies on the game section and the ability to play with other users, allowing users to have profiles and interact with one another felt like an important addition to the website.
+- **Standard user management + OAuth**: Implemented a custom Django user model extending `AbstractUser`. We needed this because we wanted some fields that are not in the basic function. JWT authentication via simplejwt, witch is usefull because it is a pre made library, and OAuth flows for both 42 (manual authorization-code exchange)( because the code exists in 42 doc exemple in java and had to adapt it in python) and Google (via django-allauth). Users are uniquely identified by email, allowing the same account across login methods. Is online status with websockets was useful to know if a user logged out or not.
 
-- **Advanced chat features**: To make the website feel more organic for users, we thought adding features such as chat history persistence or abilities to block users was crucial. Allowing users to directly access other's profiles and invite them to play via chatrooms also makes the website easier to navigate.
+- **Allow users to interact with each other:** Because the whole project relies on the game section and the ability to play with other users, allowing users to have profiles and interact with one another felt like an important addition to the website.
+
+- **Advanced chat features:** To make the website feel more organic for users, we thought adding features such as chat history persistence or abilities to block users was crucial. Allowing users to directly access other's profiles and invite them to play via chatrooms also makes the website easier to navigate.
+
+- **Implement real-time features using WebSockets or similar technology:** This feature was necessary to efficiently set up elements such as chatrooms and gamerooms.
+
+- **Use an ORM for the database:** Django's ORM (Object Relational Mapper) makes communication to database tables easier as it is in python and removes the need to manually write SQL requests, which is why it was used for this project.
+
+- **Support for additional browsers:** Making the project work on different browsers only required minimal work with only some differences concerning warnings in console so it was decided to include this feature.
+
+- **Implement a complete web-based game where users can play against each other:** This module was added to add interactability to the website. It was also decided that it would be an interesting and challenging task to take on .
+
+- **Introduce an AI Opponent for games:** Since most games include AIs in some type of way, it was important to us to introduce this feature so that users could play on their own or mess around with the different possible team compositions without needing a gaming partner.
+
+- **Remote players:** Similarly to the AI opponent feature, being able to play remotely is a huge component of modern gaming so it was decided to add this module to the project to see how it could be set up. We thought it would give a more polished aspect to the game and add real value to our project.
 
 ## Individual Contributions
 
@@ -242,6 +256,13 @@ Each developer worked on their own branch, created a Pull Request and merged int
 
 ### phillebr
 
+- Implemented a real-time Pokemon-themed multiplayer game with communication between backend and frontend through WebSockets, allowing logged users to battle on another.
+- Created an AI opponent that challenges the player and can either win or lose.
+- Added local users to allowed hosts list to introduce the remote player features. Users can play from different computers as long as they are correctly accessing the website.
+
+**Challenges faced:**
+- Understanding and exploiting WebSockets
+- Store all necessary data in a database for the game to work properly
 
 
 ## Resources
