@@ -147,9 +147,9 @@ class SoloGameConsumer(AsyncWebsocketConsumer):
 		self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
 		room = ROOMS.get(self.room_name)
 		if room:
-			room["players"].pop(self.username, None)
-			room["teams"].pop(self.username, None)
-			room["moves"].pop(self.username, None)
+			room["players"] = {}
+			room["teams"] = {}
+			room["moves"] = {}
 			if not room["players"]:
 				del ROOMS[self.room_name]
 
@@ -442,6 +442,8 @@ class SoloGameConsumer(AsyncWebsocketConsumer):
 					elif (move["category"] == "status"):
 						if ("stat" in move["effect"]):
 							return (self.change_modifier(attacking, move, defending))
+						elif ("statusCondition" not in move["effect"]):
+							return (base_msg + f"{affinity_msg}", f"enemy " + base_msg + f"{affinity_msg}")
 						return (base_msg + f"{affinity_msg}" + f"; enemy {defending["name"]} is {move["effect"]["statusCondition"]}", f"enemy " + base_msg + f"{affinity_msg}" + f";{defending["name"]} is {move["effect"]["statusCondition"]}")
 					return (base_msg + f"{affinity_msg}", f"enemy " + base_msg + f"{affinity_msg}")
 				elif (move["name"] == "transform"):
@@ -684,7 +686,7 @@ class SoloGameConsumer(AsyncWebsocketConsumer):
 
 		message = f"go {p1_current["name"]}!;{p2} send {ai_current["name"]}"
 		await self.channel_layer.send(
-			room["players"][self.username],
+			room["players"][p1],
 			{
 			"type": "game_state",
 			"state": {
@@ -734,14 +736,14 @@ class SoloGameConsumer(AsyncWebsocketConsumer):
 		}))
 
 	async def game_state(self, event):
-		await self.send(text_data=json.dumps({
+		await self.send(json.dumps({
 			"type": "game_state",
 			"state": event["state"],
 			"message": event["message"]
 		}))
 		
 	async def battle_end(self, event):
-		await self.send(text_data=json.dumps({
+		await self.send(json.dumps({
 			"type": "battle_end",
 			"state": event["state"],
 			"message": event["message"]
