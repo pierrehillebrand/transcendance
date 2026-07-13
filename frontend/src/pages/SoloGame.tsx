@@ -55,72 +55,26 @@ function GameRoom() {
 	const [pokemonList, setPokemonList] = useState<Array<Pokemon>>([])
 	const [selectedPokemon, setSelectedPokemon] = useState<Pokemon | null>(null)
 	const socketRef = useRef<WebSocket | null>(null);
-	// const selfid = parseInt(localStorage.getItem("id") ?? "0");
-	// const selfusername = localStorage.getItem("username");
-	// const otherusername = roomName?.split("--").find(x => x != selfusername);
-	// const [otherId, setOtherId] = useState<number | null>(null);
-	// const [isBlocked, setIsBlocked] = useState(false);
+	const selfusername = localStorage.getItem("username");
 
 	const [gameState, setGameState] = useState<GameState>("connecting");
 	const [log, setLog] = useState<string[]>([]);
 	const [selectedMove, setSelectedMove] = useState<Array<Moves>>([]);
 	const [team, setTeam] = useState<Array<Pokemon>>([])
 	const [enemyPokemon, setEnemyPokemon] = useState<EnemyPokemon | null>(null)
+	const [isValidRoom, setIsValidRoom] = useState<boolean>(false)
 	let token = localStorage.getItem("access");
 	let logged = false;
 	if (token != null)
 		logged = true;
 
-	// useEffect(() => {
-	// 	if (!otherusername) return;
-	// 	fetch(`${BACKEND_URL}/api/users/${otherusername}/`, {
-	// 	  headers: { 'Accept': 'application/json' },
-	// 	})
-	// 	  .then(res => res.json())
-	// 	  .then(data => { if (data?.id) setOtherId(data.id); })
-	// 	  .catch(() => {});
-	// }, [otherusername]);
 
-	// useEffect(() => {
-	// 	if (!otherId) 
-	// 	return;
-	// 	async function checkBlocked() {
-	// 		const res = await fetch(`${BACKEND_URL}/api/blocked_status/${otherId}`, {
-	// 			headers: {
-	// 			'Accept': 'application/json',
-	// 			'Authorization': `Bearer ${localStorage.getItem('access')}`,
-	// 			},
-	// 		});
-	// 		if (res.ok) {
-	// 			const data = await res.json();
-	// 			setIsBlocked(data.is_blocked);
-	// 		}
-    // 	}
-	// 	checkBlocked();
-	// 	const interval = setInterval(checkBlocked, 5000);
-	// 	return () => clearInterval(interval);
-	// }, [otherId]);
-
-	// useEffect(() => {
-	// 	const allowedusers = roomName?.split("--").filter(Boolean);
-	// 	if (!allowedusers?.includes(selfusername ?? "")) {
-	// 		navigate("/home");
-	// 		return;
-	// 	}
-	// 	const isValidRoom = allowedusers?.length === 2 && 
-	// 	allowedusers[0] !== allowedusers[1] && 
-	// 	allowedusers.includes(selfusername ?? "");
-	// 	if (!isValidRoom) {
-	// 		navigate("/home");
-	// 		return;
-	// 	}
-	// 	const RealRoomName = selfid < otherId
-	// 	? [selfusername, otherusername].join("--")
-	// 	: [otherusername, selfusername].join("--");
-	// 	if (RealRoomName !== roomName) {
-	// 		navigate(`/gameRoom/${RealRoomName}`);
-	// 	}
-    // }, [roomName, selfid, selfusername, otherId, otherusername, roomName, navigate]);
+	useEffect(() => {
+		if (roomName !== selfusername)
+			navigate("/home")
+		else
+			setIsValidRoom(true)
+	}, [roomName]);
 
 	function sendMove(move: Moves) {
 		if (!socketRef.current) return;
@@ -149,15 +103,6 @@ function GameRoom() {
 		setGameState("waiting_for_opponent");
 	}
 
-	// function inTeam(pokemon: Pokemon)
-	// {
-	// 	for (let i = 0; i < team.length; i++)
-	// 	{
-	// 		if (team[i].id == pokemon.id)
-	// 			return true
-	// 	}
-	// 	return false
-	// }
 
 	function updateTeam(current_team: Array<Pokemon>, current: number, type: string) {
 		if (!socketRef.current) return;
@@ -248,6 +193,8 @@ function GameRoom() {
 	useEffect(() => {
 		const token = localStorage.getItem("access");
 
+		if (isValidRoom == false)
+			return ;
 		const socket = new WebSocket(
 			"wss://" +
 		window.location.host +
@@ -344,7 +291,7 @@ function GameRoom() {
 		};
 
 		return () => socket.close();
-	}, [roomName]);
+	}, [roomName, isValidRoom]);
 	return (
 	<>
 		<div className="flex flex-row bg-slate-300 justify-center">
