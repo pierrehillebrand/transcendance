@@ -307,6 +307,7 @@ function GameRoom() {
 						
 				case "wait":
 					setGameState("waiting_resolution");
+					setSelectedPokemon(data.state.current_pokemon)
 					for (let i = 0; i < msg.length; i++){
 						setLog((prev) => [...prev, msg[i]]);
 					}
@@ -333,7 +334,11 @@ function GameRoom() {
 						setLog((prev) => [...prev, msg[i]]);
 					}
 					break;
-					}
+					
+				case "wait_beggin":
+					setGameState("waiting_for_opponent")
+					break;
+			}
 		};
 
 		socket.onerror = console.error;
