@@ -55,72 +55,63 @@ function GameRoom() {
 	const [pokemonList, setPokemonList] = useState<Array<Pokemon>>([])
 	const [selectedPokemon, setSelectedPokemon] = useState<Pokemon | null>(null)
 	const socketRef = useRef<WebSocket | null>(null);
-	// const selfid = parseInt(localStorage.getItem("id") ?? "0");
-	// const selfusername = localStorage.getItem("username");
-	// const otherusername = roomName?.split("--").find(x => x != selfusername);
-	// const [otherId, setOtherId] = useState<number | null>(null);
-	// const [isBlocked, setIsBlocked] = useState(false);
+	const selfid = parseInt(localStorage.getItem("id") ?? "0");
+	const selfusername = localStorage.getItem("username");
+	const otherusername = roomName?.split("--").find(x => x != selfusername);
+	const [otherId, setOtherId] = useState<number | null>(null);
 
 	const [gameState, setGameState] = useState<GameState>("connecting");
 	const [log, setLog] = useState<string[]>([]);
 	const [selectedMove, setSelectedMove] = useState<Array<Moves>>([]);
 	const [team, setTeam] = useState<Array<Pokemon>>([])
 	const [enemyPokemon, setEnemyPokemon] = useState<EnemyPokemon | null>(null)
+	const [roomReady, setRoomReady] = useState<boolean>(false)
 	let token = localStorage.getItem("access");
 	let logged = false;
 	if (token != null)
 		logged = true;
 
-	// useEffect(() => {
-	// 	if (!otherusername) return;
-	// 	fetch(`${BACKEND_URL}/api/users/${otherusername}/`, {
-	// 	  headers: { 'Accept': 'application/json' },
-	// 	})
-	// 	  .then(res => res.json())
-	// 	  .then(data => { if (data?.id) setOtherId(data.id); })
-	// 	  .catch(() => {});
-	// }, [otherusername]);
+	useEffect(() => {
+		setRoomReady(false);
+		const allowedusers = roomName?.split("--").filter(Boolean);
+		if (!allowedusers || allowedusers.length !== 2 || allowedusers[0] === allowedusers[1] || !allowedusers.includes(selfusername ?? "")) {
+		navigate("/home");
+		}
+	}, [roomName, selfusername, navigate]);
 
-	// useEffect(() => {
-	// 	if (!otherId) 
-	// 	return;
-	// 	async function checkBlocked() {
-	// 		const res = await fetch(`${BACKEND_URL}/api/blocked_status/${otherId}`, {
-	// 			headers: {
-	// 			'Accept': 'application/json',
-	// 			'Authorization': `Bearer ${localStorage.getItem('access')}`,
-	// 			},
-	// 		});
-	// 		if (res.ok) {
-	// 			const data = await res.json();
-	// 			setIsBlocked(data.is_blocked);
-	// 		}
-    // 	}
-	// 	checkBlocked();
-	// 	const interval = setInterval(checkBlocked, 5000);
-	// 	return () => clearInterval(interval);
-	// }, [otherId]);
 
-	// useEffect(() => {
-	// 	const allowedusers = roomName?.split("--").filter(Boolean);
-	// 	if (!allowedusers?.includes(selfusername ?? "")) {
-	// 		navigate("/home");
-	// 		return;
-	// 	}
-	// 	const isValidRoom = allowedusers?.length === 2 && 
-	// 	allowedusers[0] !== allowedusers[1] && 
-	// 	allowedusers.includes(selfusername ?? "");
-	// 	if (!isValidRoom) {
-	// 		navigate("/home");
-	// 		return;
-	// 	}
-	// 	const RealRoomName = selfid < otherId
-	// 	? [selfusername, otherusername].join("--")
-	// 	: [otherusername, selfusername].join("--");
-	// 	if (RealRoomName !== roomName) {
-	// 		navigate(`/gameRoom/${RealRoomName}`);
-	// 	}
-    // }, [roomName, selfid, selfusername, otherId, otherusername, roomName, navigate]);
+	useEffect(() => {
+		if (!otherusername) 
+			return;
+		fetch(`${BACKEND_URL}/api/users/${otherusername}/`, {
+			headers: { 'Accept': 'application/json' },
+		})
+		.then(res => res.json())
+		.then(data => { if (data?.id) setOtherId(data.id); })
+		.catch(() => {});
+	}, [otherusername]);
+
+
+	useEffect(() => {
+		if (!otherId) 
+		return;
+		const allowedusers = roomName?.split("--").filter(Boolean);
+		const isValidRoom = allowedusers?.length === 2 &&
+		allowedusers[0] !== allowedusers[1] &&
+		allowedusers.includes(selfusername ?? "");
+		if (!isValidRoom) 
+		return;
+
+		const RealRoomName = selfid < otherId
+		? [selfusername, otherusername].join("--")
+		: [otherusername, selfusername].join("--");
+
+		if (RealRoomName !== roomName) {
+			navigate(`/gameRoom/${RealRoomName}`);
+		} else {
+			setRoomReady(true);
+		}
+	}, [roomName, selfid, otherId, otherusername, selfusername, navigate]);
 
 	function sendMove(move: Moves) {
 		if (!socketRef.current) return;
@@ -248,6 +239,8 @@ function GameRoom() {
 	useEffect(() => {
 		const token = localStorage.getItem("access");
 
+		if (!roomReady)
+			return ;
 		const socket = new WebSocket(
 			"wss://" +
 		window.location.host +
@@ -300,6 +293,8 @@ function GameRoom() {
 					break;
 
 				case "choosing_pokemon":
+					setTeam([])
+					setSelectedPokemon(null)
 					setGameState("choosing_pokemon")
 					setPokemonList(data.pokemon.sort((a: Pokemon,b: Pokemon) => a.id - b.id))
 					console.log(data.pokemon)
