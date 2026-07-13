@@ -68,9 +68,8 @@ export default function FriendRequest({receiver_id, isBlocked}: {receiver_id: nu
             },
         });
         if (response.status === 401) {
-            localStorage.removeItem('access');
-            navigate('/login');
-            return;
+			if (refresh())
+				removeFriend()
         }
         if (response.ok) {
             setIsFriend(false);
