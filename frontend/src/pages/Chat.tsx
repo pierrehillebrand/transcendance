@@ -94,7 +94,7 @@ export default function ChatRoom() {
     socketRef.current = chatSocket;
     chatSocket.onopen = () => console.log('Socket opened');
     chatSocket.onclose = (e) => {
-      console.log('Socket closed:', e.code, e.reason);
+      console.log('Socket closed');
       if (e.code === 4000) navigate("/home");
       else if (e.code === 4001) setIsBlocked(true);
     };
