@@ -5,6 +5,7 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 from game.models import Pokemon, Move
 from chat.models import ChatHistory
 from urllib.parse import parse_qs
+import asyncio
 
 from channels.db import database_sync_to_async
 from django.contrib.auth import get_user_model
@@ -13,6 +14,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from random import choice, randint, sample
 
 ROOMS = {}
+CLEANUP_TASKS = {}
 User = get_user_model()
 temp = Pokemon.objects.prefetch_related("moves")
 
@@ -98,18 +100,121 @@ class GameConsumer(AsyncWebsocketConsumer):
 			}
 
 		room = ROOMS[self.room_name]
-
-		if (self.username in room["players"]):
-			await self.send(json.dumps({
-				"type": "error",
-				"message": "Already connected."
-			}))
-			await self.close()
-			return
-				
 		room["players"][self.username] = self.channel_name
 
-		if len(room["players"]) == 2:
+		task = CLEANUP_TASKS.pop(self.username, None)
+		if task:
+			task.cancel()
+			if (self.username in room["teams"]):
+				p1 = self.username
+				p1_team = room["teams"][p1]
+				p1_current = p1_team["team"][p1_team["current"]]
+				if (self.username in room["moves"]):
+					p2 = next(name for name in room["players"] if name != self.username)
+					p2_team = room["teams"][p2]
+					p2_current = p2_team["team"][p2_team["current"]]
+					await self.channel_layer.send(
+						room["players"][p1],
+						{
+							"type": "wait",
+							"state": {
+								"your_team": p1_team["team"],
+								"current_pokemon": p1_current,
+								"enemy": {
+									"status": p2_current["status"],
+									"name": p2_current["name"],
+									"id": p2_current["id"],
+									"hp": p2_current["hp"],
+									"max_hp": p2_current["max_hp"]
+								}
+							},
+							"message": ""
+						}
+					)
+				else:
+					if (len(room["teams"]) == 2):
+						p2 = next(name for name in room["players"] if name != self.username)
+						p2_team = room["teams"][p2]
+						p2_current = p2_team["team"][p2_team["current"]]
+						if (p2_current["hp"] == 0):
+							await self.channel_layer.send(
+								room["players"][p1],
+								{
+									"type": "wait",
+									"state": {
+										"your_team": p1_team["team"],
+										"current_pokemon": p1_current,
+										"enemy": {
+											"status": p2_current["status"],
+											"name": p2_current["name"],
+											"id": p2_current["id"],
+											"hp": p2_current["hp"],
+											"max_hp": p2_current["max_hp"]
+										}
+									},
+									"message": ""
+								}
+							)
+						elif (p1_current["hp"] == 0):
+							await self.channel_layer.send(
+								room["players"][p1],
+								{
+									"type": "send_pokemon",
+									"state": {
+										"your_team": p1_team["team"],
+										"current_pokemon": p1_current,
+										"enemy": {
+											"status": p2_current["status"],
+											"name": p2_current["name"],
+											"id": p2_current["id"],
+											"hp": p2_current["hp"],
+											"max_hp": p2_current["max_hp"]
+										}
+									},
+									"message": ""
+								}
+							)
+						else:
+							await self.channel_layer.send(
+								room["players"][p1],
+								{
+									"type": "game_state",
+									"state": {
+										"your_team": p1_team["team"],
+										"current_pokemon": p1_current,
+										"enemy": {
+											"status": p2_current["status"],
+											"name": p2_current["name"],
+											"id": p2_current["id"],
+											"hp": p2_current["hp"],
+											"max_hp": p2_current["max_hp"]
+										}
+									},
+									"message": ""
+								}
+							)
+					else:
+						await self.channel_layer.send(
+							room["players"][p1],
+							{
+								"type": "wait_beggin",
+								"state": {
+									"your_team": p1_team["team"],
+									"current_pokemon": p1_current
+								}
+							}
+						)
+			else:
+				if len(room["players"]) == 2:
+					await self.channel_layer.group_send(
+						self.room_group_name,
+						{
+							"type": "choosing_pokemon"
+						}
+					)
+				
+
+		elif len(room["players"]) == 2:
 			await self.channel_layer.group_send(
 				self.room_group_name,
 				{
@@ -117,15 +222,32 @@ class GameConsumer(AsyncWebsocketConsumer):
 				}
 			)
 
-	async def disconnect(self, code):
-		self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
-		room = ROOMS.get(self.room_name)
-		if room:
-			room["players"].pop(self.username, None)
-			room["teams"].pop(self.username, None)
-			room["moves"].pop(self.username, None)
-			if not room["players"]:
-				del ROOMS[self.room_name]
+	async def disconnect(self, close_code):
+		await self.channel_layer.group_discard(
+			self.room_group_name,
+			self.channel_name,
+		)
+		CLEANUP_TASKS[self.username] = asyncio.create_task(
+			self.delayed_cleanup()
+		)
+
+	async def delayed_cleanup(self):
+		try:
+			await asyncio.sleep(30)
+
+			room = ROOMS.get(self.room_name)
+			if room:
+				room["players"].pop(self.username, None)
+				room["teams"] = {}
+				room["moves"] = {}
+
+				if not room["players"]:
+					del ROOMS[self.room_name]
+		except asyncio.CancelledError:
+			pass
+		finally:
+			CLEANUP_TASKS.pop(self.username, None)
+
 
 	async def receive(self, text_data):
 		data = json.loads(text_data)
@@ -839,4 +961,10 @@ class GameConsumer(AsyncWebsocketConsumer):
 			"type": "battle_end",
 			"state": event["state"],
 			"message": event["message"]
+		}))
+
+	async def wait_beggin(self, event):
+		await self.send(json.dumps({
+			"type": "wait_beggin",
+			"state": event["state"]
 		}))
