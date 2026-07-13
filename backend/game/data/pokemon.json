@@ -5527,7 +5527,7 @@
     "id": 35,
     "name": "Clefairy",
     "type": [
-      "fairy"
+      "normal"
     ],
     "moves": [
       {
@@ -5730,7 +5730,7 @@
     "id": 36,
     "name": "Clefable",
     "type": [
-      "fairy"
+      "normal"
     ],
     "moves": [
       {
@@ -6310,9 +6310,8 @@
     "id": 39,
     "name": "Jigglypuff",
     "type": [
-      "normal",
-      "fairy"
-    ],
+      "normal"
+	],
     "moves": [
       {
         "name": "pound",
@@ -6511,8 +6510,7 @@
     "id": 40,
     "name": "Wigglytuff",
     "type": [
-      "normal",
-      "fairy"
+      "normal"
     ],
     "moves": [
       {
